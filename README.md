@@ -2,7 +2,7 @@
 
 A checkout service loses the response to an order confirmation. The customer tries again. Two candidate fixes return HTTP 200 with no Sentry exception. **One creates a second shipment.** Decision Firewall lets a reviewer decide what a repair must preserve, replay the incident, and check the outcome against that approved decision.
 
-[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [Explore the study](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Watch the 1:50 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Recording notes](docs/v4/film/README.md) · [Verify the recorded replay](docs/v4/film/evidence.json) · [Test results](docs/v4/verification.md)
+[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [Explore the study](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Watch the 1:50 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Recording notes](docs/v4/film/README.md) · [Verify the recorded replay](docs/v4/film/evidence.json) · [Live test results](docs/pages.md#live-verification-on-december-29-2026)
 
 Start at [01:02 in the demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=62) to see the paired study. For a guided tour of the original order incident, start at the beginning.
 
@@ -108,7 +108,7 @@ npm run verify -- docs/evidence.json
 
 The Convex suites use disposable databases. Browser suites use an installed macOS Google Chrome, a local executable specified by `DF_CHROMIUM`, or Playwright's installed Chromium. They write to ignored `test-results/` and never approve a contract in the default demo store. Node 24 may report its experimental SQLite warning.
 
-See [current verification](docs/v4/verification.md), [v3 evidence and screenshots](docs/v3/verification.md), [v2 verification and screenshots](docs/v2/verification.md), [preserved v1 evidence](docs/verification.md), [video outline](docs/video-outline.md), [release preparation](docs/release.md), [Build Break log](hackathon.md), [submission checklist](docs/submission.md) and [local setup details](docs/convex.md).
+See [public demo verification](docs/pages.md#live-verification-on-december-29-2026), [v4 local verification](docs/v4/verification.md), [v3 evidence and screenshots](docs/v3/verification.md), [v2 verification and screenshots](docs/v2/verification.md), [preserved v1 evidence](docs/verification.md), [video outline](docs/video-outline.md), [release preparation](docs/release.md), [Build Break log](hackathon.md), [submission checklist](docs/submission.md) and [local setup details](docs/convex.md).
 
 ## Related work
 

@@ -39,3 +39,16 @@ npm run test:pages:browser -- http://127.0.0.1:4408/decision-firewall/
 ```
 
 The build verifies the studies and the exhaustive Git matrix, writes temporary inputs under `hosted/generated/`, then produces `dist-pages/`. Only that output belongs on the `gh-pages` branch. It includes third-party notices, a captioned MP4 and an SRT file. The local server, database files, CLI logs and private session files stay off the site. To take the demo offline, unpublish the site in the repository's Pages settings.
+
+## Live verification on December 29, 2026
+
+The [source commit](https://github.com/Xuefeng-Zhu/decision-firewall/commit/4727a4281cde24a0b78feed25bdd01a3dddb41dc) produced [this Pages tree](https://github.com/Xuefeng-Zhu/decision-firewall/tree/ed56ec32987cc7aaaf8f8f270795c160ce8f13ff). Rebuilding from a clean Git archive with the offline npm cache reproduced all 27 files. The 26 web assets served over HTTPS matched the build byte for byte. The remaining file, `.nojekyll`, is a publishing directive.
+
+```sh
+npm run test:pages:browser -- https://xuefeng-zhu.github.io/decision-firewall/
+npm run verify -- test-results/pages/manual-v2.json
+```
+
+The [browser test](../scripts/pages-browser.ts) ran three isolated tabs, including a 320px mobile viewport, across two Chrome contexts. Four comparisons produced 12 distinct SDK traces and four independently verified exports. The first version remained linked after a second approval. The quiet repair failed with two shipments in every run. The correct repair passed all three checks. The live study rechecked 22 attempts and the lab reproduced a failing and a passing edit pair. All 11 automated accessibility scans passed. The test observed 67 same-site GET requests, no external requests and no writes. Physical devices and screen readers were not tested.
+
+The source release passed 61 application tests, six local Convex tests, seven study tests and five browser study unit tests. The local Convex browser flow and SQLite guided flow also passed. The [earlier verification record](v4/verification.md) describes the previous local release.

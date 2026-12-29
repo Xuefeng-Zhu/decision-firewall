@@ -3,9 +3,9 @@
 - **Project:** Decision Firewall
 - **Event:** Build Break
 - **What it does:** Replays a synthetic order incident against an approved business contract and identifies a patch that silences the error while creating a second shipment.
-- **Live app:** not deployed
+- **Live app:** https://xuefeng-zhu.github.io/decision-firewall/
 - **Repo:** https://github.com/Xuefeng-Zhu/decision-firewall
-- **Frontend:** not deployed
+- **Frontend:** GitHub Pages
 - **Convex deployment:** not deployed
 - **Components:** none
 - **Partner stack:** convex, entire, sentry
@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T17:13:27Z
+- **Last updated:** 2026-12-29T17:16:55Z
 
 ## Partner evidence
 
-- **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
+- **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs. The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
 - **Entire:** Links four local CLI checkpoints to later handlers in synthetic histories. The separate summary importer keeps sample and unverified labels (`scripts/check-provenance.mjs`, `server/history.ts`, `server/entire.ts`, `code-study/history.ts`).
 - **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching current approval and remains off and unverified (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
 
@@ -57,3 +57,9 @@ Recorded the local Convex walkthrough and the separate Mistral comparison. The r
 Built the public demo from a verified local Convex export. Each tab approves its own contract and runs the same Git-pinned order handlers with new Sentry Browser SDK traces (`scripts/pages-data.ts`, `hosted/request.ts`, `hosted/observe.ts`).
 The browser rechecks all 22 archived Mistral attempts. The two-file lab uses the 27 recorded Git executions (`hosted/study.ts`, `hosted/study.test.ts`).
 A local replay exposed inconsistent timing in very short spans. The Node harness now reads all span boundaries from one monotonic clock (`server/telemetry.ts`, `tests/service.test.ts`).
+
+### 2026-12-29 - 4727a42 and ed56ec3
+
+Published the source on GitHub and the browser demo on GitHub Pages. The published files matched an offline rebuild of the source commit (`docs/pages.md`).
+Three isolated tabs on the live site ran four comparisons with 12 distinct Sentry Browser SDK traces. All four exports passed independent verification. Eleven automated accessibility scans found no violations (`scripts/pages-browser.ts`, `scripts/verify.ts`).
+GitHub Pages serves a read-only Convex reference. New approvals stay in the tab. No hosted Convex deployment, hosted Sentry ingestion or model inference is connected to the site.
