@@ -52,6 +52,8 @@ The first build prepares missing guided evidence in a temporary local Convex dat
 3. Under **Members**, choose Viewer or Editor and create a single-use link. No invitation email is sent. Test it in a separate browser profile on the same machine or an independently configured preview with the same client and deployment. A loopback address opens on the recipient’s own computer. The invited user must sign in and explicitly join.
 4. Write a comment, compare the result across profiles and reload. The owner can change access or revoke an unused link. See [server enforcement and limits](../teams/README.md). Sign out when finished. Local browser files persist independently of the account.
 
+In **Members**, editors and viewers can choose **Leave team**. Existing contributions remain visible to the team. The owner can choose **Delete empty team** only after all shared reviews and other members are gone. Confirming deletion invalidates all remaining invitation links. Neither operation changes your local reviews.
+
 ## Review a recorded Sentry incident
 
 This optional shortcut reopens the private files from the [one-time Sentry run](sentry.md#one-time-developer-intake-with-a-disposable-ledger). Skip it if you have no existing receipt. Verify the file and obtain its digest locally.
@@ -70,6 +72,8 @@ This is a saved observation. The separate [read-only lookup](sentry-event.md) re
 Two synthetic accounts completed the WorkOS hosted test SSO flow. A dedicated Convex Free development deployment accepted the sessions and stored the approved order review, three candidate observations and one comment. We observed the comment appear in a second tab, reloaded the review and signed out. Signing in from a deep link restored the same review. The second identity joined via a one-use viewer link and saw the same three results without write controls for the review. No invitation email was sent. This test used test SSO in Chrome. Production login, email delivery and physical devices were not tested.
 
 For the [team film](v5/film/README.md), the owner posted a second synthetic comment. It appeared in a second owner tab without refresh. After owner sign-out the viewer signed in separately, opened the same review and still saw both comments after reload. Both test identities signed out. These hosted checks used the roles in sequence.
+
+After updating the development backend, we signed in again as the test owner. **Delete empty team** was disabled for the two-member team. Refreshing the shared review restored both comments, three Sentry trace links and all three check counts (1/4, 2/4 and 4/4). Signing out returned to the landing page and reopening Teams required login. The destructive actions and connection loss scenarios ran only on disposable local databases.
 
 ## Verify the boundary
 

@@ -848,6 +848,16 @@ footer .plain {
 .loading img {
   width: 36px;
 }
+.load-error {
+  padding: 24px;
+  text-align: center;
+}
+.load-error h1 {
+  color: var(--ink);
+}
+.load-error a {
+  color: var(--brand);
+}
 body:has(dialog[open]) {
   overflow: hidden;
 }

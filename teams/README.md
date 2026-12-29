@@ -19,6 +19,10 @@ WorkOS authenticates users. App-level memberships and invitations live in Convex
 | Publish a validated review or append history                    | Yes   | Yes    | No     |
 | Create and revoke invite links, change roles and remove members | Yes   | No     | No     |
 | Delete a cloud review with its evidence and comments            | Yes   | No     | No     |
+| Leave a team                                                   | No    | Yes    | Yes    |
+| Delete an empty team                                           | Yes   | No     | No     |
+
+Leaving removes your access and keeps the team's shared history intact. You need a new invitation to rejoin. The owner can delete a team only when no shared reviews or other members remain. The server checks both conditions and revokes any outstanding invitations in the same transaction.
 
 Every public [team operation](convex/team.ts) requires a signed-in user. Team-specific operations check current membership server-side. Joining requires a valid invitation. A link grants access to the first eligible signed-in user who redeems it, expires after 24 hours and may be revoked by the owner. Share it privately. Only a digest is stored in the invitation table.
 
@@ -40,6 +44,6 @@ node --import tsx tests/team.integration.ts --browser
 
 Each command starts a fresh database on loopback, checks its randomly generated instance name and runs only the team functions. The runner copies specific source files into a temporary directory that is removed on exit. It does not load the application's deployment settings or any user's account credentials.
 
-The first test uses the official CLI's `--identity` with synthetic users and `--watch` for a reactive update. It exercises role enforcement, invite consumption and revocation, competing writes, disabled Sentry access, comments and deletion. The second replaces the auth configuration **only in the temporary test project** with a [local JWT provider](https://docs.convex.dev/auth/advanced/custom-jwt) using ephemeral keys. It verifies two distinct signed identities. Neither test signs in to WorkOS or contacts Sentry.
+The first test uses the official CLI's `--identity` with synthetic users and `--watch` for a reactive update. It exercises role enforcement, invite consumption and revocation, competing writes, disabled Sentry access, comments, leaving a team and deleting an empty team. The second replaces the auth configuration **only in the temporary test project** with a [local JWT provider](https://docs.convex.dev/auth/advanced/custom-jwt) using ephemeral keys. It verifies two distinct signed identities. Neither test signs in to WorkOS or contacts Sentry.
 
 For the first browser run, prepare the guided application assets with `npm run build:pages` if `hosted/generated/` is missing. The third command exercises the team UI in two fresh Chrome profiles. The browser test uses an in-memory Vite build, two signed synthetic identities and real Convex WebSocket connections to that temporary instance. It verifies the difference between private local work and an explicitly shared review. Screenshots in `test-results/collaboration/` carry a synthetic identity label. They do not verify real WorkOS sign-in. No test provider is included in a normal build.

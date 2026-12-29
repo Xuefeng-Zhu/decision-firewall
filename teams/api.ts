@@ -35,6 +35,8 @@ type Scope = { teamId: string };
 type Review = Scope & { reviewId: string };
 type MemberRef = Scope & { memberId: string };
 export const teamApi = {
+  leaveTeam: makeFunctionReference<"mutation", Scope, null>("team:leaveTeam"),
+  deleteTeam: makeFunctionReference<"mutation", Scope, null>("team:deleteTeam"),
   deleteReview: makeFunctionReference<
     "mutation",
     Review & { previous: string },

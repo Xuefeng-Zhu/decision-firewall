@@ -122,6 +122,8 @@ const browser = await chromium.launch({
 const errors: string[] = [];
 let scans = 0,
   websockets = 0;
+let editorOffline = false;
+let disconnectEditor: (() => Promise<void>) | undefined;
 async function profile(name: "Avery" | "Riley", token: string, width: number) {
   const ctx = await browser.newContext({
     viewport: { width, height: 945 },
@@ -135,7 +137,14 @@ async function profile(name: "Avery" | "Riley", token: string, width: number) {
       return socket.close();
     }
     websockets++;
-    socket.connectToServer();
+    const outage = { code: 4001, reason: "Temporary test outage" };
+    if (name === "Riley" && editorOffline) return socket.close(outage);
+    const upstream = socket.connectToServer();
+    if (name === "Riley")
+      disconnectEditor = async () => {
+        await socket.close(outage);
+        await upstream.close(outage);
+      };
   });
   await ctx.route("**/*", async (route) => {
     const req = route.request();
@@ -283,12 +292,29 @@ try {
   await remote.waitFor();
   await inspect(b, "synced");
   await remote.click();
-  const comment = b.getByLabel("Comment", { exact: true });
+  // Simulate a delayed acknowledgement while the editor writes another note.
+  const comment = b.getByRole("textbox", { name: "Comment", exact: true });
+  await b.getByText("Synced", { exact: true }).waitFor();
+  assert(disconnectEditor);
+  editorOffline = true;
+  await disconnectEditor();
+  await b.getByText("Reconnecting…", { exact: true }).waitFor();
   await comment.fill("A second credit hold is still visible.");
   await button(b, "Post comment").click();
+  const nextDraft = "Keep this draft local.";
+  await comment.fill(nextDraft);
+  await inspect(b, "pending-comment");
+  editorOffline = false;
   await a
     .getByText("A second credit hold is still visible.", { exact: true })
-    .waitFor();
+    .waitFor({ timeout: 24000 });
+  await b.getByText("Synced", { exact: true }).waitFor();
+  await until(
+    () => button(b, "Post comment").isEnabled(),
+    "Posting the first comment cleared the new draft.",
+  );
+  assert.equal(await comment.inputValue(), nextDraft);
+  await comment.fill("");
   await inspect(a, "discussion");
   await inspect(b, "discussion");
   const before = await server.query(teamApi.detail, scope);
@@ -303,6 +329,9 @@ try {
     original.runs[0].candidates.map((c) => c.assessment.verdict),
     ["failed", "passed"],
   );
+  // Leave a draft open while the editor publishes a competing run.
+  await button(a, "Run again").click();
+  await button(a, "Run checks").waitFor();
   await button(b, "Run again").click();
   await button(b, "Run checks").click();
   await until(
@@ -316,6 +345,12 @@ try {
   assert.equal(verified.runs.length, 2);
   assert.deepEqual(verified.runs[0], original.runs[0]);
   assert.deepEqual(verified.revisions, original.revisions);
+  await a.getByText(/Another member has updated this review/).waitFor();
+  await inspect(a, "concurrent-draft");
+  await button(a, "Run checks").click();
+  await a.getByText(/The shared review changed/).waitFor();
+  assert.equal((await server.query(teamApi.review, key)).head, updated.head);
+  await button(a, "Back to shared review").click();
   await a
     .getByText(/Shared review · 2 runs/)
     .first()
@@ -351,10 +386,83 @@ try {
   const path = await (await exported).path();
   const local = await readCase(await readFile(path, "utf8"));
   assert.deepEqual(local, original);
+
+  const sharedUrl = b.url();
+  const viewerNote = "I can read this as a viewer.";
+  await b.getByLabel("Comment", { exact: true }).fill(viewerNote);
+  await button(b, "Post comment").click();
+  await a.goto(sharedUrl);
+  await a.getByText(viewerNote, { exact: true }).waitFor();
+  await inspect(b, "viewer-room");
+  await button(a, "Delete shared review").click();
+  await button(a, "Cancel").click();
+  assert.equal((await server.query(teamApi.review, key)).comments.length, 2);
+
+  // A removed review must leave the team accessible, even on a deep link.
+  await button(a, "Delete shared review").click();
+  await button(a, "Delete permanently").click();
+  await a.waitForURL(dashboard);
+  const deleted = b.getByRole("heading", { name: "Shared review unavailable" });
+  await deleted.waitFor();
+  assert.equal(await b.getByLabel("Comment", { exact: true }).count(), 0);
+  await inspect(b, "viewer-deleted-review");
+  await b.reload();
+  await deleted.waitFor();
+  await b.getByRole("link", { name: "Return to team", exact: true }).click();
+  await b.waitForURL(dashboard);
+  await b.getByLabel("Team reviews", { exact: true }).waitFor();
+  assert.equal((await server.query(teamApi.detail, scope)).reviews.length, 0);
+
+  await button(a, "Members").click();
+  const removeTeam = button(a, "Delete empty team");
+  assert(
+    await removeTeam.isDisabled(),
+    "Another member still belongs to this team.",
+  );
+  a.once("dialog", (dialog) => dialog.accept());
+  await button(a, "Remove").click();
+  const removed = b.getByRole("heading", { name: "Team unavailable" });
+  await removed.waitFor();
+  await inspect(b, "viewer-removed");
+  await b.reload();
+  await removed.waitFor();
+  assert.equal((await server.query(teamApi.detail, scope)).members.length, 1);
+
+  // Rejoin using a fresh invitation. Members can leave, owners can only
+  // delete a team once both the shared reviews and other members are gone.
+  await button(a, "Create link").click();
+  const reinvite = a.getByRole("textbox", {
+    name: "Invitation link",
+    exact: true,
+  });
+  await reinvite.waitFor();
+  await b.goto(await reinvite.inputValue());
+  await button(b, "Join team").click();
+  await b.waitForURL(dashboard);
+  await button(b, "Members").click();
+  await inspect(b, "member-leave");
+  const leaveTeam = button(b, "Leave team");
+  b.once("dialog", (dialog) => dialog.dismiss());
+  await leaveTeam.click();
+  assert.equal((await server.query(teamApi.detail, scope)).members.length, 2);
+  b.once("dialog", (dialog) => dialog.accept());
+  await leaveTeam.click();
+  await b.waitForURL(site + "#teams");
+  await button(b, "Create team").waitFor();
+  await until(() => removeTeam.isEnabled(), "Leave did not reach the owner");
+  await inspect(a, "empty-team");
+  a.once("dialog", (dialog) => dialog.dismiss());
+  await removeTeam.click();
+  assert.equal((await server.query(teamApi.list, {})).length, 1);
+  a.once("dialog", (dialog) => dialog.accept());
+  await removeTeam.click();
+  await a.waitForURL(site + "#teams");
+  await button(a, "Create team").waitFor();
+  assert.deepEqual(await server.query(teamApi.list, {}), []);
   assert(websockets >= 2);
   assert.deepEqual(errors, []);
   console.log(
-    "Team UI PASS · two synthetic profiles · explicit publication · live comments · editor run · reload · live role change · independent local copy ·",
+    "Team UI PASS · two synthetic profiles · explicit publication · live comments · reconnect · competing drafts · reload · independent local copy · deletion · role change · removal · rejoin · leave · empty team deletion ·",
     scans,
     "axe scans · loopback only",
   );

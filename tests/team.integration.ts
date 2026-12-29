@@ -309,6 +309,8 @@ async function runChecks(anon: ConvexHttpClient) {
   assert.equal(detail.members.length, 3);
   assert.equal(detail.role, "editor");
   assert.equal(detail.invites.length, 0);
+  await assert.rejects(editor("deleteTeam", scope), /Only the team owner/);
+  await assert.rejects(owner("deleteTeam", scope), /Remove other members/);
   console.log("PASS  One-use links, revocation and membership roles");
   const sample = { ...scope, eventId: "a".repeat(32) };
   const event = JSON.stringify(sample);
@@ -461,8 +463,32 @@ async function runChecks(anon: ConvexHttpClient) {
     owner("deleteReview", { ...ref, previous: head }),
     /shared review changed/,
   );
+  await assert.rejects(owner("deleteTeam", scope), /Remove all shared reviews/);
   await owner("deleteReview", { ...ref, previous: after.head });
   assert.deepEqual((await viewer("detail", scope)).reviews, []);
   await assert.rejects(viewer("review", ref), /Review unavailable/);
   console.log("PASS  Role changes, removal and owner-only cloud deletion");
+  await assert.rejects(owner("leaveTeam", scope), /owner cannot leave/);
+  await assert.rejects(outside("leaveTeam", scope), /do not have access/);
+  assert.equal(await viewer("leaveTeam", scope), null);
+  await assert.rejects(viewer("detail", scope), /do not have access/);
+  assert.deepEqual(await viewer("list", {}), []);
+  const ownerOnly = await owner("detail", scope);
+  assert.deepEqual(
+    ownerOnly.members.map((m) => m.role),
+    ["owner"],
+  );
+  console.log("PASS  Leaving removes only the caller’s non-owner membership");
+  const pending = await owner("invite", { ...scope, role: "viewer" });
+  assert.equal(await owner("deleteTeam", scope), null);
+  await assert.rejects(
+    viewer("join", { token: pending.token }),
+    /invalid, expired or already used/,
+  );
+  assert.deepEqual(await owner("list", {}), []);
+  await assert.rejects(owner("detail", scope), /do not have access/);
+  assert.equal((await outside("detail", other)).name, "Another team");
+  console.log(
+    "PASS  Empty team deletion removed membership and pending invitations",
+  );
 }

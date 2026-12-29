@@ -65,6 +65,7 @@ const nav = [
 ] as const;
 function Sidebar({ page, count }: { page: string; count: number }) {
   const [open, toggle] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <div
       className="df-side"
@@ -72,7 +73,10 @@ function Sidebar({ page, count }: { page: string; count: number }) {
         if ((e.target as Element).closest("a")) toggle(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") toggle(false);
+        if (open && e.key === "Escape") {
+          toggle(false);
+          trigger.current?.focus();
+        }
       }}
     >
       <div className="df-brand">
@@ -83,6 +87,7 @@ function Sidebar({ page, count }: { page: string; count: number }) {
         <button
           className="icon"
           aria-label="Navigation"
+          ref={trigger}
           aria-expanded={open}
           aria-controls="df-links"
           onClick={() => toggle(!open)}

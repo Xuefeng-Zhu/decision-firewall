@@ -115,7 +115,7 @@ export default function IncidentReview({
   const close = () => {
     setModal(undefined);
     // Dismissing the tour stays on its review and preserves the prior history entry.
-    if (location.hash === "#guided") {
+    if (guided) {
       window.history.replaceState(null, "", "#incident");
       window.dispatchEvent(new Event("hashchange"));
     }

@@ -210,6 +210,43 @@ export const create = mutation({
   },
 });
 
+export const leaveTeam = mutation({
+  args: { teamId },
+  returns: v.null(),
+  handler: async (ctx, { teamId: id }) => {
+    const me = await membership(ctx, id);
+    check(me.role !== "owner", "The owner cannot leave this team.");
+    await ctx.db.delete("members", me._id);
+    return null;
+  },
+});
+
+// Membership, reviews and invitations are checked in the deletion transaction.
+export const deleteTeam = mutation({
+  args: { teamId },
+  returns: v.null(),
+  handler: async (ctx, { teamId: id }) => {
+    const owner = await membership(ctx, id, "manage");
+    const [members, review, links] = await Promise.all([
+      roster(ctx, id),
+      ctx.db
+        .query("reviews")
+        .withIndex("by_review", (q) => q.eq("teamId", id))
+        .first(),
+      invitations(ctx, id),
+    ]);
+    check(!review, "Remove all shared reviews before deleting this team.");
+    check(
+      members.length === 1 && members[0]._id === owner._id,
+      "Remove other members before deleting this team.",
+    );
+    for (const link of links) await ctx.db.delete("invites", link._id);
+    await ctx.db.delete("members", owner._id);
+    await ctx.db.delete("teams", id);
+    return null;
+  },
+});
+
 // A non-deterministic action generates the bearer value. Only its SHA-256
 // digest reaches storage, and only the owner receives the original value.
 const saveInvitation = makeFunctionReference<

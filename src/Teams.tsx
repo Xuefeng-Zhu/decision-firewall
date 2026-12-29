@@ -423,6 +423,14 @@ function TeamSpace({
   const [tab, choose] = useState("reviews");
   const [share, show] = useState(false);
   if (!detail) return <p role="status">Loading team…</p>;
+  if (reviewId && !detail.reviews.some((item) => item.id === reviewId))
+    return (
+      <section className="df-panel df-stack" role="status">
+        <h1>Shared review unavailable</h1>
+        <p>This review may have been deleted. Your local reviews are safe.</p>
+        <a href={url(team.id)}>Return to team</a>
+      </section>
+    );
   if (reviewId) return <ReviewRoom team={detail} reviewId={reviewId} />;
   const editable = team.role !== "viewer";
   return (
@@ -620,7 +628,9 @@ function Publish({
 function Members({ team }: { team: TeamDetail }) {
   const { id: teamId } = team;
   const isOwner = team.role === "owner";
-  const invite = useAction(teamApi.invite),
+  const leaveTeam = useMutation(teamApi.leaveTeam),
+    deleteTeam = useMutation(teamApi.deleteTeam),
+    invite = useAction(teamApi.invite),
     revoke = useMutation(teamApi.revoke),
     remove = useMutation(teamApi.remove),
     setRole = useMutation(teamApi.setRole);
@@ -777,6 +787,37 @@ function Members({ team }: { team: TeamDetail }) {
           ))}
         </section>
       )}
+      <section className="df-panel df-stack">
+        <h2>{isOwner ? "Delete team" : "Leave team"}</h2>
+        <p>
+          {isOwner
+            ? "Remove all reviews and other members first. Deleting an empty team also revokes its invitation links."
+            : "You will lose access to shared reviews. Your contributions will remain visible to the team."}
+        </p>
+        <button
+          className="df-remove"
+          disabled={
+            busy ||
+            (isOwner && (team.members.length !== 1 || team.reviews.length > 0))
+          }
+          onClick={() => {
+            const question = isOwner
+              ? "Delete the empty team “" +
+                team.name +
+                "” and revoke its links?"
+              : "Leave “" +
+                team.name +
+                "”? You’ll need a new invitation to return.";
+            if (window.confirm(question))
+              void run(async () => {
+                await (isOwner ? deleteTeam : leaveTeam)({ teamId });
+                go("#teams");
+              });
+          }}
+        >
+          {isOwner ? "Delete empty team" : "Leave team"}
+        </button>
+      </section>
     </div>
   );
 }
@@ -1030,7 +1071,8 @@ function Room({
           onClick={() =>
             run(async () => {
               await comment({ ...ref, text: message });
-              write("");
+              // The previous post may finish after a reconnect, mid-draft.
+              write((current) => (current === message ? "" : current));
             })
           }
         >

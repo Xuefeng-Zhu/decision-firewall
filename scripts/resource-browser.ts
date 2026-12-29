@@ -151,6 +151,14 @@ async function run(width: number) {
 
     await page.goto(base.href + "#reviews");
     await check("reviews");
+    if (mobile) {
+      await menu.press("Enter");
+      await page.keyboard.press("Tab");
+      assert(await nav.evaluate((n) => n.contains(document.activeElement)));
+      await page.keyboard.press("Escape");
+      await nav.waitFor({ state: "hidden" });
+      assert(await menu.evaluate((m) => m === document.activeElement));
+    }
     await visit("guided");
     await guide.waitFor();
     assert.match(await guide.innerText(), /HTTP 500.*DuplicateOrderError/);
@@ -179,6 +187,34 @@ async function run(width: number) {
     await check("study");
     await visit("reviews");
     await check("reviews");
+
+    if (width === 320) {
+      await page.goto(base.href + "#guided/");
+      await guide.getByRole("button", { name: "Close", exact: true }).click();
+      await check("guided");
+
+      // Simulate an open tab asking for a retired module after a new release.
+      const stale = await ctx.newPage();
+      stale.on("pageerror", (e) => issues.push(e.message));
+      let loads = 0;
+      stale.on("request", (request) => {
+        if (request.resourceType() === "document") loads++;
+      });
+      const module = base.href + "assets/Study-*.js";
+      await stale.route(module, (route) => route.abort());
+      await stale.goto(base.href + "#reviews");
+      await stale.getByRole("button", { name: "Navigation" }).click();
+      await stale.getByRole("link", { name: "Memory study" }).click();
+      const reload = stale.getByRole("button", { name: "Reload page" });
+      await reload.waitFor();
+      assert.equal(loads, 1);
+      await inspect(stale, "recovery");
+      await stale.unroute(module);
+      await reload.click();
+      await stale.locator(".flash-row").first().waitFor();
+      assert.equal(loads, 2);
+      assert.equal(stale.url(), base.href + "#study");
+    }
   } finally {
     await ctx.close();
   }
