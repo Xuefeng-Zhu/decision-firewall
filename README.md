@@ -21,6 +21,18 @@ node --import tsx scripts/check-review.ts fixtures/review-policy.json fixtures/r
 
 **Storage and trust.** The workspace stores approvals and runs in unencrypted IndexedDB on this browser. Use sanitized data only. Other pages on the same origin can access this storage. Keep exports private and back up before clearing site data. Reviewer names are self-declared. An observation must come from a trusted test harness. The workspace evaluates supplied data without running uploaded code or contacting your service.
 
+## Review with a team
+
+[Teams on the public site](https://xuefeng-zhu.github.io/decision-firewall/#teams) lets you inspect a review and export a file for a teammate. They can import it in Reviews, verify the history and rerun the checks. No account or upload is required.
+
+For real-time collaboration, [configure a private development workspace](docs/cloud-auth.md), run `npm run teams:dev` and open [Teams](http://127.0.0.1:4408/decision-firewall/#teams). Sign in with WorkOS, create a team and choose **Share local review**. Check the upload preview first. The original local copy stays independent. Owners issue single-use links and can change or revoke access. Editors can add contract versions and runs. Viewers can read and comment. [Permissions and limits](teams/README.md)
+
+We verified two synthetic WorkOS Staging identities against a dedicated Convex Free development deployment. The owner shared a review, a second tab received an update and the viewer joined by link and read the same results. The private test used [three actual hosted Sentry traces](docs/sentry.md#verified-hosted-replay). WorkOS Staging is for internal tests only. Public Pages has no cloud configuration.
+
+[![Team discussion and comparison in the two-profile local test](docs/workspace/team-review.png)](docs/cloud-auth.md)
+
+*Screenshot from the isolated browser test with synthetic identities and local Convex. The hosted test used a separate order review.*
+
 ## Guided incident · Two patches stop the same Sentry error. One ships twice.
 
 [![Play Decision Firewall. One order, two shipments.](docs/v4/film/poster.png)](https://youtu.be/A-WxZ7Lu1vY)
@@ -117,7 +129,7 @@ The two example JavaScript patches apply only in disposable Git indexes. The app
 - **Decision memory.** The order rule and three two-file rules have Entire histories. Seven route rules are authored synthetic records. The prompts supplied each rule directly in one condition. Only permitted edits reached the graders. The [Mistral report](study/flash/run/report.json) records each task, valid diff and expected versus observed outcome. The app never runs a model.
 - **Contract.** [Convex mutations](convex/ledger.ts) append approvals and runs. Approval binds the checkpoint projection, fixed criteria, reviewer, note, version, time and predecessor digest. The active version must still match at insertion. The [SQLite fallback](server/sqlite.ts) uses a separate ledger. Existing versions remain readable.
 - **Incident.** The [toy handler](workload/src/orders/confirm.mjs) performs real SQL writes. The [harness](server/service.ts) withholds the first response from the simulated client, invokes the handler again and queries committed shipment rows. The original incident shown before approval is a local preview. Each saved comparison captures a fresh baseline alongside both candidates.
-- **Sentry.** [Node SDK instrumentation](server/telemetry.ts) captures a real exception event and retry transactions with child spans, using an in-memory transport. The SDK carries the comparison ID and proposal hash on each transaction and exception. Timing and IDs change between runs. A separate [guarded development command](docs/sentry.md) requires explicit configuration and approval for external delivery. Both web modes keep telemetry in memory. No hosted Sentry project was exercised.
+- **Sentry.** [Node SDK instrumentation](server/telemetry.ts) captures a real exception event and retry transactions with child spans, using an in-memory transport. The SDK carries the comparison ID and proposal hash on each transaction and exception. Timing and IDs change between runs. A separate [guarded development command](docs/sentry.md) requires explicit configuration and approval for external delivery. The guided browser example keeps telemetry in memory. A separate [hosted test](docs/sentry.md#verified-hosted-replay) confirmed one indexed error and all three retry traces in the Sentry dashboard. The optional [event API reader](docs/sentry-event.md) has only been tested with simulated responses.
 - **Verdict.** [The verifier](shared/verify.ts) compares retry status, receipt identity and shipment rows independently of candidate names. A business mismatch fails. Three passes require a clean, ordered pair of `order.lookup` then `receipt.reuse` spans on the expected transaction for verification. An otherwise passing result with contradictory or insufficient spans is inconclusive. Invalid or incomplete SDK captures stop a replay. The ledger and export checker recompute the results.
 - **Limits.** SHA-256 digests detect inconsistent data. They are unsigned and cannot authenticate a person, a checkpoint or the source of observations. The model assumes a trusted single machine and a small history. Loopback Convex functions have no authentication. This example covers sequential retries of one synthetic order. It makes no claims about concurrent delivery, other business rules or production recovery.
 
@@ -133,6 +145,11 @@ npm run test:e2e
 npm run test:guide:convex
 npm run test:guide
 node --import tsx tests/case-store.browser.ts
+DF_TEST_AUTH_BROWSER=1 node --import tsx --test tests/cloud-auth.test.ts
+node --import tsx tests/team.integration.ts
+node --import tsx tests/team.integration.ts --test-provider
+npm run build:pages
+node --import tsx tests/team.integration.ts --browser
 npm run verify -- docs/evidence.json
 ```
 

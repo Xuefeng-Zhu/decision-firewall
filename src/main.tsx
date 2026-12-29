@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import type { Seed } from "./work-data";
+import { CloudProvider } from "./cloud-auth";
 import { Workbench } from "./Workbench";
 import "./workspace.css";
 const IncidentApp = lazy(() => import("./IncidentApp"));
@@ -46,4 +47,8 @@ function Root() {
     <Workbench incoming={incoming} route={route.slice(1) || "reviews"} />
   );
 }
-createRoot(document.getElementById("root")!).render(<Root />);
+createRoot(document.getElementById("root")!).render(
+  <CloudProvider>
+    <Root />
+  </CloudProvider>,
+);

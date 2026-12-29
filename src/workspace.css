@@ -1161,3 +1161,201 @@ p.df-detail-inset {
     background: linear-gradient(to right, var(--side) 232px, white 232px);
   }
 }
+.team-toolbar {
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--dim);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.team-toolbar a,
+.team-return,
+.team-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.team-sync {
+  font-weight: 580;
+  color: #087457;
+  font-size: 13px;
+}
+.team-role,
+.team-symbol {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  font-weight: 550;
+  font-size: 12px;
+  color: #493f9e;
+  background: #eeedff;
+  padding: 5px 10px;
+}
+.team-gate {
+  max-width: 640px;
+  padding: clamp(20px, 4vw, 44px);
+  margin: 6vh auto 0;
+  background: linear-gradient(160deg, #f5f4ff, white 51%);
+}
+.team-gate h1 {
+  margin: 15px 0 12px;
+}
+.team-gate .df-inline {
+  margin: 22px 0;
+}
+.team-gate p {
+  font-size: 15px;
+}
+.team-gate small {
+  max-width: 450px;
+}
+.team-symbol {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  justify-content: center;
+  background: #5042ce;
+  color: white;
+}
+.team-symbol svg {
+  width: 27px;
+  height: 27px;
+}
+.team-return {
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+.team-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.team-switch button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  box-shadow: none;
+  color: var(--dim);
+  padding: 10px 16px;
+}
+.team-switch button[aria-pressed="true"] {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+.team-row-actions {
+  flex-wrap: nowrap;
+}
+.df-desk .team-row-actions select {
+  width: auto;
+}
+.team-create,
+.team-thread {
+  margin-top: 19px;
+}
+.team-create label {
+  max-width: 430px;
+}
+.team-empty {
+  align-items: center;
+  text-align: center;
+  padding: 46px 18px;
+}
+.team-empty svg {
+  width: 34px;
+  height: 34px;
+  color: var(--brand);
+}
+.team-message {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 13px;
+}
+.team-message strong {
+  margin-right: 12px;
+}
+.team-message small {
+  display: inline;
+}
+.team-message p {
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #313447;
+}
+.team-thread + .df-results {
+  margin-top: 32px;
+}
+@media (max-width: 720px) {
+  .team-switch {
+    gap: 2px;
+  }
+  .team-switch button {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .team-switch svg {
+    display: none;
+  }
+  .df-row .team-row-actions {
+    grid-column: 1/-1;
+  }
+  .team-toolbar .df-inline {
+    font-size: 12px;
+  }
+  .team-toolbar {
+    margin-bottom: 17px;
+  }
+  .team-message small {
+    display: block;
+  }
+}
+
+.team-replay {
+  margin-bottom: 20px;
+  background: linear-gradient(125deg, #f5f4ff, white);
+}
+.team-traces {
+  font-size: 13px;
+  margin: 8px 0 12px;
+}
+
+.team-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.team-options .df-panel {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(20px, 3vw, 34px);
+}
+.team-options .df-stack > * {
+  max-width: 100%;
+}
+.team-options .df-stack > :last-child {
+  margin-top: auto;
+}
+.team-options ul {
+  font-size: 14px;
+  display: grid;
+  gap: 10px;
+  margin: 0 0 0 1em;
+  padding-left: 0;
+  line-height: 1.55;
+}
+.team-options li::marker {
+  color: var(--brand);
+}
+.team-options a,
+.team-options .df-inline {
+  font-size: 14px;
+}
+.team-options .df-inline {
+  flex-wrap: wrap;
+}

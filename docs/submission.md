@@ -21,6 +21,8 @@ The [official event](https://luma.com/convex-h7da) and [Build Break FAQ](https:/
 
 The [Pages build](../scripts/pages-data.ts) loads a reference into a disposable local Convex backend, validates the contract and replay and reads them back. The hosted browser app compares new in-tab results to that reference. The local Node app writes reviews to Convex. Sentry SDK data stays in memory. No hosted Convex database, hosted Sentry ingestion or fresh model inference is required to try the demo.
 
+The later [team workspace](cloud-auth.md) was tested separately with two synthetic WorkOS accounts, a Convex Free development backend and [hosted Sentry traces](sentry.md#verified-hosted-replay). The public entry continues to work without those accounts.
+
 ## Entrant checks
 
 - At least one team member needs to register on [Luma](https://luma.com/convex-h7da) and sign in to [Build Break](https://buildbreak.sh/). Check [the profile](https://buildbreak.sh/profile) for an existing Week 3 entry.

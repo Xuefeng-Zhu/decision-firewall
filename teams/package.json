@@ -1,0 +1,8 @@
+{
+  "name": "decision-firewall-teams",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "convex": "1.52.0"
+  }
+}

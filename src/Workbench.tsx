@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
+  Users,
   Layers,
   FolderOpen,
   BookOpen,
@@ -34,8 +35,11 @@ import { ContractForm, EvidenceForm, ErrorNote, explain } from "./ReviewEditor";
 import { Report, Library, Score } from "./Report";
 import { Modal, stamp } from "./ui";
 
+const Teams = lazy(() => import("./Teams").then((m) => ({ default: m.Teams })));
 const repo = "https://github.com/Xuefeng-Zhu/decision-firewall";
 const titles: Record<string, string> = {
+  teams: "Teams",
+  join: "Invitation",
   reviews: "Reviews",
   contracts: "Contracts",
   runs: "Run history",
@@ -49,6 +53,7 @@ const nav = [
   ["reviews", "Reviews", FolderOpen],
   ["contracts", "Contracts", ScrollText],
   ["runs", "Run history", Clock3],
+  ["teams", "Teams", Users],
 ] as const;
 function Sidebar({ page, count }: { page: string; count: number }) {
   const [open, toggle] = useState(false);
@@ -510,10 +515,11 @@ function Guide() {
             and unsaved inputs disappear on reload.
           </p>
           <p>
-            No accounts or sync. Clearing browser data or leaving a private
-            session can delete your reviews. Export a review for backup.
-            Importing it checks every result and hash and refuses to overwrite a
-            saved copy. A reviewer name and hashes are not proof of identity.
+            Local reviews stay private until you choose to share one in Teams.
+            Clearing browser data or leaving a private session can delete your
+            reviews. Export a review for backup. Importing it checks every
+            result and hash and refuses to overwrite a saved copy. A reviewer
+            name and hashes are not proof of identity.
           </p>
           <p>
             The <a href="#guided">guided order review</a> is separate. Choose
@@ -613,6 +619,7 @@ export function Workbench({
   incoming?: Seed;
 }) {
   const [page, id, runId] = route.split("/");
+  const inTeams = page === "teams" || page === "join";
   const [files, setFiles] = useState<CaseFile[]>([]),
     [ready, setReady] = useState(false),
     [error, fail] = useState(""),
@@ -651,6 +658,12 @@ export function Workbench({
   }
   function content() {
     if (page === "guide") return <Guide />;
+    if (inTeams)
+      return (
+        <Suspense fallback={<p role="status">Loading team tools…</p>}>
+          <Teams route={route} files={files} start={start} />
+        </Suspense>
+      );
     if (!ready)
       return error ? (
         <ErrorNote>{error}</ErrorNote>
@@ -751,10 +764,12 @@ export function Workbench({
             )}
             <b>{title}</b>
           </div>
-          <a href="#guide">
-            <Database />
-            Stored locally
-          </a>
+          {!inTeams && (
+            <a href="#guide">
+              <Database />
+              Stored locally
+            </a>
+          )}
           <a className="df-mobile-guide" href="#guided">
             Guided review
             <ArrowRight />

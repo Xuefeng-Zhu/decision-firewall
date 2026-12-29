@@ -72,7 +72,11 @@ export function ContractForm({
   file,
   seed,
   save,
+  shared,
+  cancel,
 }: {
+  shared?: string;
+  cancel?: () => void;
   file?: CaseFile;
   seed?: Seed;
   save: (policy: Policy) => Promise<void>;
@@ -294,13 +298,22 @@ export function ContractForm({
               new approval.
             </label>
             <p>
-              Approval records your label on this browser. It does not verify
-              identity. Only use sanitized data.
+              {shared
+                ? "Approving shares this version and your reviewer label with " +
+                  shared +
+                  ". Only use sanitized data."
+                : "Approval records your label on this browser. It does not verify identity. Only use sanitized data."}
             </p>
           </div>
           <ErrorNote>{error}</ErrorNote>
           <div className="df-actions">
-            <a href={file ? "#review/" + file.id : "#reviews"}>Cancel</a>
+            {cancel ? (
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+            ) : (
+              <a href={file ? "#review/" + file.id : "#reviews"}>Cancel</a>
+            )}
             <button
               type="submit"
               className="primary"
@@ -340,7 +353,11 @@ export function EvidenceForm({
   file,
   candidates,
   save,
+  shared,
+  cancel,
 }: {
+  shared?: string;
+  cancel?: () => void;
   file: CaseFile;
   candidates?: Candidate[];
   save: (rows: Candidate[]) => Promise<void>;
@@ -379,8 +396,12 @@ export function EvidenceForm({
   return (
     <>
       <TaskHeader step={2} title="Compare evidence">
-        Paste or upload one JSON object per build. Each input is saved in this
-        browser when you run checks.
+        Paste or upload one JSON object per build.{" "}
+        {shared
+          ? "Running checks shares all inputs and results with " +
+            shared +
+            " in Convex. Only use sanitized data."
+          : "Each input is saved in this browser when you run checks."}
       </TaskHeader>
       <details className="df-panel df-details" open>
         <summary>
@@ -504,7 +525,13 @@ export function EvidenceForm({
           </div>
           <ErrorNote>{error}</ErrorNote>
           <div className="df-actions">
-            <a href={"#review/" + file.id}>Back to review</a>
+            {cancel ? (
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+            ) : (
+              <a href={"#review/" + file.id}>Back to review</a>
+            )}
             <button type="submit" className="primary" disabled={busy}>
               Run checks
               <ArrowRight />

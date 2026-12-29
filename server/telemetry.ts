@@ -155,13 +155,11 @@ export function developmentDsn(args: string[], dsn: string | undefined) {
   return target[0];
 }
 
-export function initializeDevelopmentDelivery() {
-  initializeTelemetry(
-    developmentDsn(
-      process.argv.slice(2),
-      process.env.DECISION_FIREWALL_SENTRY_DEV_DSN,
-    ),
-  );
+export function initializeDevelopmentDelivery(
+  args = process.argv.slice(2),
+  dsn = process.env.DECISION_FIREWALL_SENTRY_DEV_DSN,
+) {
+  initializeTelemetry(developmentDsn(args, dsn));
 }
 
 // Read all synchronous retry boundaries on one monotonic timebase. SDKs

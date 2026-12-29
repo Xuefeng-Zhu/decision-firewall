@@ -1,3 +1,4 @@
+import { sentryLinks } from "./sentry-links";
 import { useState } from "react";
 import {
   CircleCheck,
@@ -67,6 +68,21 @@ export function Score({ run }: { run?: Evaluation }) {
     <span className="df-status df-incomplete">Awaiting evidence</span>
   );
 }
+function TraceLinks({ evidence }: { evidence: Record<string, unknown> }) {
+  const links = sentryLinks(evidence);
+  return links ? (
+    <div className="df-inline team-traces">
+      <a href={links.trace} target="_blank" rel="noreferrer">
+        Sentry trace ↗
+      </a>
+      {links.event && (
+        <a href={links.event} target="_blank" rel="noreferrer">
+          Find event ↗
+        </a>
+      )}
+    </div>
+  ) : null;
+}
 export function ResultGrid({ run }: { run: Evaluation }) {
   const [issuesOnly, filter] = useState(false);
   const issues = run.candidates.some((c) => c.assessment.verdict !== "passed");
@@ -97,6 +113,7 @@ export function ResultGrid({ run }: { run: Evaluation }) {
                 {results.filter((r) => r.status === "pass").length} of{" "}
                 {results.length} checks passed
               </p>
+              <TraceLinks evidence={evidence} />
               {results.map(({ rule, status, expected, actual }, i) => {
                 const Icon =
                   status === "pass"

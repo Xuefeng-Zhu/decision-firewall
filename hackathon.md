@@ -6,20 +6,20 @@
 - **Live app:** https://xuefeng-zhu.github.io/decision-firewall/
 - **Repo:** https://github.com/Xuefeng-Zhu/decision-firewall
 - **Frontend:** GitHub Pages
-- **Convex deployment:** not deployed
+- **Convex deployment:** local guided ledger and a separate Convex Free development deployment for authenticated teams
 - **Components:** none
 - **Partner stack:** convex, entire, sentry
-- **Convex features:** schema, tables, indexes, queries, mutations
-- **Auth:** none
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, reactive subscriptions
+- **Auth:** WorkOS AuthKit in private staging. Public Pages works without an account.
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T19:03:21Z
+- **Last updated:** 2026-12-29T20:00:07Z
 
 ## Partner evidence
 
 - **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs. The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
 - **Entire:** Links four local CLI checkpoints to later handlers in synthetic histories. The separate summary importer keeps sample and unverified labels (`scripts/check-provenance.mjs`, `server/history.ts`, `server/entire.ts`, `code-study/history.ts`).
-- **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching current approval and remains off and unverified (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
+- **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching approval. A dedicated synthetic replay was verified in the Sentry dashboard (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
 
 ## Log
 
@@ -75,3 +75,7 @@ Repeated the public desktop and mobile-width review. Four runs produced 12 disti
 Added independent JSON reviews alongside the [guided order replay](https://xuefeng-zhu.github.io/decision-firewall/#guided). A reviewer can approve a contract, compare one to six builds, version the checks and re-open earlier results. The browser rechecks exported histories and stores completed work in IndexedDB. The guided example keeps its original Sentry SDK capture and Convex reference.
 
 The [offline CLI](docs/check-review.md) can append a comparison to an exported review. The browser checks its history and outcomes before accepting the new run. The synthetic credit retry with two holds passes one check out of four. The repaired version passes all four.
+
+### 2026-12-29 · Team review
+
+Added [WorkOS Staging sign-in](docs/cloud-auth.md), authenticated [Convex team functions](teams/README.md), role-based collaboration and explicit review sharing. A second test identity joined as a viewer via a one-use link. Confirmed one indexed Sentry error and three distinct traces against a [synthetic replay](docs/sentry.md#verified-hosted-replay). A separate four-check team contract rejected the duplicate shipment despite a successful response. Pages supports file handoff and keeps hosted services disabled. These changes follow the recorded walkthrough.

@@ -18,7 +18,18 @@ import { setTimeout as sleep } from "node:timers/promises";
 const guideTest = process.argv[2] === "--guide";
 const browserTest = process.argv[2] === "--browser" || guideTest;
 const pages = process.argv[2] === "--pages";
-const test = process.argv[2] === "--test" || browserTest || pages;
+const sentryConnect = process.argv[2] === "--sentry-connect";
+if (
+  sentryConnect &&
+  (process.argv.length !== 4 ||
+    !/^--project=[1-9][0-9]{1,19}$/.test(process.argv[3]))
+) {
+  throw new Error(
+    "Use --sentry-connect --project=<numeric development project ID>",
+  );
+}
+const test =
+  process.argv[2] === "--test" || browserTest || pages || sentryConnect;
 const withApp = process.argv[2] === "--app";
 const host = "127.0.0.1";
 const version = "precompiled-2026-12-21-26984c6";
@@ -167,19 +178,22 @@ try {
   console.log(`Decision Firewall · Convex ready at ${url}`);
   if (test) {
     await nodeTask(
-      pages
-        ? ["--import", "tsx", "scripts/pages-data.ts"]
-        : browserTest
-          ? [
-              "--import",
-              "tsx",
-              "scripts/browser.ts",
-              ...(guideTest ? ["--guide"] : []),
-            ]
-          : ["--import", "tsx", "--test", "tests/convex.integration.ts"],
+      sentryConnect
+        ? ["--import", "tsx", "scripts/sentry-connect.ts", process.argv[3]]
+        : pages
+          ? ["--import", "tsx", "scripts/pages-data.ts"]
+          : browserTest
+            ? [
+                "--import",
+                "tsx",
+                "scripts/browser.ts",
+                ...(guideTest ? ["--guide"] : []),
+              ]
+            : ["--import", "tsx", "--test", "tests/convex.integration.ts"],
       process.cwd(),
       {
         DF_CONVEX_TEST_URL: url,
+        ...(sentryConnect ? { DF_CONVEX_TEST_NAME: name } : {}),
         ...(browserTest
           ? {
               DF_SCREENSHOTS: process.env.DF_SCREENSHOTS,

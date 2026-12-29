@@ -26,6 +26,7 @@
     "scripts",
     "server",
     "convex",
+    "teams",
     "vite.config.ts",
     "hosted"
   ]

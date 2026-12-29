@@ -10,6 +10,12 @@ Each approval binds a reviewer alias, decision rationale, source, checks and the
 
 Use non-sensitive data only. Saved workspace records live in unencrypted IndexedDB, shared with other pages on the same origin. Drafts and unsubmitted inputs are lost on refresh. Storage can be cleared or evicted. Export a private backup before switching devices. **Delete review** removes the browser copy and keeps any downloads. The workspace does not upload data, authenticate a team, fetch production telemetry or execute uploaded code.
 
+## Share work
+
+In [Teams](https://xuefeng-zhu.github.io/decision-firewall/#teams), choose a local review, inspect the contents and export it. Give the file only to someone who can see every observation, reviewer label and version. They can open it in Reviews. File copies do not sync.
+
+For internal tests, the [private team preview](cloud-auth.md) uses WorkOS and a separate authenticated Convex deployment. It runs at a different origin. To bring a local review across, export and import it explicitly. Sign-in, sync and the saved hosted Sentry replay are disabled on GitHub Pages. Build the public site into `dist-pages/` and keep the private `dist-teams/` directory off the public branch.
+
 ## Guided order example
 
 Select **Guided review**, inspect the verified Entire checkpoint and approve the checks with a synthetic alias. Replay both patches. Look for the second shipment on the quiet patch. Inspect the correct fix and compare it to the **Convex reference** below the replay.
@@ -41,14 +47,14 @@ Install the [local prerequisites](convex.md) and Chrome. From the repository roo
 npm ci --no-audit --no-fund --ignore-scripts
 npm run test:pages
 npm run build:pages
-npx --no-install vite preview --mode pages --host 127.0.0.1 --port 4408 --strictPort
+npx --no-install vite preview --mode pages --host 127.0.0.1 --port 4470 --strictPort
 ```
 
 With the preview running, open another terminal in this repository.
 
 ```sh
-npm run test:pages:browser -- http://127.0.0.1:4408/decision-firewall/
-npm run test:workspace -- http://127.0.0.1:4408/decision-firewall/
+npm run test:pages:browser -- http://127.0.0.1:4470/decision-firewall/
+npm run test:workspace -- http://127.0.0.1:4470/decision-firewall/
 node --import tsx tests/case-store.browser.ts
 ```
 
@@ -74,3 +80,7 @@ The source release passed 61 application tests, six local Convex tests, seven st
 The rebuilt site passed both browser suites against the local production preview in Chrome at 1440 and 320 CSS pixels. The [workspace suite](../scripts/workspace-browser.ts) checked a new review, reapproval, history, deletion, restore, conflicting imports and a complete browser → CLI → browser comparison. The [guided suite](../scripts/pages-browser.ts) also compared every field of the three fresh SDK observations after transferring them to Reviews. The new contract required fresh approval and returned failed, failed and passed in that order. All 15 workspace and 11 guided accessibility scans passed. These are automated checks.
 
 The local release checks passed 77 application tests, 6 Convex checks, 5 browser study tests and 7 model study tests. The [two-tab browser test](../tests/case-store.browser.ts) also checked conflicting creates, updates, stale deletes, reload and isolation of corrupted records.
+
+## Team handoff release checks
+
+The public workspace test now checks both Teams layouts at 1440 and 320 pixels. It exports a review, verifies that every field matches the original and opens the source review again. It also tests the empty state and checks that WorkOS sign-in is absent. The local production preview passed 19 workspace and 11 guided accessibility scans. [Private collaboration checks](cloud-auth.md#hosted-test-on-december-29-2026) use a separate build.

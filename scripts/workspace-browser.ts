@@ -200,6 +200,12 @@ async function review(width: number) {
     await page.reload();
     await verdicts(page);
     assert.deepEqual(await download(page, "reloaded-" + width), file);
+    await page.goto(base.href + "#teams");
+    await button(page, "Export review").waitFor();
+    await inspect(page, "teams-export");
+    assert.deepEqual(await download(page, "team-export-" + width), file);
+    await page.getByRole("link", { name: "Inspect first" }).click();
+    await verdicts(page);
     await page
       .getByRole("link", { name: "Reviews", exact: true })
       .first()
@@ -479,6 +485,22 @@ try {
   assert.notEqual(desktop.id, mobile.id);
   await restore(desktop);
   await recheckOrder();
+  for (const width of [1440, 320]) {
+    const page = await openWorkspace(width);
+    try {
+      await page.goto(base.href + "#teams");
+      await page.getByRole("heading", { name: "Team workspace" }).waitFor();
+      await page
+        .getByRole("link", { name: /Set up a private workspace/ })
+        .waitFor();
+      assert.equal(await button(page, "Sign in with WorkOS").count(), 0);
+      await inspect(page, "teams-local");
+      await page.getByRole("link", { name: "Continue locally" }).click();
+      await home(page).waitFor();
+    } finally {
+      await page.context().close();
+    }
+  }
   await customReview();
   await roundTrip();
   assert.deepEqual(issues, []);
