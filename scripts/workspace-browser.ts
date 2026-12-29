@@ -67,7 +67,7 @@ async function openWorkspace(width: number) {
   page.on("console", (message) => {
     if (message.type() === "error") issues.push(message.text());
   });
-  await page.goto(base.href);
+  await page.goto(base.href + "#reviews");
   await home(page).waitFor();
   return page;
 }

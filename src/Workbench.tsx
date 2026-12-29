@@ -68,7 +68,7 @@ function Sidebar({ page, count }: { page: string; count: number }) {
       }}
     >
       <div className="df-brand">
-        <a href="#reviews">
+        <a href="#home" aria-label="Decision Firewall home">
           <img alt="" src={import.meta.env.BASE_URL + "mark.svg"} />
           Decision Firewall
         </a>

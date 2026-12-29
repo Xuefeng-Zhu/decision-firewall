@@ -28,7 +28,7 @@ The comparison exits with code 1. The [quiet candidate](../fixtures/review-quiet
 
 ## Bring a CI run back to the browser
 
-1. In the [workspace](https://xuefeng-zhu.github.io/decision-firewall/), open a review with an approved contract. Select **Export review** and save the file as `exported-review.json`.
+1. In the [workspace](https://xuefeng-zhu.github.io/decision-firewall/#reviews), open a review with an approved contract. Select **Export review** and save the file as `exported-review.json`.
 2. Collect sanitized observations for the current service and the proposed repair in `current.json` and `proposed.json`. Use a separate output filename. Shell redirection overwrites its target before the command starts.
 
 ```sh
@@ -44,7 +44,7 @@ The new run alone determines the exit code. Standard error carries a summary. St
 
 ## Use your own policy
 
-1. Review a business requirement independently of the patch. Write a policy like the example or export the policy JSON from the [workspace](https://xuefeng-zhu.github.io/decision-firewall/). Keep the policy in version control and record who reviewed the rule. Use a direct policy object as the first file.
+1. Review a business requirement independently of the patch. Write a policy like the example or export the policy JSON from the [workspace](https://xuefeng-zhu.github.io/decision-firewall/#reviews). Keep the policy in version control and record who reviewed the rule. Use a direct policy object as the first file.
 2. In an isolated test, capture one sanitized observation as a JSON object. Include the original and retried values when testing identity. Keep credentials, personal data and customer records out of the files.
 3. Run the command below for a candidate. Archive the resulting JSON and the exact policy revision with the test run. Limit access because matched fields can appear in the report.
 

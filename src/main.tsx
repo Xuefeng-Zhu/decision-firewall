@@ -5,8 +5,12 @@ import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import type { Seed } from "./work-data";
 import { CloudProvider } from "./cloud-auth";
-import { Workbench } from "./Workbench";
 import "./workspace.css";
+import { Landing } from "./landing/Landing";
+
+const Workbench = lazy(() =>
+  import("./Workbench").then((m) => ({ default: m.Workbench })),
+);
 const IncidentApp = lazy(() => import("./IncidentApp"));
 
 function Root() {
@@ -28,6 +32,7 @@ function Root() {
         "Decision Firewall · " +
         (route === "#study" ? "Memory study" : "Incident review");
   }, [example, route]);
+  if (!route || route === "#home") return <Landing />;
   return example ? (
     <Suspense
       fallback={
@@ -44,7 +49,15 @@ function Root() {
       />
     </Suspense>
   ) : (
-    <Workbench incoming={incoming} route={route.slice(1) || "reviews"} />
+    <Suspense
+      fallback={
+        <main className="loading" role="status">
+          Opening reviews…
+        </main>
+      }
+    >
+      <Workbench incoming={incoming} route={route.slice(1)} />
+    </Suspense>
   );
 }
 createRoot(document.getElementById("root")!).render(

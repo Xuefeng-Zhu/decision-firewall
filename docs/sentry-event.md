@@ -28,7 +28,7 @@ Install the [project prerequisites](../README.md#run-locally). Set `DEV_PROJECT_
 node --import tsx scripts/sentry-event.ts --project="${DEV_PROJECT_ID:?}" --event="${EVENT_ID:?}" > sentry-event.json
 ```
 
-Open [Reviews](https://xuefeng-zhu.github.io/decision-firewall/) and load the resulting JSON. The reader checks the project and event IDs, issue ID, trace, development environment and `synthetic=true` tag. Only a small set of identifiers, timestamps, the constructed Sentry issue URL, synthetic marker and permitted comparison tags remain. The projection excludes arbitrary message text, stack frames, headers and user details. It still contains project and issue identifiers. Keep it private.
+Open [Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) and load the resulting JSON. The reader checks the project and event IDs, issue ID, trace, development environment and `synthetic=true` tag. Only a small set of identifiers, timestamps, the constructed Sentry issue URL, synthetic marker and permitted comparison tags remain. The projection excludes arbitrary message text, stack frames, headers and user details. It still contains project and issue identifiers. Keep it private.
 
 For a [one-time replay](sentry.md#one-time-developer-intake-with-a-disposable-ledger), use the existing private `.local/teams/hosted-sentry.json` file as the replay input. For the [persistent local ledger](sentry.md#optional-delivery-to-a-dedicated-development-project), export the run after delivery. Set `EVENT_ID` to the baseline error ID and replace `order-export.json` below with the appropriate path. The optional replay argument verifies the approval chain, intake responses, event, trace, comparison ID and proposal hash.
 

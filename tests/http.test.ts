@@ -292,3 +292,19 @@ test("manual lab accepts only known task and two indexes and leaves the approved
     const state = await workspace();
     assert.deepEqual([state.runs, state.contracts], [[], []]);
   }));
+
+test("the local player can request and seek within the bundled film", () =>
+  withServer(async ({ base }) => {
+    const clip = (range: string) =>
+      fetch(base + "/demo.mp4", { headers: { range } });
+    const start = await clip("bytes=0-11");
+    assert.equal(start.status, 206);
+    assert.equal(start.headers.get("content-type"), "video/mp4");
+    assert.match(start.headers.get("content-range") ?? "", /^bytes 0-11\/\d+$/);
+    const prefix = Buffer.from(await start.arrayBuffer());
+    assert.equal(prefix.length, 12);
+    assert.equal(prefix.toString("ascii", 4, 8), "ftyp");
+    const part = await clip("bytes=4-7");
+    assert.equal(await part.text(), "ftyp");
+    assert.equal((await clip("bytes=20-10")).status, 416);
+  }));

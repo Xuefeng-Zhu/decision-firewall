@@ -37,6 +37,7 @@ export function prepareAssets(staging) {
     "convex",
     "@workos-inc/authkit-react",
     "@workos-inc/authkit-js",
+    "@fontsource-variable/geist",
     "@fontsource-variable/inter",
     "@fontsource-variable/jetbrains-mono",
     ...[
@@ -53,7 +54,10 @@ export function prepareAssets(staging) {
     (name) =>
       name + "\n\n" + readFileSync("node_modules/" + name + "/LICENSE", "utf8"),
   );
-  writeFileSync(out + "third-party.txt", notices.join("\n\n"));
+  writeFileSync(
+    out + "third-party.txt",
+    notices.join("\n\n").replace(/[ \t]+$/gm, ""),
+  );
   const index = readFileSync(out + "index.html", "utf8");
   assert(
     index.includes("<head>"),

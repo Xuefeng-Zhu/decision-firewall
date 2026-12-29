@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
 import { extname } from "node:path";
 import type { Decision, Store, Workspace } from "../shared/model.ts";
 import { assertHistory, makeContract } from "../shared/verify.ts";
@@ -55,6 +56,8 @@ function project(input: unknown) {
 }
 
 const mime: Record<string, string> = {
+  ".png": "image/png",
+  ".vtt": "text/vtt; charset=utf-8",
   ".html": "text/html",
   ".js": "text/javascript",
   ".css": "text/css",
@@ -124,10 +127,42 @@ export function createApp(store: Store, engine: Workspace["engine"]) {
           return send((await import("./flash.ts")).flash());
         if (path === "/api/study") return send(study());
         if (path === "/api/workspace") return send(await state());
+        if (path === "/demo.mp4") {
+          const movie = new URL(
+            "../docs/v4/film/decision-firewall.mp4",
+            import.meta.url,
+          );
+          const { size } = await stat(movie);
+          const range = req.headers.range;
+          const part = range?.match(/^bytes=(\d+)-(\d*)$/);
+          const start = part ? Number(part[1]) : 0;
+          const end = Math.min(
+            part?.[2] ? Number(part[2]) : size - 1,
+            size - 1,
+          );
+          if (range && (!part || start > end)) {
+            res.writeHead(416, { "Content-Range": "bytes */" + size }).end();
+            return;
+          }
+          res.writeHead(part ? 206 : 200, {
+            "Content-Type": "video/mp4",
+            "Accept-Ranges": "bytes",
+            "Content-Length": end - start + 1,
+            ...(part
+              ? { "Content-Range": "bytes " + start + "-" + end + "/" + size }
+              : {}),
+          });
+          const stream = createReadStream(movie, { start, end });
+          res.once("close", () => stream.destroy());
+          stream.on("error", () => res.destroy()).pipe(res);
+          return;
+        }
         const file = path === "/" ? "/index.html" : path;
         if (
           file !== "/index.html" &&
           file !== "/mark.svg" &&
+          file !== "/preview.png" &&
+          file !== "/demo.vtt" &&
           !/^\/assets\/[\w.-]+$/.test(file)
         )
           throw new RequestError("Page not found.", 404);

@@ -2,16 +2,18 @@
 
 **Check what a repair actually changed.** Define the outcome a service must preserve, approve the checks and compare evidence from different builds.
 
-[**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
+[**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
+
+[![Decision Firewall checks whether one order ships twice](public/preview.png)](https://xuefeng-zhu.github.io/decision-firewall/)
 
 ## Review your own service
 
-1. Open [Reviews](https://xuefeng-zhu.github.io/decision-firewall/). Drop a sanitized test result onto the page, paste JSON or choose **New review**. Each observation is a single JSON object. Three editable templates include synthetic examples.
+1. Open [Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews). Drop a sanitized test result onto the page, paste JSON or choose **New review**. Each observation is a single JSON object. Three editable templates include synthetic examples.
 2. Record the decision, its source and a reviewer alias. Define 1–24 checks on fields such as `retry.receipt`, `shipments` or `ack.latencyMs`. Approve the contract before running it.
 3. Load observations from up to six builds. Inspect each expected and actual value. A missing field prevents a pass. Select **New version** to change a rule without rewriting earlier results.
 4. **Export review** saves a portable history. Reopening a file verifies its hashes and recomputes every result. **Export contract** saves just the policy for a [CI check](docs/check-review.md). With [`--review`](docs/check-review.md#bring-a-ci-run-back-to-the-browser), you can bring a new run back into the original review.
 
-[![Reviews workspace with JSON import and editable contract templates](docs/workspace/reviews.png)](https://xuefeng-zhu.github.io/decision-firewall/)
+[![Reviews workspace with JSON import and editable contract templates](docs/workspace/reviews.png)](https://xuefeng-zhu.github.io/decision-firewall/#reviews)
 
 For example, run this after installing dependencies. The [quiet patch](fixtures/review-quiet.json) returns 200 but holds 60 credits instead of 30. It passes 1 of 4 checks. The [correct patch](fixtures/review-fixed.json) passes all 4. The command exits 1 because the comparison includes a failure. [See the browser comparison](docs/workspace/comparison.png).
 
@@ -73,7 +75,7 @@ npm ci --no-audit --no-fund --ignore-scripts
 npm run dev
 ```
 
-Open [Reviews](http://127.0.0.1:4318/) to work with JSON or [Incident review](http://127.0.0.1:4318/#incident) for the order example. The example displays **Convex local**. The command builds the UI, starts the isolated backend on loopback, loads its functions, then starts the local Node server. Ctrl+C stops the stack. Restart after source edits. The Convex CLI's temporary environment file belongs to a disposable setup directory.
+Open [Reviews](http://127.0.0.1:4318/#reviews) to work with JSON or [Incident review](http://127.0.0.1:4318/#incident) for the order example. The example displays **Convex local**. The command builds the UI, starts the isolated backend on loopback, loads its functions, then starts the local Node server. Ctrl+C stops the stack. Restart after source edits. The Convex CLI's temporary environment file belongs to a disposable setup directory.
 
 **For an offline demo**, run `npm run demo` after installing dependencies. It builds the same UI and service with a separate persistent SQLite ledger and a **SQLite local** label. This mode needs no Convex executable. To install from a fully populated npm cache, use `npm ci --offline --no-audit --no-fund --ignore-scripts`. Fonts and icons are bundled. Both modes work offline after setup.
 

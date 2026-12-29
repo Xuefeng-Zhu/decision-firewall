@@ -194,7 +194,7 @@ async function inspect(p: Page, name: string) {
 }
 
 async function createLocal(p: Page) {
-  await p.goto(site);
+  await p.goto(site + "#reviews");
   await p.getByRole("button", { name: /Reserve credits once/ }).click();
   await p.getByLabel("Reviewer", { exact: true }).fill("Local reviewer");
   await p.getByRole("checkbox").check();

@@ -1,6 +1,12 @@
 # Browser workspace and guided review
 
-[Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 1:40 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+[Homepage](https://xuefeng-zhu.github.io/decision-firewall/) · [Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 1:40 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+
+## Try the recorded example
+
+On the homepage, choose **How it works** and switch between **Quiet patch** and **Correct fix**. Both return HTTP 200 with zero Sentry errors. Only the second preserves the receipt and ships once. The page runs the [verifier](../shared/verify.ts) on [recorded synthetic observations](v4/film/evidence.json). **Run guided review** lets you approve the rule and replay the service yourself. **Open workspace** takes you directly to your own reviews.
+
+**Watch demo** loads the video on demand with English captions. The research chart links to the 22 individual attempts. The integration links explain where each service runs, including the separate private team preview. Brand assets come from [Sentry](https://sentry.io/branding/), [Entire](https://entire.io/brand/), [Convex](https://www.convex.dev/brand) and [WorkOS](https://workos.com/brand-guidelines).
 
 ## Your own reviews
 
@@ -53,12 +59,13 @@ npx --no-install vite preview --mode pages --host 127.0.0.1 --port 4470 --strict
 With the preview running, open another terminal in this repository.
 
 ```sh
+npm run test:landing -- http://127.0.0.1:4470/decision-firewall/
 npm run test:pages:browser -- http://127.0.0.1:4470/decision-firewall/
 npm run test:workspace -- http://127.0.0.1:4470/decision-firewall/
 node --import tsx tests/case-store.browser.ts
 ```
 
-The build verifies the studies and the exhaustive Git matrix, writes temporary inputs under `hosted/generated/`, then produces `dist-pages/`. Only that output belongs on the `gh-pages` branch. It includes third-party notices, a narrated MP4 and its matching English SRT file. The local server, database files, CLI logs and private session files stay off the site. To take the demo offline, unpublish the site in the repository's Pages settings.
+The build verifies the studies and the exhaustive Git matrix, writes temporary inputs under `hosted/generated/`, then produces `dist-pages/`. Only that output belongs on the `gh-pages` branch. It includes third-party notices, a narrated MP4 and matching English SRT and WebVTT files. The local server, database files, CLI logs and private session files stay off the site. To take the demo offline, unpublish the site in the repository's Pages settings.
 
 ## Live verification on December 29, 2026
 
@@ -84,3 +91,9 @@ The local release checks passed 77 application tests, 6 Convex checks, 5 browser
 ## Team handoff release checks
 
 The public workspace test now checks both Teams layouts at 1440 and 320 pixels. It exports a review, verifies that every field matches the original and opens the source review again. It also tests the empty state and checks that WorkOS sign-in is absent. The local production preview passed 19 workspace and 11 guided accessibility scans. [Private collaboration checks](cloud-auth.md#hosted-test-on-december-29-2026) use a separate build.
+
+## Homepage release checks
+
+The [homepage test](../scripts/landing-browser.ts) checks both patches against the recorded order, the research counts against the saved study, video playback with all 20 caption cues, navigation and keyboard dismissal. It includes 14 automated accessibility scans across 1440, 375 and 320 CSS pixels.
+
+During release testing, 2 of 300 local browser replays gave an inconclusive verdict for the correct fix. The end of the lookup span appeared about 0.24 microseconds after the start of receipt reuse. The [browser adapter](../hosted/observe.ts) now timestamps every boundary using the [same monotonic clock](../shared/span-time.ts) as the Node adapter. The verifier still rejects any overlap. In 10 new local Chrome contexts, all 500 subsequent comparisons produced the expected three verdicts and ordered spans. The [guided browser test](../scripts/pages-browser.ts) checks the span order in each exported replay.
