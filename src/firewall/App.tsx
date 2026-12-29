@@ -26,6 +26,9 @@ import { request } from "../ui";
 import { Rules } from "./Rules";
 import { Pulls } from "./Pulls";
 import "./app.css";
+import "./product.css";
+import { Example, Start, Setup } from "./Example";
+const hosted = import.meta.env.MODE === "pages";
 
 export type Operations = {
   p: Project;
@@ -97,7 +100,8 @@ function Connect({
       <div className="fw-intro">
         <h1>{p ? "Change repository" : "Connect a GitHub repository"}</h1>
         <p>
-          Check proposed changes against the business rules your team agreed on.
+          Find decisions in recent commits and documents, then choose what each
+          pull request must preserve.
         </p>
       </div>
       <div className="fw-grid">
@@ -143,8 +147,8 @@ function Connect({
           <small className="fw-inline">
             <ShieldCheck />
             {authenticated
-              ? "Read-only access through your GitHub CLI."
-              : "Public GitHub API. No sign-in required."}{" "}
+              ? "Read-only via GitHub CLI."
+              : "Public GitHub API. No sign-in."}{" "}
             No repository changes.
           </small>
           {p ? (
@@ -170,10 +174,10 @@ function Connect({
                 }
               >
                 <FolderGit2 />
-                Try the order repository
+                Connect the order repository
                 <ArrowRight />
               </button>
-              <small>Real GitHub history · Synthetic order data</small>
+              <small>Read public PR #1 with synthetic data</small>
             </div>
           )}
         </form>
@@ -183,7 +187,7 @@ function Connect({
             [
               History,
               "Find decisions",
-              "Read recent commits and decision files on your base branch.",
+              "Read up to 30 commit messages and four decision files on your base branch.",
             ],
             [
               BookOpenCheck,
@@ -193,7 +197,7 @@ function Connect({
             [
               GitPullRequest,
               "Verify the fix",
-              "See what changed in the pull request and which checks passed.",
+              "Check JSON fields or replay a supported order handler. Unknown code stays unexecuted.",
             ],
           ].map(([Icon, title, body]) => (
             <div key={String(title)}>
@@ -211,21 +215,40 @@ function Connect({
     </section>
   );
 }
-function Shell({ page }: { page: string }) {
+function Shell({ route }: { route: string }) {
+  const [, page] = route.split("/");
+  const example = route.startsWith("#example");
+  const landing = route === "" || route === "#home";
+  const github = !example && !landing && !hosted;
+
   const [state, setState] = useState<PublicState>();
   const p = state?.project;
   const [error, note] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const tab =
-    !p || page === "connect"
-      ? "connect"
-      : page === "rules" || (!page && (!p.decisions.length || p.needsReview))
+  const tab = landing
+    ? "start"
+    : example
+      ? page === "rules"
         ? "rules"
-        : "pulls";
+        : "pulls"
+      : !p || page === "connect"
+        ? "connect"
+        : page === "rules"
+          ? "rules"
+          : "pulls";
+  const prefix = example ? "#example" : "#github";
+  const reviewsUrl = example ? prefix : prefix + "/pulls";
+  const main = useRef<HTMLElement>(null);
+  const startRoute = useRef(route);
   const [menu, toggle] = useState(false);
   const switcher = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    if (!github) {
+      note("");
+      setState(undefined);
+      return;
+    }
     let live = true;
     request<PublicState>("firewall")
       .then((data) => {
@@ -240,16 +263,25 @@ function Shell({ page }: { page: string }) {
     return () => {
       live = false;
     };
-  }, []);
+  }, [github]);
   useEffect(() => {
     toggle(false);
+    if (startRoute.current !== route)
+      main.current?.focus({ preventScroll: true });
+    startRoute.current = route;
+  }, [route]);
+  useEffect(() => {
     document.title =
-      (tab === "connect"
-        ? "Connect GitHub"
-        : tab === "rules"
-          ? "Business rules"
-          : "Pull requests") + " · Decision Firewall";
-  }, [page, tab]);
+      (landing
+        ? "Review business rules before merging"
+        : tab === "connect"
+          ? "Connect GitHub"
+          : tab === "rules"
+            ? "Business rules"
+            : example
+              ? "Order retry review"
+              : "Reviews") + " · Decision Firewall";
+  }, [landing, example, tab]);
   async function act(action: string, data: Record<string, unknown> = {}) {
     if (lock.current) return;
     lock.current = true;
@@ -280,9 +312,16 @@ function Shell({ page }: { page: string }) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         return;
       }
+      if (!location.hash.startsWith("#github")) return;
       setState(value);
       if (action === "approve") jump("github/pulls");
-      if (action === "connect" || action === "disconnect") jump("github");
+      if (action === "connect" && tab === "connect")
+        jump(
+          value.project?.decisions.length && !value.project.needsReview
+            ? "github/pulls"
+            : "github/rules",
+        );
+      if (action === "disconnect") jump("github/connect");
     } catch (e) {
       note(
         e instanceof Error ? e.message : "Could not update. Please try again.",
@@ -293,7 +332,14 @@ function Shell({ page }: { page: string }) {
     }
   }
   useEffect(() => {
-    if (!p?.decisions.length || tab !== "pulls" || busy || p.error || error)
+    if (
+      !github ||
+      !p?.decisions.length ||
+      tab !== "pulls" ||
+      busy ||
+      p.error ||
+      error
+    )
       return;
     const timer = setTimeout(
       () => {
@@ -315,16 +361,19 @@ function Shell({ page }: { page: string }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [state, busy, tab, error]);
+  }, [state, busy, tab, error, github]);
   return (
-    <div className="fw">
+    <div className={"fw" + (landing ? " fw-front" : "")}>
+      <button className="fw-skip" onClick={() => main.current?.focus()}>
+        Skip to content
+      </button>
       <header>
         <nav className="fw-wrap" aria-label="Project">
-          <a href="#github" className="fw-logo">
+          <a href="#home" className="fw-logo">
             <img src={import.meta.env.BASE_URL + "mark.svg"} alt="" />
             Decision Firewall
           </a>
-          {p && (
+          {github && p && (
             <>
               <div
                 className="fw-repo"
@@ -370,83 +419,153 @@ function Shell({ page }: { page: string }) {
                   </div>
                 )}
               </div>
-              <div className="fw-tabs">
-                <a
-                  href="#github/pulls"
-                  aria-current={tab === "pulls" ? "page" : undefined}
-                >
-                  Pull requests
-                </a>
-                <a
-                  href="#github/rules"
-                  aria-current={tab === "rules" ? "page" : undefined}
-                >
-                  Rules
-                </a>
-              </div>
             </>
+          )}
+          {example && <span className="fw-sample">Order example</span>}
+          {example || (github && p) ? (
+            <div className="fw-tabs">
+              <a
+                href={reviewsUrl}
+                aria-current={tab === "pulls" ? "page" : undefined}
+              >
+                Reviews
+              </a>
+              <a
+                href={prefix + "/rules"}
+                aria-current={tab === "rules" ? "page" : undefined}
+              >
+                Rules
+              </a>
+            </div>
+          ) : (
+            <div className="fw-tools">
+              {landing && !hosted ? (
+                <a href="#github/pulls">
+                  Open reviews <ArrowRight />
+                </a>
+              ) : (
+                <a
+                  href={
+                    landing ? "https://github.com/" + sampleRepo : "#example"
+                  }
+                >
+                  {landing ? "GitHub" : "Order example"} <ArrowRight />
+                </a>
+              )}
+            </div>
           )}
         </nav>
       </header>
-      <main className="fw-wrap">
-        <div role="status" aria-live="polite" className="fw-status">
-          {busy && (
-            <>
-              <RefreshCw className="fw-spin" />
-              Updating workspace…
-            </>
-          )}
-        </div>
-        {(error || p?.error) && (
-          <div className="fw-alert" role="alert">
-            <span>
-              {error || p?.error} {p?.error && "Results may be out of date."}
-            </span>
-            <button
-              onClick={() => {
-                note("");
-                if (!state) location.reload();
-                else if (p?.error) void act("sync");
-              }}
-            >
-              {p?.error ? "Retry" : !state ? "Reload" : "Dismiss"}
-            </button>
-          </div>
-        )}
-        {!state ? (
-          !error && <p role="status">Opening workspace…</p>
-        ) : !p || tab === "connect" ? (
-          <Connect
-            p={p ?? null}
-            key={p?.repo}
-            busy={busy}
-            act={act}
-            authenticated={state.authenticated}
-          />
-        ) : tab === "rules" ? (
-          <Rules key={p.repo + p.sha} p={p} busy={busy} act={act} />
+      <main className="fw-wrap" ref={main} tabIndex={-1}>
+        {landing ? (
+          <Start hosted={hosted} />
+        ) : example ? (
+          <Example rule={tab === "rules"} />
+        ) : hosted ? (
+          <Setup />
         ) : (
-          <Pulls
-            key={p.repo + p.branch}
-            p={p}
-            busy={busy}
-            act={act}
-            auth={state.authenticated}
-          />
+          <>
+            <div role="status" aria-live="polite" className="fw-status">
+              {busy && (
+                <>
+                  <RefreshCw className="fw-spin" />
+                  Updating workspace…
+                </>
+              )}
+            </div>
+            {(error || p?.error) && (
+              <div className="fw-alert" role="alert">
+                <span>
+                  {error || p?.error}{" "}
+                  {p?.error && "Results may be out of date."}
+                </span>
+                <button
+                  onClick={() => {
+                    note("");
+                    if (!state) location.reload();
+                    else if (p?.error) void act("sync");
+                  }}
+                >
+                  {p?.error ? "Retry" : !state ? "Reload" : "Dismiss"}
+                </button>
+              </div>
+            )}
+            {!state ? (
+              !error && <p role="status">Opening workspace…</p>
+            ) : !p || tab === "connect" ? (
+              <Connect
+                p={p ?? null}
+                key={p?.repo}
+                busy={busy}
+                act={act}
+                authenticated={state.authenticated}
+              />
+            ) : tab === "rules" ? (
+              <Rules key={p.repo + p.sha} p={p} busy={busy} act={act} />
+            ) : (
+              <Pulls
+                key={p.repo + p.branch}
+                p={p}
+                busy={busy}
+                act={act}
+                auth={state.authenticated}
+              />
+            )}
+          </>
         )}
       </main>
       <footer className="fw-wrap">
         <span>
           <GitCommitHorizontal />
-          Local workspace
+          {example
+            ? "Recorded example · Synthetic order"
+            : hosted
+              ? "Browser preview"
+              : "Local workspace"}
         </span>
-        <a href="#home">
-          Previous demo <ArrowUpRight />
-        </a>
+        <div className="fw-more">
+          {example ? (
+            <a href="#github/pulls">
+              {hosted ? "Set up locally" : "Open reviews"}
+            </a>
+          ) : (
+            !landing && <a href="#example">Order example</a>
+          )}
+          <details
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.currentTarget.open = false;
+                e.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget))
+                e.currentTarget.open = false;
+            }}
+          >
+            <summary>Evidence &amp; tools</summary>
+            <div
+              className="fw-drop"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("a"))
+                  e.currentTarget.closest("details")!.open = false;
+              }}
+            >
+              <a href="#guided">Replay the incident</a>
+              <a href="#reviews">Saved reviews &amp; imports</a>
+              <a href="#teams">Team settings</a>
+              <a href="#study">Memory study</a>
+              <a href="#archive">Original demo</a>
+              <External url={"https://github.com/" + sampleRepo}>
+                GitHub repository
+              </External>
+            </div>
+          </details>
+        </div>
       </footer>
     </div>
   );
 }
 export default function App({ route }: { route: string }) {
-  return <Shell page={route.split("/")[1] ?? ""} />;
+  return <Shell route={route} />;
 }

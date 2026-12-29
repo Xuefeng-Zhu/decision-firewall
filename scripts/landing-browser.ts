@@ -90,7 +90,8 @@ async function review(width: number, height: number) {
     page.on("console", (message) => {
       if (message.type() === "error") issues.push(message.text());
     });
-    await page.goto(base.href);
+    // Keep the submitted landing and its film covered at the archive route.
+    await page.goto(base.href + "#archive");
     const hero = page.getByRole("link", {
       name: "Open workspace",
       exact: true,
@@ -201,7 +202,7 @@ async function review(width: number, height: number) {
     });
     assert.equal(
       page.url(),
-      base.href,
+      base.href + "#archive",
       "Section scrolling should preserve the app route",
     );
     if (width < 600)
@@ -248,6 +249,8 @@ async function review(width: number, height: number) {
         watchUrl,
       );
       await page.getByRole("link", { name: "Decision Firewall home" }).click();
+      await page.getByRole("link", { name: "Review order example" }).waitFor();
+      await page.goto(base.href + "#archive");
       await hero.waitFor();
       await page.getByRole("button", { name: "Research", exact: true }).click();
       await page.getByRole("link", { name: "Explore all 22 attempts" }).click();

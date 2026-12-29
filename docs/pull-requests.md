@@ -1,6 +1,6 @@
 # Check a pull request against a past decision
 
-The local app has two views. **Rules** links an executable expectation to its source. **Pull requests** shows the evidence for each revision and links to the matching GitHub job when available. You control when a suggestion becomes an active policy.
+The local app has two views. **Rules** links an executable expectation to its source. **Reviews** shows the evidence for each revision and links to the matching GitHub job when available. You control when a suggestion becomes an active policy.
 
 ## Start
 
@@ -13,9 +13,15 @@ npm run firewall
 
 Open [the local workspace](http://127.0.0.1:4318/). The app binds to loopback. For an existing GitHub CLI login, use `DF_USE_GH=1 npm run firewall` instead. Change the port with `DF_PORT`. GitHub reads need a network connection. The workspace never asks you to paste credentials, writes to GitHub or runs a model. It uses the public REST API or your opted-in CLI for bounded reads and checks public visibility before reading the repository. The older no-key [order replay](http://127.0.0.1:4318/#guided) still runs offline.
 
+## Start with the recorded example
+
+Choose **Review order example**. The comparison opens without a login, model or GitHub call. It verifies a pinned synthetic replay recorded with local Convex, checks the versioned rule and recomputes the verdicts. **Trace and code** reveals the SDK events, shipment IDs and patch diffs. **View rule** opens the Entire decision and the demo reviewer’s approval. This does not approve anything in your workspace. The public PR below ran the same two handler files independently.
+
+The local Pages preview has the same example. A static site cannot run the local GitHub review service. **Set up locally** explains how to start it. Earlier imports, studies, and team settings remain under **Evidence & tools**.
+
 ## Try a real pull request
 
-1. Choose **Try the order repository**. The example connects to the public `Xuefeng-Zhu/decision-firewall` repository and its isolated `df-acceptance` base branch. [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1) changes one synthetic order handler.
+1. Choose **Connect GitHub**, then **Connect the order repository**. If a project is already selected, enter the repository and branch below. The example connects to the public `Xuefeng-Zhu/decision-firewall` repository and its isolated `df-acceptance` base branch. [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1) changes one synthetic order handler.
 2. Follow the [historical source](https://github.com/Xuefeng-Zhu/decision-firewall/blob/4727a4281cde24a0b78feed25bdd01a3dddb41dc/docs/provenance/decision.json#L4). It points to a [recorded Entire checkpoint](provenance/README.md) from an earlier synthetic repository. The GitHub commit and the checkpoint commit have distinct identities. The scanner reads the exported decision. It does not claim to authenticate the author or fetch a private session.
 3. Review the three proposed checks. Decide whether the service must return 200, reuse the original receipt and leave one shipment after a retry. Provide a reviewer alias, confirm the scope and select **Approve and check PRs** only if you agree. This creates a local approval. A reviewer alias is self-declared. The app does not verify identity.
 4. Choose a revision to compare the expected and actual values. **Inspect evidence** shows the exact commit, content digest and observed database rows. When there is one open PR, the first assessment also attempts to recover its immediately preceding revision from the first 30 commits if the list ends at the current head. Each revision gets its own clean SQLite database.
@@ -70,7 +76,8 @@ Approval versions, check results and GitHub job status are stored separately in 
 ```sh
 npm run build
 npm test
+npm run test:example
 npm run test:firewall
 ```
 
-The browser test replaces GitHub responses with synthetic data and uses the real server, SQLite database, rule editor and evaluator. It requires Chrome or a configured Playwright Chromium. The installer tests execute the generated shell step against disposable Git repositories with file-only transport. These tests do not change the public repository.
+The example test blocks API and external requests and checks keyboard navigation and reloads. The repository browser test replaces GitHub responses with synthetic data and uses the real server, SQLite database, rule editor and evaluator. It requires Chrome or a configured Playwright Chromium. The installer tests execute the generated shell step against disposable Git repositories with file-only transport. These tests do not change the public repository.

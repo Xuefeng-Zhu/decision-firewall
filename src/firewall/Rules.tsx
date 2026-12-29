@@ -22,7 +22,7 @@ const operations = {
   lte: "at most",
   exists: "exists",
 };
-const checks = [
+export const orderChecks = [
   "Return HTTP 200 on retry",
   "Reuse the original receipt",
   "Create exactly one shipment",
@@ -82,7 +82,18 @@ function Draft({ item, p, busy, act }: { item: Candidate } & Operations) {
     <div className="fw-grid fw-draft">
       <section className="fw-card">
         <div className="fw-pad">
-          <h2>{item.title}</h2>
+          <div className="fw-between">
+            <h2>{item.title}</h2>
+            {(!approved || revise) && (
+              <span className="fw-badge incomplete">
+                {item.conflict
+                  ? "Conflicting sources"
+                  : revise
+                    ? "New version"
+                    : "Needs approval"}
+              </span>
+            )}
+          </div>
           <p>
             {approved && !revise
               ? "Active rule · version " + active.version
@@ -98,7 +109,7 @@ function Draft({ item, p, busy, act }: { item: Candidate } & Operations) {
                 <li key={i}>
                   <Check />
                   {order
-                    ? checks[i]
+                    ? orderChecks[i]
                     : r.path + " " + operations[r.op] + " " + r.value}
                 </li>
               ))}
@@ -112,7 +123,7 @@ function Draft({ item, p, busy, act }: { item: Candidate } & Operations) {
               </div>
               <div className="fw-actions">
                 <a href="#github/pulls">
-                  View pull requests <ArrowRight />
+                  View reviews <ArrowRight />
                 </a>
                 {!order && (
                   <button
@@ -151,7 +162,7 @@ function Draft({ item, p, busy, act }: { item: Candidate } & Operations) {
             {order ? (
               <>
                 <ol className="fw-checks">
-                  {checks.map((label, i) => (
+                  {orderChecks.map((label, i) => (
                     <li key={label}>
                       <span>{i + 1}</span>
                       {label}
@@ -344,7 +355,7 @@ export function Rules(props: Operations) {
     <>
       <div className="fw-heading">
         <div>
-          <h1>Business rules</h1>
+          <h1>Rules</h1>
           <p className="fw-line">
             <GitBranch />
             <span>
@@ -363,11 +374,17 @@ export function Rules(props: Operations) {
           Rescan history
         </button>
       </div>
-      {p.warnings.map((w) => (
-        <p className="fw-warning" key={w}>
-          {w}
-        </p>
-      ))}
+      {p.warnings.length > 0 && (
+        <details className="fw-scan">
+          <summary>
+            Partial history scan · {p.warnings.length}{" "}
+            {p.warnings.length === 1 ? "note" : "notes"}
+          </summary>
+          {p.warnings.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </details>
+      )}
       {p.candidates.length > 1 && (
         <label className="fw-select">
           Decision

@@ -38,6 +38,7 @@
     "test:pages": "node --import tsx --test hosted/study.test.ts",
     "test:pages:browser": "node --import tsx scripts/pages-browser.ts",
     "build:pages": "npm run typecheck && npm run verify:matrix && node scripts/convex.mjs --pages && vite build --mode pages && node scripts/pages-assets.mjs",
+    "test:example": "node --import tsx tests/example.browser.ts",
     "test:firewall": "node --import tsx tests/pr.browser.ts"
   },
   "dependencies": {

@@ -14,7 +14,7 @@ import type { Pull } from "../server/github-public.ts";
 const repository = "Example/orders";
 const path = "docs/provenance/decision.json";
 const history = readFileSync(path, "utf8");
-const base = "1".repeat(40);
+let base = "1".repeat(40);
 let revision = "2";
 const hub = new ReviewHub(":memory:", {
   async scanRepository(repo: string, branch?: string) {
@@ -23,19 +23,26 @@ const hub = new ReviewHub(":memory:", {
       repo,
       branch: branch || "main",
       sha: base,
-      sources: [
-        repo === repository
-          ? { path, sha: "0".repeat(40), text: history }
-          : {
-              path: "docs/decisions/retry.md",
-              sha: "3".repeat(40),
-              text: "orders.retryLimit must be at most 3.",
-            },
-      ],
+      sources:
+        repo === "Example/empty"
+          ? []
+          : [
+              repo === repository
+                ? { path, sha: "0".repeat(40), text: history }
+                : {
+                    path: "docs/decisions/retry.md",
+                    sha: base,
+                    text:
+                      "orders.retryLimit must be at most " +
+                      (base.startsWith("5") ? "2" : "3") +
+                      ".",
+                  },
+            ],
       warnings: [],
     };
   },
   async listPulls(repo: string): Promise<Pull[]> {
+    if (repo === "Example/empty") return [];
     return [
       {
         head: revision.repeat(40),
@@ -137,11 +144,12 @@ try {
     await c.click();
   };
   await page.goto(root);
+  await link("Connect GitHub").click();
   await button("Find business rules").waitFor();
   await inspect(page, "connect");
   await connect(repository);
   await inspect(page, "decision");
-  await link("Pull requests").click();
+  await link("Reviews").click();
   await text("Approve a rule first").waitFor();
   await link("Review rules").click();
   await approve();
@@ -176,10 +184,27 @@ try {
   await text("Changes needed").waitFor();
   await text("6").waitFor();
   await inspect(page, "json");
+  base = "5".repeat(40);
+  await button("Refresh").click();
+  await text("Decision changed. Review it again.").waitFor();
+  assert.equal(await page.locator(".fw-report").count(), 0);
+  await inspect(page, "stale");
+  await link("Review rules").click();
+  assert(await button("Approve and check PRs").isDisabled());
   await button("Example/config").click();
   await link("Change repository").click();
+  await page.getByLabel("Public repository").fill("Example/empty");
+  await button("Find business rules").click();
+  await text("No matching decisions found").waitFor();
+  await link("Reviews").click();
+  await text("No open pull requests").waitFor();
+  await inspect(page, "empty");
+  await link("Scan details").click();
+  await text("No matching decisions found").waitFor();
+  await button("Example/empty").click();
+  await link("Change repository").click();
   await button("Disconnect and keep local history").click();
-  await button("Try the order repository").waitFor();
+  await button("Connect the order repository").waitFor();
   assert.equal(hub.state().project, null);
   assert.deepEqual(errors, []);
   console.log(

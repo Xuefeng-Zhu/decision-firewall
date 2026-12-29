@@ -9,7 +9,13 @@ import {
   CircleHelp,
   X,
 } from "lucide-react";
-import type { Report, Decision } from "../../shared/pr";
+import {
+  sampleRepo,
+  sampleBranch,
+  type Report,
+  type Decision,
+} from "../../shared/pr";
+import { revisions } from "./recording";
 import { Source, date, short, External, type Operations } from "./App";
 import { Install } from "./Rules";
 
@@ -66,7 +72,9 @@ function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
       <div className="fw-between fw-pad">
         <h2>{d.policy.name}</h2>
         <small>
-          {count} of {d.policy.rules.length} passed
+          {a.verdict === "incomplete"
+            ? "Incomplete"
+            : count + " of " + d.policy.rules.length + " passed"}
         </small>
       </div>
       {a.results.length > 0 && (
@@ -192,11 +200,21 @@ export function Pulls(props: Operations & { auth: boolean }) {
     </button>
   );
   const empty = !active || !pull || p.needsReview;
+  const candidate = p.candidates[0];
+  const sameCase =
+    p.preview &&
+    p.repo === sampleRepo &&
+    p.branch === sampleBranch &&
+    p.pulls.some(
+      (pr) =>
+        pr.number === 1 &&
+        (pr.head === revisions.quiet.head || pr.head === revisions.fixed.head),
+    );
   return (
     <>
       <div className="fw-heading">
         <div>
-          {p.pulls.length > 1 && (
+          {p.pulls.length > 1 && !empty && (
             <select
               aria-label="Pull request"
               value={now?.number}
@@ -214,7 +232,7 @@ export function Pulls(props: Operations & { auth: boolean }) {
           )}
           <h1>
             {empty ? (
-              "Pull requests"
+              "Reviews"
             ) : (
               <>
                 {pull.title}{" "}
@@ -256,43 +274,89 @@ export function Pulls(props: Operations & { auth: boolean }) {
         </p>
       )}
       {!active || p.needsReview ? (
-        <section className="fw-empty fw-card fw-pad">
-          <h2>
-            {p.needsReview
-              ? "Decision changed. Review it again."
-              : "Approve a rule first"}
-          </h2>
-          <p>
-            Review the original decision before running checks on a pull
-            request.
-          </p>
-          {p.pulls.map((pr) => (
-            <div key={pr.number} className="fw-queue">
-              <External url={pr.url}>
-                #{pr.number} {pr.title}
-              </External>
-              <code>{short(pr.head)}</code>
-              <small>
-                {p.preview ? (
-                  <External url={pr.url + "/checks"}>
-                    GitHub · Awaiting approval
-                  </External>
-                ) : (
-                  "Awaiting approval"
-                )}
-              </small>
+        <div className="fw-grid fw-wait">
+          <section className="fw-card">
+            <div className="fw-pad fw-between">
+              <h2>
+                {p.pulls.length
+                  ? "Open pull requests"
+                  : "No open pull requests"}
+              </h2>
+              <span className="fw-badge incomplete">
+                <CircleHelp />{" "}
+                {p.needsReview
+                  ? "Review required"
+                  : candidate
+                    ? "Awaiting approval"
+                    : "No rule"}
+              </span>
             </div>
-          ))}
-          {p.preview && (
-            <small>
-              GitHub collects order evidence only. The check stays incomplete
-              until a reviewed policy is installed.
-            </small>
-          )}
-          <a href="#github/rules">
-            Review rules <ArrowRight />
-          </a>
-        </section>
+            {p.pulls.map((pr) => (
+              <div key={pr.number} className="fw-queue">
+                <GitPullRequest />
+                <div>
+                  <External url={pr.url}>
+                    #{pr.number} {pr.title}
+                  </External>
+                  <p>
+                    {pr.branch} <ArrowRight /> {p.branch} ·{" "}
+                    <code>{short(pr.head)}</code>
+                  </p>
+                </div>
+                {p.preview && (
+                  <External url={pr.url + "/checks"}>GitHub checks</External>
+                )}
+              </div>
+            ))}
+            <div className="fw-pad">
+              <h3>
+                {p.needsReview
+                  ? "Decision changed. Review it again."
+                  : candidate
+                    ? "Approve a rule first"
+                    : "No matching decision found"}
+              </h3>
+              <p>
+                {!candidate
+                  ? "Add an explicit requirement to a decision file, then rescan history."
+                  : p.preview
+                    ? "This workflow only collects evidence. Until you install an approved rule, the job stays incomplete and GitHub shows it in red."
+                    : "Confirm the original decision and the checks it requires. Local review will start after approval."}
+              </p>
+              <div className="fw-actions">
+                <a className="fw-cta" href="#github/rules">
+                  {candidate ? "Review rules" : "Scan details"} <ArrowRight />
+                </a>
+                {sameCase && (
+                  <a href="#example">
+                    See recorded comparison <ArrowRight />
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+          <aside className="fw-card fw-pad">
+            {candidate ? (
+              <>
+                <small>
+                  {p.candidates.length === 1
+                    ? "Suggested rule"
+                    : "First of " + p.candidates.length + " suggested rules"}
+                </small>
+                <h2>{candidate.title}</h2>
+                <Source repo={p.repo} item={candidate} />
+              </>
+            ) : (
+              <>
+                <h2>History scan</h2>
+                <p>
+                  Checked {p.sources} sources on {p.branch}. You can review the
+                  scan and switch branches in Rules.
+                </p>
+              </>
+            )}
+          </aside>
+        </div>
       ) : (
         <div className="fw-grid">
           <div>
@@ -328,7 +392,12 @@ export function Pulls(props: Operations & { auth: boolean }) {
                       {item === current ? "Latest" : date(item.checkedAt)}
                     </span>
                     <strong className={"fw-" + item.assessment.verdict}>
-                      {resultCount(item)}/{active.policy.rules.length} passed
+                      {item.assessment.verdict === "incomplete"
+                        ? "Incomplete"
+                        : resultCount(item) +
+                          "/" +
+                          active.policy.rules.length +
+                          " passed"}
                     </strong>
                   </button>
                 ))}
