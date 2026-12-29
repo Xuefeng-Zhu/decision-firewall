@@ -62,6 +62,28 @@ async function exportRun(page: Page, name: string, label = "Export evidence") {
   return history;
 }
 
+// Short synchronous steps must stay ordered even when the browser clock is coarse.
+function checkRetry(history: History) {
+  const results = history.runs[0].results;
+  assert.deepEqual(
+    results.map((r) => r.verdict),
+    ["failed", "failed", "verified"],
+  );
+  for (const {
+    observation: { trace },
+  } of results) {
+    let end = 0;
+    for (const span of trace.spans) {
+      assert(
+        span.startMs >= end,
+        "Overlapping steps: " + JSON.stringify(trace.spans),
+      );
+      end = span.startMs + span.durationMs;
+    }
+    assert(end <= trace.durationMs);
+  }
+}
+
 async function review(alias: string, mobile: boolean) {
   const ctx = await browser.newContext({
     viewport: mobile
@@ -166,10 +188,7 @@ async function review(alias: string, mobile: boolean) {
   assert.equal(contract.version, 1);
   assert.deepEqual(contract.decision, film.contracts[0].decision);
   const [run] = history.runs;
-  assert.deepEqual(
-    run.results.map((r) => r.verdict),
-    ["failed", "failed", "verified"],
-  );
+  checkRetry(history);
   for (const { observation } of run.results) {
     assert(!traces.has(observation.trace.id), "Trace was reused");
     traces.add(observation.trace.id);
@@ -271,6 +290,7 @@ try {
     .first()
     .waitFor();
   const direct = await exportRun(manual, "manual");
+  checkRetry(direct);
   assert.equal(direct.contracts[0].reviewer, "Manual reviewer");
   for (const { observation } of direct.runs[0].results) {
     assert(!traces.has(observation.trace.id));
@@ -292,6 +312,7 @@ try {
   await (await pending).saveAs(file);
   const v2: History = JSON.parse(await readFile(file, "utf8"));
   await assertHistory(v2);
+  checkRetry(v2);
   assert.equal(v2.contracts.length, 2);
   assert.equal(v2.contracts[1].previous, direct.contracts[0].hash);
   for (const { observation } of v2.runs[0].results) {

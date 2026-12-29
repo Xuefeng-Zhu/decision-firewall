@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser";
 import type { Observation, Proposal } from "../shared/model";
+import { timestamp } from "../shared/span-time";
 import { intact } from "../shared/hash";
 import { proposalHashes } from "../shared/verify";
 import * as handlers from "./handlers/index.mjs";
@@ -138,6 +139,24 @@ async function read(response: Response): Promise<Observation["retry"]> {
   return { status: response.status, receipt: receipt ?? null };
 }
 
+function step<T>(name: string, action: () => T): T {
+  return Sentry.startSpanManual(
+    { name, op: "order.confirm", startTime: timestamp() },
+    (child) => {
+      try {
+        const result = action();
+        child.setStatus({ code: 1 });
+        return result;
+      } catch (error) {
+        child.setStatus({ code: 2, message: "internal_error" });
+        throw error;
+      } finally {
+        child.end(timestamp());
+      }
+    },
+  );
+}
+
 async function replay(
   proposal: Proposal,
   comparisonId: string,
@@ -167,27 +186,33 @@ async function replay(
         variant,
       });
       return Sentry.startNewTrace(() =>
-        Sentry.startSpan(
-          { name: route, op: "http.server", parentSpan: null },
+        Sentry.startSpanManual(
+          {
+            name: route,
+            op: "http.server",
+            parentSpan: null,
+            startTime: timestamp(),
+          },
           async (span) => {
-            let response: Response;
             try {
-              response = dispatch((name, action) =>
-                Sentry.startSpan({ name, op: "order.confirm" }, (child) => {
-                  const result = action();
-                  child.setStatus({ code: 1 });
-                  return result;
-                }),
-              );
-            } catch (error) {
-              if (!(error instanceof DuplicateOrderError)) throw error;
-              Sentry.captureException(error);
-              response = Response.json({ error: error.name }, { status: 500 });
+              let response: Response;
+              try {
+                response = dispatch(step);
+              } catch (error) {
+                if (!(error instanceof DuplicateOrderError)) throw error;
+                Sentry.captureException(error);
+                response = Response.json(
+                  { error: error.name },
+                  { status: 500 },
+                );
+              }
+              Sentry.setHttpStatus(span, response.status);
+              // Deliver on a separate browser task. Timing includes this scheduling.
+              await new Promise((resolve) => setTimeout(resolve, 2));
+              return await read(response);
+            } finally {
+              span.end(timestamp());
             }
-            Sentry.setHttpStatus(span, response.status);
-            // Deliver on a separate browser task. Timing includes this scheduling.
-            await new Promise((resolve) => setTimeout(resolve, 2));
-            return read(response);
           },
         ),
       );

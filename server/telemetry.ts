@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { timestamp } from "../shared/span-time.ts";
 import type { Observation, Variant } from "../shared/model.ts";
 
 const route = "POST /orders/:id/confirm";
@@ -160,14 +161,6 @@ export function initializeDevelopmentDelivery(
   dsn = process.env.DECISION_FIREWALL_SENTRY_DEV_DSN,
 ) {
   initializeTelemetry(developmentDsn(args, dsn));
-}
-
-// Read all synchronous retry boundaries on one monotonic timebase. SDKs
-// can otherwise derive an independent wall-clock origin for each short span.
-function timestamp(): [number, number] {
-  const ms = performance.timeOrigin + performance.now();
-  const seconds = Math.floor(ms / 1000);
-  return [seconds, Math.floor((ms - seconds * 1000) * 1e6)];
 }
 
 function timed<T>(
