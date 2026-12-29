@@ -17,73 +17,96 @@ but the customer never got the confirmation.
 They tried again. Sentry captured a duplicate order error.
 
 5
-00:00:20,133 --> 00:00:24,833
+00:00:20,067 --> 00:00:24,800
+For this test, we sent one synthetic incident to Sentry.
+
+6
+00:00:25,067 --> 00:00:29,800
+Sentry accepted one error and three
+transactions, one per version.
+
+7
+00:00:30,133 --> 00:00:34,833
 An earlier decision in Entire
 tells us what a retry should do.
 
-6
-00:00:25,133 --> 00:00:29,733
+8
+00:00:35,133 --> 00:00:39,733
 Return the original receipt, and keep exactly one shipment.
 
-7
-00:00:30,133 --> 00:00:34,767
+9
+00:00:40,133 --> 00:00:44,767
 A reviewer checks the rule and approves three tests.
 
-8
-00:00:35,133 --> 00:00:39,833
-Local Convex saves that version
-before we replay either patch.
-
-9
-00:00:40,133 --> 00:00:44,800
-The first patch returns HTTP 200. The error disappears.
-
 10
-00:00:45,133 --> 00:00:49,700
-But look at the ledger. A second receipt. A second shipment.
+00:00:45,133 --> 00:00:49,800
+The first patch returns HTTP 200. The error disappears.
 
 11
 00:00:50,133 --> 00:00:54,700
-The correct patch finds the original receipt and returns it.
+But look at the ledger. A second receipt. A second shipment.
 
 12
-00:00:55,133 --> 00:00:59,833
-All three checks pass.
-The trace confirms the receipt was reused.
+00:00:55,133 --> 00:00:59,700
+The correct patch finds the original receipt and returns it.
 
 13
 00:01:00,133 --> 00:01:04,833
-Would giving a model that earlier
-decision change its repair?
+All three checks pass.
+The trace confirms the receipt was reused.
 
 14
-00:01:05,133 --> 00:01:09,800
+00:01:05,067 --> 00:01:09,800
+Now let’s review that recorded incident
+together in our private workspace.
+
+15
+00:01:10,067 --> 00:01:14,800
+Two reviewers sign in through WorkOS using test accounts.
+
+16
+00:01:15,067 --> 00:01:18,433
+Convex syncs the shared review.
+
+17
+00:01:20,067 --> 00:01:24,800
+The team added a fourth check. Did the error disappear?
+
+18
+00:01:25,067 --> 00:01:29,800
+The quiet patch passes two checks, but still ships twice.
+
+19
+00:01:30,067 --> 00:01:34,800
+The correct fix passes all four. One order, one shipment.
+
+20
+00:01:36,467 --> 00:01:39,800
+The owner leaves a comment on the review.
+
+21
+00:01:40,067 --> 00:01:44,800
+The viewer sees it, and it survives a reload.
+
+22
+00:01:45,133 --> 00:01:49,800
 We gave Mistral 5 Flash 11 synthetic tasks,
 with and without the rule.
 
-15
-00:01:10,133 --> 00:01:14,867
-Both bike repairs measured the same ride at 22 minutes.
-
-16
-00:01:15,133 --> 00:01:19,733
-Rounding up gave two blocks.
-The rule called for the nearest block.
-
-17
-00:01:20,133 --> 00:01:24,800
+23
+00:01:50,133 --> 00:01:54,800
 With the rule, passing route repairs
 rose from two to eight out of eight.
 
-18
-00:01:25,133 --> 00:01:29,800
+24
+00:01:55,133 --> 00:01:59,800
 Two-file repairs went from zero to three out of three.
 
-19
-00:01:30,133 --> 00:01:34,833
+25
+00:02:00,133 --> 00:02:04,833
 One blocked read counted as a failure.
 This was a small test.
 
-20
-00:01:35,133 --> 00:01:39,267
+26
+00:02:05,133 --> 00:02:09,267
 Try the replay yourself. Which patch would you ship?
