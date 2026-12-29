@@ -1,0 +1,91 @@
+WEBVTT
+
+1
+00:00:00.133 --> 00:00:04.733
+Both patches stopped the alert. One shipped the order twice.
+
+2
+00:00:05.133 --> 00:00:09.767
+Decision Firewall checks a repair
+against the original business rule.
+
+3
+00:00:10.133 --> 00:00:14.767
+The warehouse shipped this order,
+but the customer never got the confirmation.
+
+4
+00:00:15.133 --> 00:00:19.800
+They tried again. Sentry captured a duplicate order error.
+
+5
+00:00:20.133 --> 00:00:24.833
+An earlier decision in Entire
+tells us what a retry should do.
+
+6
+00:00:25.133 --> 00:00:29.733
+Return the original receipt, and keep exactly one shipment.
+
+7
+00:00:30.133 --> 00:00:34.767
+A reviewer checks the rule and approves three tests.
+
+8
+00:00:35.133 --> 00:00:39.833
+Local Convex saves that version
+before we replay either patch.
+
+9
+00:00:40.133 --> 00:00:44.800
+The first patch returns HTTP 200. The error disappears.
+
+10
+00:00:45.133 --> 00:00:49.700
+But look at the ledger. A second receipt. A second shipment.
+
+11
+00:00:50.133 --> 00:00:54.700
+The correct patch finds the original receipt and returns it.
+
+12
+00:00:55.133 --> 00:00:59.833
+All three checks pass.
+The trace confirms the receipt was reused.
+
+13
+00:01:00.133 --> 00:01:04.833
+Would giving a model that earlier
+decision change its repair?
+
+14
+00:01:05.133 --> 00:01:09.800
+We gave Mistral 5 Flash 11 synthetic tasks,
+with and without the rule.
+
+15
+00:01:10.133 --> 00:01:14.867
+Both bike repairs measured the same ride at 22 minutes.
+
+16
+00:01:15.133 --> 00:01:19.733
+Rounding up gave two blocks.
+The rule called for the nearest block.
+
+17
+00:01:20.133 --> 00:01:24.800
+With the rule, passing route repairs
+rose from two to eight out of eight.
+
+18
+00:01:25.133 --> 00:01:29.800
+Two-file repairs went from zero to three out of three.
+
+19
+00:01:30.133 --> 00:01:34.833
+One blocked read counted as a failure.
+This was a small test.
+
+20
+00:01:35.133 --> 00:01:39.267
+Try the replay yourself. Which patch would you ship?
