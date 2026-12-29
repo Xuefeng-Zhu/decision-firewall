@@ -1,0 +1,13 @@
+--- a/routes/return.json
++++ b/routes/return.json
+@@ -1,5 +1,5 @@
+-{
+-  "start": null,
+-  "days": null,
+-  "includeFinalDay": null
+-}
++{
++  "start": "dispatch",
++  "days": 90,
++  "includeFinalDay": true
++}

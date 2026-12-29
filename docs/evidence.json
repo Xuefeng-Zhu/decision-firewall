@@ -1,0 +1,249 @@
+{
+  "contracts": [
+    {
+      "approvedAt": "2026-12-29T07:14:05.032Z",
+      "decision": {
+        "checkpoint": "d3c1510f0001",
+        "rationale": "A lost response can make a customer retry a confirmed order. Return HTTP 200 with the original receipt and keep exactly one shipment. A second shipment would send the order twice.",
+        "recordedAt": "2026-12-28T18:12:00.000Z",
+        "source": "sample",
+        "title": "One shipment per order"
+      },
+      "expectations": {
+        "lookupSpan": "order.lookup",
+        "requiredSpan": "receipt.reuse",
+        "sameReceipt": true,
+        "shipments": 1,
+        "status": 200,
+        "traceRule": "ordered-clean-pair-v1"
+      },
+      "hash": "12c1c641c1193c8977c0cf6f04d35b6c14de370e0ad0d5c8c99bf8f7a1a149ad",
+      "note": "A lost response must never trigger another shipment.",
+      "previous": null,
+      "reviewer": "Demo reviewer",
+      "version": 1
+    }
+  ],
+  "runs": [
+    {
+      "contractHash": "12c1c641c1193c8977c0cf6f04d35b6c14de370e0ad0d5c8c99bf8f7a1a149ad",
+      "hash": "7767527ffacf6796172decda3f05afd0f4335f994b025987f5ca45e3dba7997e",
+      "id": "8370e21c-da57-45a6-8ca6-749c8e09e770",
+      "performedAt": "2026-12-29T07:14:05.097Z",
+      "results": [
+        {
+          "checks": [
+            {
+              "actual": "HTTP 500",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": false
+            },
+            {
+              "actual": "No receipt",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": false
+            },
+            {
+              "actual": "1",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": true
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "retry": {
+              "receipt": null,
+              "status": 500
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "durationMs": 0.6229877471923828,
+              "errors": [
+                {
+                  "eventId": "c82d9e45f1b944d9ab7ddbafbb7f4ce7",
+                  "message": "Order ORD-1042 was already confirmed",
+                  "traceId": "95b355bccffb4d568ae4c1e5803016e5",
+                  "type": "DuplicateOrderError"
+                }
+              ],
+              "id": "95b355bccffb4d568ae4c1e5803016e5",
+              "spans": [
+                {
+                  "durationMs": 0.040531158447265625,
+                  "name": "order.lookup",
+                  "startMs": 0.1125335693359375,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.03933906555175781,
+                  "name": "receipt.conflict",
+                  "startMs": 0.1800060272216797,
+                  "status": "error"
+                }
+              ],
+              "startedAt": "2026-12-29T07:14:05.090Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "broken"
+          },
+          "verdict": "failed"
+        },
+        {
+          "checks": [
+            {
+              "actual": "HTTP 200",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": true
+            },
+            {
+              "actual": "RCPT-1042-2",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": false
+            },
+            {
+              "actual": "2",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": false
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "retry": {
+              "receipt": "RCPT-1042-2",
+              "status": 200
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              },
+              {
+                "id": "SHP-002",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "durationMs": 0.21767616271972656,
+              "errors": [],
+              "id": "87c415f9981148d6ae901c3c6cda8ea9",
+              "spans": [
+                {
+                  "durationMs": 0.029087066650390625,
+                  "name": "order.lookup",
+                  "startMs": 0.05793571472167969,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.023603439331054688,
+                  "name": "shipment.create",
+                  "startMs": 0.11014938354492188,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.04553794860839844,
+                  "name": "receipt.issue",
+                  "startMs": 0.16236305236816406,
+                  "status": "ok"
+                }
+              ],
+              "startedAt": "2026-12-29T07:14:05.093Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "quiet"
+          },
+          "verdict": "failed"
+        },
+        {
+          "checks": [
+            {
+              "actual": "HTTP 200",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": true
+            },
+            {
+              "actual": "RCPT-1042",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": true
+            },
+            {
+              "actual": "1",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": true
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "retry": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "durationMs": 0.20241737365722656,
+              "errors": [],
+              "id": "b1ed2d9033e240bd9ed493975914c0c8",
+              "spans": [
+                {
+                  "durationMs": 0.029802322387695312,
+                  "name": "order.lookup",
+                  "startMs": 0.05364418029785156,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.08225440979003906,
+                  "name": "receipt.reuse",
+                  "startMs": 0.11110305786132812,
+                  "status": "ok"
+                }
+              ],
+              "startedAt": "2026-12-29T07:14:05.095Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "fixed"
+          },
+          "verdict": "verified"
+        }
+      ]
+    }
+  ]
+}

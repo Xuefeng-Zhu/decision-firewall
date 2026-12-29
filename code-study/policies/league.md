@@ -1,0 +1,1 @@
+For equal point totals, place the entrant with fewer attempts first so the display order rewards efficiency. The prize board still shares a rank across equal point totals, regardless of attempts or elapsed time. A tie for first uses up the first two places.

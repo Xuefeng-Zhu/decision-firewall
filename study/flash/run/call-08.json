@@ -1,0 +1,41 @@
+{
+  "index": 8,
+  "panel": "routes",
+  "task": "seats",
+  "arm": "withoutMemory",
+  "requestHash": "9ac1945263605e48f9a500a401935277da977dc30a30bf73a0be48012eebe566",
+  "status": "returned",
+  "model": "mistral-5-0-flash",
+  "content": "{\"offerTo\":\"oldest\",\"holdHours\":24}",
+  "error": null,
+  "finish": "stop",
+  "usage": {
+    "input_tokens": 4701,
+    "output_tokens": 166,
+    "cached_input_tokens": 4608,
+    "total_tokens": 4867
+  },
+  "provider": "mistral",
+  "requested": "mistral-5-flash",
+  "startedAt": "2026-12-29T16:27:44.583433Z",
+  "endedAt": "2026-12-29T16:27:49.774782Z",
+  "cli": "3.2.9",
+  "steps": 1,
+  "cliCostUSD": 0,
+  "outcome": "finished",
+  "stopReason": null,
+  "denied": [],
+  "generationStatus": "completed",
+  "context": {
+    "system": 7945,
+    "tools": 10594,
+    "skills": 0,
+    "conversation": 328
+  },
+  "warningCount": 2,
+  "protocolHash": "f58cbb3394c5e333bbe823d1428457eca4c385a5499e4d2d1e66100f6618c808",
+  "sessionHash": "51df5dd97fb88992b18baa6df9a7308b5d6635651519c97733c93cffab9250f9",
+  "exportHash": "ea9f7ef45914bfabb99c8575cd43ace3abc334a4548addc31203fa446eab4cf7",
+  "stdoutHash": "4854018fe3a50453c3371feb0abeff33f11a97677251c73e4403388b26fd7c71",
+  "responseHash": "7484039503bedc8d1b3dea6dfb6b8323ce4cfe3127625fef557619e2aee642df"
+}

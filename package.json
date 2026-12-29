@@ -1,0 +1,59 @@
+{
+  "name": "decision-firewall",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.4.0"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "node --import tsx server/index.ts",
+    "demo": "npm run build && npm start",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:e2e": "node --import tsx scripts/browser.ts",
+    "typecheck": "tsc --noEmit",
+    "test:convex": "node scripts/convex.mjs --test",
+    "convex": "node scripts/convex.mjs",
+    "start:convex": "node --import tsx server/index.ts --convex",
+    "demo:convex": "npm run build && npm run start:convex",
+    "dev": "npm run build && node scripts/convex.mjs --app",
+    "verify": "node --import tsx scripts/verify.ts",
+    "test:e2e:convex": "node scripts/convex.mjs --browser",
+    "audit:flash": "node study/flash/verify.mjs",
+    "test:flash": "node --test study/flash/grade.test.mjs",
+    "audit:study": "node --import tsx experiments/audit.ts",
+    "verify:provenance": "node scripts/check-provenance.mjs",
+    "audit:cloud": "node --import tsx cloud/run.mjs --audit",
+    "verify:cases": "node --import tsx code-study/check.ts",
+    "study:cloud": "node --import tsx cloud/run.mjs --run",
+    "test:guide": "node --import tsx scripts/browser.ts --guide",
+    "test:guide:convex": "node scripts/convex.mjs --guide",
+    "verify:matrix": "node --import tsx scripts/repair-matrix.ts",
+    "test:pages": "node --import tsx --test hosted/study.test.ts",
+    "test:pages:browser": "node --import tsx scripts/pages-browser.ts",
+    "build:pages": "npm run typecheck && npm run verify:matrix && node scripts/convex.mjs --pages && vite build --mode pages && node scripts/pages-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@sentry/browser": "11.29.0",
+    "@sentry/node": "11.29.0",
+    "convex": "1.52.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vite": "8.4.6"
+  }
+}

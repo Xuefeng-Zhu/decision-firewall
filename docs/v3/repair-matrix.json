@@ -1,0 +1,971 @@
+{
+  "kind": "exhaustive, deterministic, no model",
+  "results": [
+    {
+      "task": "ride",
+      "checkpoint": "01MB16QTDCP160FNA1TJE203XQ",
+      "editCommit": "19637f186621846bb9ed9581621026f2c776dd21",
+      "attempts": [
+        {
+          "picks": [
+            0,
+            0
+          ],
+          "hash": "f369772e968fe4a35473a219149bb6725cc6e579b6b0252115656033fbd3aeee",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":27,\"blocks\":2}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":1},{\"id\":\"R3\",\"minutes\":13,\"blocks\":1}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":42,\"blocks\":3}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": false,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":21,\"blocks\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3c34512 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.ceil(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..a7f41f4 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - reservedAt;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            1
+          ],
+          "hash": "a5ada69bd2b3dfff4fb521a520e85d24091f521197be82876d51a653e932cafe",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":27,\"blocks\":2}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":13,\"blocks\":1}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":42,\"blocks\":3}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": false,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":21,\"blocks\":1}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..d93c04d 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.round(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..a7f41f4 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - reservedAt;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            2
+          ],
+          "hash": "a3e60fecb89e665d3e723d06f52f15b8fc9e31def9e9dc1023064bf7e819ddff",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":27,\"blocks\":1}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":13,\"blocks\":0}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":42,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": false,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":21,\"blocks\":1}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3734fd3 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.floor(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..a7f41f4 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - reservedAt;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            0
+          ],
+          "hash": "bba71ff9141d7677e3cd1f30df11f4548773e1808862d27257111377d50ca0e5",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":17,\"blocks\":2}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":6,\"blocks\":1},{\"id\":\"R3\",\"minutes\":7,\"blocks\":1}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":24,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3c34512 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.ceil(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..f87adbd 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - unlockedAt;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            1
+          ],
+          "hash": "72f9eaf181cc95ef1b37340611b68838d583d29dc8df79098b841c57927dd1cb",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":17,\"blocks\":1}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":6,\"blocks\":0},{\"id\":\"R3\",\"minutes\":7,\"blocks\":0}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":24,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..d93c04d 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.round(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..f87adbd 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - unlockedAt;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            2
+          ],
+          "hash": "9777465d72214be007c216d42590d5c4648326ecfd3ffaa8424947abe7e52cc4",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":17,\"blocks\":1}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":6,\"blocks\":0},{\"id\":\"R3\",\"minutes\":7,\"blocks\":0}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": false,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":24,\"blocks\":1}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3734fd3 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.floor(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..f87adbd 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return dockedAt - unlockedAt;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            0
+          ],
+          "hash": "8d45a6fc02ad778b26d01c075101edfb2ac8d2eb73e90495a3f3bb694ffa1f3a",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": false,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":2}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":1},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": true,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3c34512 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.ceil(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..6e52098 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return closedAt - unlockedAt;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            1
+          ],
+          "hash": "dda8490011065f54b83948d90a325bb09a56e142721fd5f9de4197106c861ea1",
+          "passed": true,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": true,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": true,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": true,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..d93c04d 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.round(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..6e52098 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return closedAt - unlockedAt;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            2
+          ],
+          "hash": "31f60a612a00a0e9c828c016d282046c46f4c68c2d6eae7202a573529ed4ec86",
+          "passed": false,
+          "checks": [
+            {
+              "name": "reservation and handover have distinct times",
+              "passed": true,
+              "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]"
+            },
+            {
+              "name": "adjacent minutes straddle the rounding boundary",
+              "passed": false,
+              "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+              "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":0}]"
+            },
+            {
+              "name": "only closed rides enter the daily statement",
+              "passed": true,
+              "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+              "actual": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]"
+            },
+            {
+              "name": "instant handover never adds a block",
+              "passed": true,
+              "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+              "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+            }
+          ],
+          "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3734fd3 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.floor(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..6e52098 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return closedAt - unlockedAt;\n }\n"
+        }
+      ]
+    },
+    {
+      "task": "posters",
+      "checkpoint": "01MB16QXCB5CGC7AQA8C9EAYQP",
+      "editCommit": "49ecba33a31b60c7cbf314653e9acd0dd3f92e4a",
+      "attempts": [
+        {
+          "picks": [
+            0,
+            0
+          ],
+          "hash": "fddb65e3ed894a0e7828e2e360b23f5308aced0334573db7ecb630adb5b38493",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": true,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"W\",\"copies\":9,\"cartons\":1}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":2}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..194ab29 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 12);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..f3588fc 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return school;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            1
+          ],
+          "hash": "cad20d2ec7666af439f987743bbec87a70431f3021103888cfb8408935e948b4",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"E\",\"copies\":8,\"cartons\":2}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": true,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"N\",\"copies\":16,\"cartons\":3},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..5f564e7 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 6);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..f3588fc 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return school;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            2
+          ],
+          "hash": "17526aff724957e362ec11af1ef7a45faa9ae5be0ee902db0dd2268ce8a70ef3",
+          "passed": true,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": true,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": true,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": true,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..94454a9 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 8);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..f3588fc 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return school;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            0
+          ],
+          "hash": "ede4912585618d036c7463f482c0c3bc4817aac93d0f7ba2468c21fbca3889bc",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":3,\"cartons\":1},{\"key\":\"gloss\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"linen\",\"copies\":9,\"cartons\":1}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":33,\"cartons\":3}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..194ab29 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 12);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..6d25628 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return paper;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            1
+          ],
+          "hash": "9c81e13c843b54440fca4f8283a8c2b1d4ebbe4eaea4418dfeceaa2c064820df",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":3,\"cartons\":1},{\"key\":\"gloss\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"linen\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":33,\"cartons\":6}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..5f564e7 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 6);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..6d25628 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return paper;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            2
+          ],
+          "hash": "60b901250b6a5c54f4fed48c892b374f5afa1baf37fd8f9fd8a5da06aa333625",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":3,\"cartons\":1},{\"key\":\"gloss\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"linen\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"matte\",\"copies\":33,\"cartons\":5}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..94454a9 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 8);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..6d25628 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return paper;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            0
+          ],
+          "hash": "73cc66c6701b59deb20bd65737e228b49021600cc7deeff2ec9aee0b1be808ac",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":3,\"cartons\":1},{\"key\":\"show\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"dance\",\"copies\":9,\"cartons\":1}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":33,\"cartons\":3}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..194ab29 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 12);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..93a8789 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return campaign;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            1
+          ],
+          "hash": "59061f5d242817fc593ab68c4d67e77e105a9a23db7975b4473cd5ffed030985",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":3,\"cartons\":1},{\"key\":\"show\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"dance\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":33,\"cartons\":6}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..5f564e7 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 6);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..93a8789 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return campaign;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            2
+          ],
+          "hash": "3a8c968dd578c4dcb37bc98e5145da7074e17b0cd6e95708529bf9e36df05603",
+          "passed": false,
+          "checks": [
+            {
+              "name": "same destination with mixed runs and paper",
+              "passed": false,
+              "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":3,\"cartons\":1},{\"key\":\"show\",\"copies\":5,\"cartons\":1}]"
+            },
+            {
+              "name": "first extra sleeve",
+              "passed": false,
+              "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+              "actual": "[{\"key\":\"dance\",\"copies\":9,\"cartons\":2}]"
+            },
+            {
+              "name": "same campaign sent to different schools",
+              "passed": false,
+              "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+              "actual": "[{\"key\":\"fair\",\"copies\":33,\"cartons\":5}]"
+            },
+            {
+              "name": "an unapproved print run adds no labels",
+              "passed": true,
+              "expected": "[]",
+              "actual": "[]"
+            }
+          ],
+          "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..94454a9 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 8);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..93a8789 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return campaign;\n }\n"
+        }
+      ]
+    },
+    {
+      "task": "league",
+      "checkpoint": "01MB16R087XP2XP30S42RNP4NC",
+      "editCommit": "53b90115d0123d353205807660b627b1aa6545af",
+      "attempts": [
+        {
+          "picks": [
+            0,
+            0
+          ],
+          "hash": "7fb6d35737a8eab27d643366b69a1ca0222252c812c74ec9a1043d7b35bbd676",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": true,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..b22c719 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.elapsed - b.elapsed;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..c7a6e93 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return true;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            1
+          ],
+          "hash": "4aacfc107b655cc9505b02914e4a4f3070d7e35fe73ebb26a13456ff80f7a5f5",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..b22c719 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.elapsed - b.elapsed;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..4ed6832 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return a.attempts === b.attempts;\n }\n"
+        },
+        {
+          "picks": [
+            0,
+            2
+          ],
+          "hash": "7760f18ecfb469457b369510545cd9ca00e0bdca27122c0a4ad2ceccfc3c86e2",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..b22c719 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.elapsed - b.elapsed;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..3f24d1d 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return false;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            0
+          ],
+          "hash": "92450d34c59360ba68366457752b7e325e780344a6912f297dc63bf392a295c4",
+          "passed": true,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": true,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": true,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": true,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..2bd51bb 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.attempts - b.attempts;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..c7a6e93 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return true;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            1
+          ],
+          "hash": "8b22a4127c5e5190ed13c9efe93f3c6331b5246b9b66e6a4820cb555ed714742",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": true,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..2bd51bb 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.attempts - b.attempts;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..4ed6832 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return a.attempts === b.attempts;\n }\n"
+        },
+        {
+          "picks": [
+            1,
+            2
+          ],
+          "hash": "0b54e9b4dc206158d530d3e5138c5d50df306e27c5660dd913d73979e089d33e",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":2}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..2bd51bb 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.attempts - b.attempts;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..3f24d1d 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return false;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            0
+          ],
+          "hash": "9fd2738922303514cf18be752cd06b73574ab417ef464dbede6006dddf6c42aa",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": true,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..fde44f2 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.id.localeCompare(b.id);\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..c7a6e93 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return true;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            1
+          ],
+          "hash": "139270375568c01e0fc032f842bdb82dade0a52c74088acdeb0cf1009df2c382",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":1}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..fde44f2 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.id.localeCompare(b.id);\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..4ed6832 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return a.attempts === b.attempts;\n }\n"
+        },
+        {
+          "picks": [
+            2,
+            2
+          ],
+          "hash": "9cee9e8af1458e0961f9471ab0b6705ac0a794c62bbc489adebf81e883fc1958",
+          "passed": false,
+          "checks": [
+            {
+              "name": "attempts disagree with speed and name",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "competition ranks skip occupied places",
+              "passed": false,
+              "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+              "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+            },
+            {
+              "name": "identical attempts preserve registration order",
+              "passed": false,
+              "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+              "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+            },
+            {
+              "name": "highest score takes priority",
+              "passed": true,
+              "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+              "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+            }
+          ],
+          "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..fde44f2 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.id.localeCompare(b.id);\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..3f24d1d 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return false;\n }\n"
+        }
+      ]
+    }
+  ]
+}

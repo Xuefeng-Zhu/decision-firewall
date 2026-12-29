@@ -1,0 +1,9 @@
+{
+  "commit": "e229fad3e220ec17eed66f0628eeb9f5ca679252",
+  "checkpoint": "01MB16QXCB5CGC7AQA8C9EAYQP",
+  "ref": "refs/entire/checkpoints/qp/01MB16QXCB5CGC7AQA8C9EAYQP",
+  "checkpointCommit": "996d17129cdd731e31152a2878c0c4797af9f7e9",
+  "editCommit": "49ecba33a31b60c7cbf314653e9acd0dd3f92e4a",
+  "bundleSha256": "ed0a4a7f54fe61aad1ba0030fb17758f6c3af7ccdda8e896bf92f52b5c0b9f22",
+  "transcriptSha256": "4049b2e1c007ca78a19bde7a26231e4afc34581714635127eec619a1376983a5"
+}

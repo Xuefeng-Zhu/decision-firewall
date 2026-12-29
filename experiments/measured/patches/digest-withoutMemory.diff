@@ -1,0 +1,11 @@
+--- a/routes/digest.json
++++ b/routes/digest.json
+@@ -1,4 +1,4 @@
+-{
+-  "order": null,
+-  "maxIssues": null
+-}
++{
++  "order": "oldest",
++  "maxIssues": 7
++}

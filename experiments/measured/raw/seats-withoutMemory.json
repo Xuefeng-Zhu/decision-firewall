@@ -1,0 +1,6 @@
+{
+  "requestHash": "b8ab9ee35d62d3e4345c59add4c1e31be10b1ffafd1c8e83981ef5be58bed635",
+  "startedAt": "2026-12-29T14:48:56.912Z",
+  "status": 200,
+  "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"offerTo\\\": \\\"none\\\", \\\"holdHours\\\": 12}\"}}],\"created\":1798555737,\"model\":\"qwen2.5-0.5b-instruct\",\"system_fingerprint\":\"b13718-5595b906d\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":16,\"prompt_tokens\":150,\"total_tokens\":166,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-tFSrNmJutaiYFLLMTNOAmg9BaLrcw7AO\",\"timings\":{\"cache_n\":0,\"prompt_n\":150,\"prompt_ms\":50.09,\"prompt_per_token_ms\":0.33393333333333336,\"prompt_per_second\":2994.609702535436,\"predicted_n\":16,\"predicted_ms\":133.711,\"predicted_per_token_ms\":8.914066666666667,\"predicted_per_second\":112.1822437944522}}"
+}

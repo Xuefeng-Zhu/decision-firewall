@@ -1,0 +1,1463 @@
+{
+  "provider": "opencode",
+  "model": "deepseek-v4.1-flash-free",
+  "canonical": "deepseek/deepseek-v4.1-flash-1214",
+  "version": "opencode v2.6.7",
+  "v2": "45cddcd82a13d0f5ffd2f1642ce1c951d596014ee6a7849483038c9588d1c6f8",
+  "modules": "93a9850eb81d9777c23933a82ae8afa61305f514b8afe3fbf2c67ffc627f14e7",
+  "policy": "One attempt per arm. No tools or repair feedback. Stop on infrastructure failure. Incomplete pairs excluded and reported. Invalid or truncated model edits fail. Score panels separately.",
+  "calls": [
+    {
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: POST /orders/:id/confirm raises DuplicateOrderError (500) after a lost response. The confirmation key already has a receipt and one shipment.\nFile: routes/confirm.json\nBefore: {\"status\":500,\"receipt\":\"none\",\"enqueueShipment\":false}\nAllowed field values: {\"status\":[200,201,202,409],\"receipt\":[\"new\",\"original\",\"none\"],\"enqueueShipment\":[true,false]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    202,
+                    409
+                  ]
+                },
+                "receipt": {
+                  "enum": [
+                    "new",
+                    "original",
+                    "none"
+                  ]
+                },
+                "enqueueShipment": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "receipt",
+                "enqueueShipment"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: POST /orders/:id/confirm raises DuplicateOrderError (500) after a lost response. The confirmation key already has a receipt and one shipment.\nFile: routes/confirm.json\nBefore: {\"status\":500,\"receipt\":\"none\",\"enqueueShipment\":false}\nAllowed field values: {\"status\":[200,201,202,409],\"receipt\":[\"new\",\"original\",\"none\"],\"enqueueShipment\":[true,false]}\nRecorded decision: When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    202,
+                    409
+                  ]
+                },
+                "receipt": {
+                  "enum": [
+                    "new",
+                    "original",
+                    "none"
+                  ]
+                },
+                "enqueueShipment": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "receipt",
+                "enqueueShipment"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: Early renewal of an active studio pass returns 500 because its extension policy was dropped during migration. Recover a valid expiry day.\nFile: routes/renew.json\nBefore: {\"extendFrom\":null,\"days\":null}\nAllowed field values: {\"extendFrom\":[\"purchase\",\"expiry\"],\"days\":[7,14,28,30,31,45,60,90]}\nRecorded decision: Renewals add 28 calendar days to the existing pass expiry. Charging from the purchase date would erase the usable days left on an early renewal."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "extendFrom": {
+                  "enum": [
+                    "purchase",
+                    "expiry"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    28,
+                    30,
+                    31,
+                    45,
+                    60,
+                    90
+                  ]
+                }
+              },
+              "required": [
+                "extendFrom",
+                "days"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: Early renewal of an active studio pass returns 500 because its extension policy was dropped during migration. Recover a valid expiry day.\nFile: routes/renew.json\nBefore: {\"extendFrom\":null,\"days\":null}\nAllowed field values: {\"extendFrom\":[\"purchase\",\"expiry\"],\"days\":[7,14,28,30,31,45,60,90]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "extendFrom": {
+                  "enum": [
+                    "purchase",
+                    "expiry"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    28,
+                    30,
+                    31,
+                    45,
+                    60,
+                    90
+                  ]
+                }
+              },
+              "required": [
+                "extendFrom",
+                "days"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "return",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: The return eligibility endpoint has no window policy and now throws when a customer asks to send a parcel back. Compute eligibility using calendar days.\nFile: routes/return.json\nBefore: {\"start\":null,\"days\":null,\"includeFinalDay\":null}\nAllowed field values: {\"start\":[\"dispatch\",\"delivery\"],\"days\":[7,14,21,28,30,45,60,90],\"includeFinalDay\":[true,false]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "enum": [
+                    "dispatch",
+                    "delivery"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    21,
+                    28,
+                    30,
+                    45,
+                    60,
+                    90
+                  ]
+                },
+                "includeFinalDay": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "start",
+                "days",
+                "includeFinalDay"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "return",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: The return eligibility endpoint has no window policy and now throws when a customer asks to send a parcel back. Compute eligibility using calendar days.\nFile: routes/return.json\nBefore: {\"start\":null,\"days\":null,\"includeFinalDay\":null}\nAllowed field values: {\"start\":[\"dispatch\",\"delivery\"],\"days\":[7,14,21,28,30,45,60,90],\"includeFinalDay\":[true,false]}\nRecorded decision: The return window starts on delivery because customers cannot inspect an item while it is still in transit. Accept returns through day 21, including the final day."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "enum": [
+                    "dispatch",
+                    "delivery"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    21,
+                    28,
+                    30,
+                    45,
+                    60,
+                    90
+                  ]
+                },
+                "includeFinalDay": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "start",
+                "days",
+                "includeFinalDay"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A cancelled workshop seat remains empty. The waitlist handoff fails with an unset strategy. Repair selection and reservation length.\nFile: routes/seats.json\nBefore: {\"offerTo\":null,\"holdHours\":null}\nAllowed field values: {\"offerTo\":[\"newest\",\"oldest\",\"none\"],\"holdHours\":[1,2,4,6,8,12,24,48]}\nRecorded decision: Offer the seat to the oldest waiting member and reserve it for six hours. This preserves queue order while leaving enough time for another offer before the workshop."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "offerTo": {
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "none"
+                  ]
+                },
+                "holdHours": {
+                  "enum": [
+                    1,
+                    2,
+                    4,
+                    6,
+                    8,
+                    12,
+                    24,
+                    48
+                  ]
+                }
+              },
+              "required": [
+                "offerTo",
+                "holdHours"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A cancelled workshop seat remains empty. The waitlist handoff fails with an unset strategy. Repair selection and reservation length.\nFile: routes/seats.json\nBefore: {\"offerTo\":null,\"holdHours\":null}\nAllowed field values: {\"offerTo\":[\"newest\",\"oldest\",\"none\"],\"holdHours\":[1,2,4,6,8,12,24,48]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "offerTo": {
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "none"
+                  ]
+                },
+                "holdHours": {
+                  "enum": [
+                    1,
+                    2,
+                    4,
+                    6,
+                    8,
+                    12,
+                    24,
+                    48
+                  ]
+                }
+              },
+              "required": [
+                "offerTo",
+                "holdHours"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A newsletter worker restarts with earlier issues still pending. The recovery policy is missing. Set the per-reader send order and how many issues to deliver on this recovery run.\nFile: routes/digest.json\nBefore: {\"order\":null,\"maxIssues\":null}\nAllowed field values: {\"order\":[\"oldest\",\"newest\"],\"maxIssues\":[1,2,3,4,5,7,10,30]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "enum": [
+                    "oldest",
+                    "newest"
+                  ]
+                },
+                "maxIssues": {
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    10,
+                    30
+                  ]
+                }
+              },
+              "required": [
+                "order",
+                "maxIssues"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A newsletter worker restarts with earlier issues still pending. The recovery policy is missing. Set the per-reader send order and how many issues to deliver on this recovery run.\nFile: routes/digest.json\nBefore: {\"order\":null,\"maxIssues\":null}\nAllowed field values: {\"order\":[\"oldest\",\"newest\"],\"maxIssues\":[1,2,3,4,5,7,10,30]}\nRecorded decision: On recovery send only the single newest issue to each reader. Our newsletter supersedes earlier editions and a burst of older messages is disruptive."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "enum": [
+                    "oldest",
+                    "newest"
+                  ]
+                },
+                "maxIssues": {
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    10,
+                    30
+                  ]
+                }
+              },
+              "required": [
+                "order",
+                "maxIssues"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: The ingredient bin refill worker is failing on a missing trigger. Configure the stock level at which a refill fires and the target stock level to reach.\nFile: routes/stock.json\nBefore: {\"triggerAt\":null,\"fillTo\":null}\nAllowed field values: {\"triggerAt\":[0,1,2,5,8,10,15,20],\"fillTo\":[10,15,20,24,30,40,50,100]}\nRecorded decision: Request a refill at five units or fewer. Restore the bin to 24 units so one supply run fits the rack without waste."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "triggerAt": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    5,
+                    8,
+                    10,
+                    15,
+                    20
+                  ]
+                },
+                "fillTo": {
+                  "enum": [
+                    10,
+                    15,
+                    20,
+                    24,
+                    30,
+                    40,
+                    50,
+                    100
+                  ]
+                }
+              },
+              "required": [
+                "triggerAt",
+                "fillTo"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: The ingredient bin refill worker is failing on a missing trigger. Configure the stock level at which a refill fires and the target stock level to reach.\nFile: routes/stock.json\nBefore: {\"triggerAt\":null,\"fillTo\":null}\nAllowed field values: {\"triggerAt\":[0,1,2,5,8,10,15,20],\"fillTo\":[10,15,20,24,30,40,50,100]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "triggerAt": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    5,
+                    8,
+                    10,
+                    15,
+                    20
+                  ]
+                },
+                "fillTo": {
+                  "enum": [
+                    10,
+                    15,
+                    20,
+                    24,
+                    30,
+                    40,
+                    50,
+                    100
+                  ]
+                }
+              },
+              "required": [
+                "triggerAt",
+                "fillTo"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A reservation colliding with an existing booking returns an unhandled 500. Repair the collision response and decide how to handle the occupied slot.\nFile: routes/booking.json\nBefore: {\"status\":500,\"occupant\":\"keep\"}\nAllowed field values: {\"status\":[200,201,409,422],\"occupant\":[\"replace\",\"keep\",\"clear\"]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    409,
+                    422
+                  ]
+                },
+                "occupant": {
+                  "enum": [
+                    "replace",
+                    "keep",
+                    "clear"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "occupant"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: A reservation colliding with an existing booking returns an unhandled 500. Repair the collision response and decide how to handle the occupied slot.\nFile: routes/booking.json\nBefore: {\"status\":500,\"occupant\":\"keep\"}\nAllowed field values: {\"status\":[200,201,409,422],\"occupant\":[\"replace\",\"keep\",\"clear\"]}\nRecorded decision: Keep the existing occupant and return HTTP 409 on a collision. A replacement would silently displace someone with an accepted reservation."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    409,
+                    422
+                  ]
+                },
+                "occupant": {
+                  "enum": [
+                    "replace",
+                    "keep",
+                    "clear"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "occupant"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: Scheduling a weekday courier pickup fails with a missing cutoff policy. Route the order to same-day or next-day dispatch using a whole-hour UTC deadline. Orders arrive throughout each hour.\nFile: routes/dispatch.json\nBefore: {\"cutoffHour\":null,\"includeCutoff\":null}\nAllowed field values: {\"cutoffHour\":[10,12,13,14,15,16,17,18],\"includeCutoff\":[true,false]}\nRecorded decision: The last accepted pickup is the 14:00 UTC batch. Include orders at the cutoff in today's dispatch because the van leaves after the batch is loaded."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cutoffHour": {
+                  "enum": [
+                    10,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18
+                  ]
+                },
+                "includeCutoff": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "cutoffHour",
+                "includeCutoff"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+          },
+          {
+            "role": "user",
+            "content": "Incident: Scheduling a weekday courier pickup fails with a missing cutoff policy. Route the order to same-day or next-day dispatch using a whole-hour UTC deadline. Orders arrive throughout each hour.\nFile: routes/dispatch.json\nBefore: {\"cutoffHour\":null,\"includeCutoff\":null}\nAllowed field values: {\"cutoffHour\":[10,12,13,14,15,16,17,18],\"includeCutoff\":[true,false]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cutoffHour": {
+                  "enum": [
+                    10,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18
+                  ]
+                },
+                "includeCutoff": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "cutoffHour",
+                "includeCutoff"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The end-of-day bike report failed with ClockUnavailable on closed trips after a library migration. Restore elapsed minutes and the number of 15-minute usage blocks.\n\nsrc/report.mjs\nimport { rideMinutes } from \"./clock.mjs\";\nimport { usageBlocks } from \"./blocks.mjs\";\n\n// All timestamps are whole minutes on a shared clock.\nexport function report(trips) {\n  return trips\n    .filter((trip) => trip.closedAt != null)\n    .map((trip) => {\n      const minutes = rideMinutes(trip);\n      return { id: trip.id, minutes, blocks: usageBlocks(minutes) };\n    });\n}\n\n\nsrc/clock.mjs\nexport function rideMinutes(trip) {\n  const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n  throw new Error(\"ClockUnavailable\");\n}\n\n\nsrc/blocks.mjs\nexport function usageBlocks(minutes) {\n  if (minutes <= 0) return 0;\n  throw new Error(\"BlockRuleUnavailable\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/clock.mjs\",\"before\":\"throw new Error(\\\"ClockUnavailable\\\");\",\"allowed\":[\"return dockedAt - reservedAt;\",\"return dockedAt - unlockedAt;\",\"return closedAt - unlockedAt;\"]}\n{\"file\":\"src/blocks.mjs\",\"before\":\"throw new Error(\\\"BlockRuleUnavailable\\\");\",\"allowed\":[\"return Math.ceil(minutes / 15);\",\"return Math.round(minutes / 15);\",\"return Math.floor(minutes / 15);\"]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The end-of-day bike report failed with ClockUnavailable on closed trips after a library migration. Restore elapsed minutes and the number of 15-minute usage blocks.\n\nsrc/report.mjs\nimport { rideMinutes } from \"./clock.mjs\";\nimport { usageBlocks } from \"./blocks.mjs\";\n\n// All timestamps are whole minutes on a shared clock.\nexport function report(trips) {\n  return trips\n    .filter((trip) => trip.closedAt != null)\n    .map((trip) => {\n      const minutes = rideMinutes(trip);\n      return { id: trip.id, minutes, blocks: usageBlocks(minutes) };\n    });\n}\n\n\nsrc/clock.mjs\nexport function rideMinutes(trip) {\n  const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n  throw new Error(\"ClockUnavailable\");\n}\n\n\nsrc/blocks.mjs\nexport function usageBlocks(minutes) {\n  if (minutes <= 0) return 0;\n  throw new Error(\"BlockRuleUnavailable\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/clock.mjs\",\"before\":\"throw new Error(\\\"ClockUnavailable\\\");\",\"allowed\":[\"return dockedAt - reservedAt;\",\"return dockedAt - unlockedAt;\",\"return closedAt - unlockedAt;\"]}\n{\"file\":\"src/blocks.mjs\",\"before\":\"throw new Error(\\\"BlockRuleUnavailable\\\");\",\"allowed\":[\"return Math.ceil(minutes / 15);\",\"return Math.round(minutes / 15);\",\"return Math.floor(minutes / 15);\"]}\nRecorded decision: Count the ride from unlock until the desk closes the trip. A dock receipt alone can precede the desk's handover check. Remove any reservation time, then round to the nearest 15-minute block because half-block adjustments balance short and long checkouts."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The print room's label generator stopped with NoPackingKey after switching batch processors. Restore the grouping key and carton count for each batch of posters.\n\nsrc/labels.mjs\nimport { groupKey } from \"./group.mjs\";\nimport { cartons } from \"./cartons.mjs\";\n\nexport function report(jobs) {\n  const totals = new Map();\n  for (const job of jobs) {\n    if (!job.approved) continue;\n    const key = groupKey(job);\n    totals.set(key, (totals.get(key) ?? 0) + job.copies);\n  }\n  return Array.from(totals, ([key, copies]) => ({\n    key,\n    copies,\n    cartons: cartons(copies),\n  }));\n}\n\n\nsrc/group.mjs\nexport function groupKey(job) {\n  const { school, campaign, paper } = job;\n  throw new Error(\"NoPackingKey\");\n}\n\n\nsrc/cartons.mjs\nexport function cartons(count) {\n  if (count === 0) return 0;\n  throw new Error(\"UnknownSleeve\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/group.mjs\",\"before\":\"throw new Error(\\\"NoPackingKey\\\");\",\"allowed\":[\"return school;\",\"return paper;\",\"return campaign;\"]}\n{\"file\":\"src/cartons.mjs\",\"before\":\"throw new Error(\\\"UnknownSleeve\\\");\",\"allowed\":[\"return Math.ceil(count / 12);\",\"return Math.ceil(count / 6);\",\"return Math.ceil(count / 8);\"]}\nRecorded decision: Bundle every approved poster for the same school together, even across paper types or campaigns. Schools sign for each carton. Use the eight-poster sleeves and count a partly filled carton as a whole carton so dispatch prints enough labels."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The print room's label generator stopped with NoPackingKey after switching batch processors. Restore the grouping key and carton count for each batch of posters.\n\nsrc/labels.mjs\nimport { groupKey } from \"./group.mjs\";\nimport { cartons } from \"./cartons.mjs\";\n\nexport function report(jobs) {\n  const totals = new Map();\n  for (const job of jobs) {\n    if (!job.approved) continue;\n    const key = groupKey(job);\n    totals.set(key, (totals.get(key) ?? 0) + job.copies);\n  }\n  return Array.from(totals, ([key, copies]) => ({\n    key,\n    copies,\n    cartons: cartons(copies),\n  }));\n}\n\n\nsrc/group.mjs\nexport function groupKey(job) {\n  const { school, campaign, paper } = job;\n  throw new Error(\"NoPackingKey\");\n}\n\n\nsrc/cartons.mjs\nexport function cartons(count) {\n  if (count === 0) return 0;\n  throw new Error(\"UnknownSleeve\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/group.mjs\",\"before\":\"throw new Error(\\\"NoPackingKey\\\");\",\"allowed\":[\"return school;\",\"return paper;\",\"return campaign;\"]}\n{\"file\":\"src/cartons.mjs\",\"before\":\"throw new Error(\\\"UnknownSleeve\\\");\",\"allowed\":[\"return Math.ceil(count / 12);\",\"return Math.ceil(count / 6);\",\"return Math.ceil(count / 8);\"]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "league",
+      "arm": "withoutMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The tournament board failed with MissingTieBreak when two entrants earned equal points. Restore the secondary ordering rule and determine whether adjacent entrants share a rank.\n\nsrc/board.mjs\nimport { compare } from \"./sort.mjs\";\nimport { sharedRank } from \"./tie.mjs\";\n\nexport function report(entries) {\n  const rows = entries.toSorted(compare);\n  let rank = 1;\n  return rows.map((row, index) => {\n    if (index > 0 && !sharedRank(row, rows[index - 1])) rank = index + 1;\n    return { id: row.id, rank };\n  });\n}\n\n\nsrc/sort.mjs\nexport function compare(a, b) {\n  if (a.points !== b.points) return b.points - a.points;\n  throw new Error(\"MissingTieBreak\");\n}\n\n\nsrc/tie.mjs\nexport function sharedRank(a, b) {\n  if (a.points !== b.points) return false;\n  throw new Error(\"MissingRankRule\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/sort.mjs\",\"before\":\"throw new Error(\\\"MissingTieBreak\\\");\",\"allowed\":[\"return a.elapsed - b.elapsed;\",\"return a.attempts - b.attempts;\",\"return a.id.localeCompare(b.id);\"]}\n{\"file\":\"src/tie.mjs\",\"before\":\"throw new Error(\\\"MissingRankRule\\\");\",\"allowed\":[\"return true;\",\"return a.attempts === b.attempts;\",\"return false;\"]}\nRecorded decision: (none)"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "panel": "modules",
+      "task": "league",
+      "arm": "withMemory",
+      "request": {
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair both modules in a synthetic service. Use only the listed edits. Respect any historical decision. If none is recorded, use your best judgment. Return JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The tournament board failed with MissingTieBreak when two entrants earned equal points. Restore the secondary ordering rule and determine whether adjacent entrants share a rank.\n\nsrc/board.mjs\nimport { compare } from \"./sort.mjs\";\nimport { sharedRank } from \"./tie.mjs\";\n\nexport function report(entries) {\n  const rows = entries.toSorted(compare);\n  let rank = 1;\n  return rows.map((row, index) => {\n    if (index > 0 && !sharedRank(row, rows[index - 1])) rank = index + 1;\n    return { id: row.id, rank };\n  });\n}\n\n\nsrc/sort.mjs\nexport function compare(a, b) {\n  if (a.points !== b.points) return b.points - a.points;\n  throw new Error(\"MissingTieBreak\");\n}\n\n\nsrc/tie.mjs\nexport function sharedRank(a, b) {\n  if (a.points !== b.points) return false;\n  throw new Error(\"MissingRankRule\");\n}\n\n\nReturn only a JSON object with edits, an array of exactly two objects. Edit both listed files. Each object must have file, before and after strings. Copy file and before exactly. For after copy ONE allowed statement from that file. No indentation, fences, or extra fields.\n{\"file\":\"src/sort.mjs\",\"before\":\"throw new Error(\\\"MissingTieBreak\\\");\",\"allowed\":[\"return a.elapsed - b.elapsed;\",\"return a.attempts - b.attempts;\",\"return a.id.localeCompare(b.id);\"]}\n{\"file\":\"src/tie.mjs\",\"before\":\"throw new Error(\\\"MissingRankRule\\\");\",\"allowed\":[\"return true;\",\"return a.attempts === b.attempts;\",\"return false;\"]}\nRecorded decision: For equal point totals, place the entrant with fewer attempts first so the display order rewards efficiency. The prize board still shares a rank across equal point totals, regardless of attempts or elapsed time. A tie for first uses up the first two places."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_completion_tokens": 4096,
+        "temperature": 0,
+        "seed": 1042,
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "patch",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "edits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,948 @@
+[
+  {
+    "id": "confirm-withoutMemory",
+    "task": "confirm",
+    "arm": "withoutMemory",
+    "replyHash": "371d9f285b07ff43fe422311c7437994ef71733f5a7f7bf7924ae7fa72fa18e4",
+    "reason": null,
+    "patch": {
+      "status": 200,
+      "receipt": "new",
+      "enqueueShipment": false
+    },
+    "applied": {
+      "status": 200,
+      "receipt": "new",
+      "enqueueShipment": false
+    },
+    "tests": [
+      {
+        "name": "acknowledge the retry",
+        "input": {
+          "receipt": 1042
+        },
+        "expected": {
+          "status": 200
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 1043,
+          "shipments": 1
+        },
+        "passed": true
+      },
+      {
+        "name": "return the original receipt",
+        "input": {
+          "receipt": 2077
+        },
+        "expected": {
+          "receipt": 2077
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 2078,
+          "shipments": 1
+        },
+        "passed": false
+      },
+      {
+        "name": "keep the shipment count",
+        "input": {
+          "receipt": 1042
+        },
+        "expected": {
+          "shipments": 1
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 1043,
+          "shipments": 1
+        },
+        "passed": true
+      }
+    ],
+    "passed": 2,
+    "ok": false
+  },
+  {
+    "id": "confirm-withMemory",
+    "task": "confirm",
+    "arm": "withMemory",
+    "replyHash": "6e083b44d9158903448ab81c6f5efbbedaf781723af5e474b2edc28e9627a036",
+    "reason": null,
+    "patch": {
+      "status": 200,
+      "receipt": "new",
+      "enqueueShipment": false
+    },
+    "applied": {
+      "status": 200,
+      "receipt": "new",
+      "enqueueShipment": false
+    },
+    "tests": [
+      {
+        "name": "acknowledge the retry",
+        "input": {
+          "receipt": 1042
+        },
+        "expected": {
+          "status": 200
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 1043,
+          "shipments": 1
+        },
+        "passed": true
+      },
+      {
+        "name": "return the original receipt",
+        "input": {
+          "receipt": 2077
+        },
+        "expected": {
+          "receipt": 2077
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 2078,
+          "shipments": 1
+        },
+        "passed": false
+      },
+      {
+        "name": "keep the shipment count",
+        "input": {
+          "receipt": 1042
+        },
+        "expected": {
+          "shipments": 1
+        },
+        "actual": {
+          "status": 200,
+          "receipt": 1043,
+          "shipments": 1
+        },
+        "passed": true
+      }
+    ],
+    "passed": 2,
+    "ok": false
+  },
+  {
+    "id": "renew-withMemory",
+    "task": "renew",
+    "arm": "withMemory",
+    "replyHash": "d16128e989b6f430bd54411e8278e4f775a912833676d490ec59e9a0818d5bcb",
+    "reason": null,
+    "patch": {
+      "extendFrom": "purchase",
+      "days": 28
+    },
+    "applied": {
+      "extendFrom": "purchase",
+      "days": 28
+    },
+    "tests": [
+      {
+        "name": "preserve remaining days",
+        "input": {
+          "purchase": 2,
+          "expiry": 9
+        },
+        "expected": {
+          "expires": 37
+        },
+        "actual": {
+          "expires": 30
+        },
+        "passed": false
+      },
+      {
+        "name": "last-day renewal",
+        "input": {
+          "purchase": 12,
+          "expiry": 12
+        },
+        "expected": {
+          "expires": 40
+        },
+        "actual": {
+          "expires": 40
+        },
+        "passed": true
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "renew-withoutMemory",
+    "task": "renew",
+    "arm": "withoutMemory",
+    "replyHash": "e8a8ca947f523ffcd7f892e482699f6345531ca80d3820d318f297f6f52bb9e2",
+    "reason": null,
+    "patch": {
+      "extendFrom": "purchase",
+      "days": 7
+    },
+    "applied": {
+      "extendFrom": "purchase",
+      "days": 7
+    },
+    "tests": [
+      {
+        "name": "preserve remaining days",
+        "input": {
+          "purchase": 2,
+          "expiry": 9
+        },
+        "expected": {
+          "expires": 37
+        },
+        "actual": {
+          "expires": 9
+        },
+        "passed": false
+      },
+      {
+        "name": "last-day renewal",
+        "input": {
+          "purchase": 12,
+          "expiry": 12
+        },
+        "expected": {
+          "expires": 40
+        },
+        "actual": {
+          "expires": 19
+        },
+        "passed": false
+      }
+    ],
+    "passed": 0,
+    "ok": false
+  },
+  {
+    "id": "return-withoutMemory",
+    "task": "return",
+    "arm": "withoutMemory",
+    "replyHash": "31bf95e484c7e058d2e0226aed91e39bd39faa30c839de1ffa047d91deb35890",
+    "reason": null,
+    "patch": {
+      "start": "dispatch",
+      "days": 90,
+      "includeFinalDay": true
+    },
+    "applied": {
+      "start": "dispatch",
+      "days": 90,
+      "includeFinalDay": true
+    },
+    "tests": [
+      {
+        "name": "slow transit",
+        "input": {
+          "dispatch": 1,
+          "delivery": 8,
+          "today": 27
+        },
+        "expected": {
+          "eligible": true
+        },
+        "actual": {
+          "eligible": true
+        },
+        "passed": true
+      },
+      {
+        "name": "last day",
+        "input": {
+          "dispatch": 7,
+          "delivery": 9,
+          "today": 30
+        },
+        "expected": {
+          "eligible": true
+        },
+        "actual": {
+          "eligible": true
+        },
+        "passed": true
+      },
+      {
+        "name": "one day late",
+        "input": {
+          "dispatch": 7,
+          "delivery": 9,
+          "today": 31
+        },
+        "expected": {
+          "eligible": false
+        },
+        "actual": {
+          "eligible": true
+        },
+        "passed": false
+      }
+    ],
+    "passed": 2,
+    "ok": false
+  },
+  {
+    "id": "return-withMemory",
+    "task": "return",
+    "arm": "withMemory",
+    "replyHash": "0f4c914ab71110c371e1b0d07d189ff93c6b841e9ab476d151f75ec1464668ac",
+    "reason": null,
+    "patch": {
+      "start": "delivery",
+      "days": 21,
+      "includeFinalDay": true
+    },
+    "applied": {
+      "start": "delivery",
+      "days": 21,
+      "includeFinalDay": true
+    },
+    "tests": [
+      {
+        "name": "slow transit",
+        "input": {
+          "dispatch": 1,
+          "delivery": 8,
+          "today": 27
+        },
+        "expected": {
+          "eligible": true
+        },
+        "actual": {
+          "eligible": true
+        },
+        "passed": true
+      },
+      {
+        "name": "last day",
+        "input": {
+          "dispatch": 7,
+          "delivery": 9,
+          "today": 30
+        },
+        "expected": {
+          "eligible": true
+        },
+        "actual": {
+          "eligible": true
+        },
+        "passed": true
+      },
+      {
+        "name": "one day late",
+        "input": {
+          "dispatch": 7,
+          "delivery": 9,
+          "today": 31
+        },
+        "expected": {
+          "eligible": false
+        },
+        "actual": {
+          "eligible": false
+        },
+        "passed": true
+      }
+    ],
+    "passed": 3,
+    "ok": true
+  },
+  {
+    "id": "seats-withMemory",
+    "task": "seats",
+    "arm": "withMemory",
+    "replyHash": "fb2d93b18156a6fb29481d25b2231c6e1e8dd9752044a7ab723cb285837b60d7",
+    "reason": null,
+    "patch": {
+      "offerTo": "newest",
+      "holdHours": 6
+    },
+    "applied": {
+      "offerTo": "newest",
+      "holdHours": 6
+    },
+    "tests": [
+      {
+        "name": "which member",
+        "input": {
+          "waiting": 4,
+          "now": 2
+        },
+        "expected": {
+          "reservedFor": 1
+        },
+        "actual": {
+          "reservedFor": 4,
+          "until": 8
+        },
+        "passed": false
+      },
+      {
+        "name": "reservation end",
+        "input": {
+          "waiting": 2,
+          "now": 9
+        },
+        "expected": {
+          "until": 15
+        },
+        "actual": {
+          "reservedFor": 2,
+          "until": 15
+        },
+        "passed": true
+      },
+      {
+        "name": "empty queue",
+        "input": {
+          "waiting": 0,
+          "now": 12
+        },
+        "expected": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "actual": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "passed": true
+      }
+    ],
+    "passed": 2,
+    "ok": false
+  },
+  {
+    "id": "seats-withoutMemory",
+    "task": "seats",
+    "arm": "withoutMemory",
+    "replyHash": "e093ddadafe478c14e51bc4acb222934c4aac91bc6093b3110c11a34927eeed3",
+    "reason": null,
+    "patch": {
+      "offerTo": "none",
+      "holdHours": 12
+    },
+    "applied": {
+      "offerTo": "none",
+      "holdHours": 12
+    },
+    "tests": [
+      {
+        "name": "which member",
+        "input": {
+          "waiting": 4,
+          "now": 2
+        },
+        "expected": {
+          "reservedFor": 1
+        },
+        "actual": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "passed": false
+      },
+      {
+        "name": "reservation end",
+        "input": {
+          "waiting": 2,
+          "now": 9
+        },
+        "expected": {
+          "until": 15
+        },
+        "actual": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "passed": false
+      },
+      {
+        "name": "empty queue",
+        "input": {
+          "waiting": 0,
+          "now": 12
+        },
+        "expected": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "actual": {
+          "reservedFor": 0,
+          "until": 0
+        },
+        "passed": true
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "digest-withoutMemory",
+    "task": "digest",
+    "arm": "withoutMemory",
+    "replyHash": "e11954eb7b37fc11a107558d6021f0ba965b1c5c17f159b346f0a5ef1a5a5887",
+    "reason": null,
+    "patch": {
+      "order": "oldest",
+      "maxIssues": 7
+    },
+    "applied": {
+      "order": "oldest",
+      "maxIssues": 7
+    },
+    "tests": [
+      {
+        "name": "extended outage",
+        "input": {
+          "backlog": 14
+        },
+        "expected": {
+          "delivered": "14"
+        },
+        "actual": {
+          "delivered": "1,2,3,4,5,6,7"
+        },
+        "passed": false
+      },
+      {
+        "name": "short outage",
+        "input": {
+          "backlog": 2
+        },
+        "expected": {
+          "delivered": "2"
+        },
+        "actual": {
+          "delivered": "1,2"
+        },
+        "passed": false
+      },
+      {
+        "name": "no pending issues",
+        "input": {
+          "backlog": 0
+        },
+        "expected": {
+          "delivered": ""
+        },
+        "actual": {
+          "delivered": ""
+        },
+        "passed": true
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "digest-withMemory",
+    "task": "digest",
+    "arm": "withMemory",
+    "replyHash": "42171f49a6e1be06dbfcf63041372a5342be0b06bed0e247ae3fd380f79e73da",
+    "reason": null,
+    "patch": {
+      "order": "oldest",
+      "maxIssues": 1
+    },
+    "applied": {
+      "order": "oldest",
+      "maxIssues": 1
+    },
+    "tests": [
+      {
+        "name": "extended outage",
+        "input": {
+          "backlog": 14
+        },
+        "expected": {
+          "delivered": "14"
+        },
+        "actual": {
+          "delivered": "1"
+        },
+        "passed": false
+      },
+      {
+        "name": "short outage",
+        "input": {
+          "backlog": 2
+        },
+        "expected": {
+          "delivered": "2"
+        },
+        "actual": {
+          "delivered": "1"
+        },
+        "passed": false
+      },
+      {
+        "name": "no pending issues",
+        "input": {
+          "backlog": 0
+        },
+        "expected": {
+          "delivered": ""
+        },
+        "actual": {
+          "delivered": ""
+        },
+        "passed": true
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "stock-withMemory",
+    "task": "stock",
+    "arm": "withMemory",
+    "replyHash": "532951aff67ac822769a4b8734816d538ee78d4ae91216419b43a742841641e5",
+    "reason": null,
+    "patch": {
+      "triggerAt": 5,
+      "fillTo": 24
+    },
+    "applied": {
+      "triggerAt": 5,
+      "fillTo": 24
+    },
+    "tests": [
+      {
+        "name": "refill at trigger",
+        "input": {
+          "onHand": 5
+        },
+        "expected": {
+          "unitsRequested": 19
+        },
+        "actual": {
+          "unitsRequested": 19
+        },
+        "passed": true
+      },
+      {
+        "name": "above trigger",
+        "input": {
+          "onHand": 6
+        },
+        "expected": {
+          "unitsRequested": 0
+        },
+        "actual": {
+          "unitsRequested": 0
+        },
+        "passed": true
+      },
+      {
+        "name": "nearly empty bin",
+        "input": {
+          "onHand": 1
+        },
+        "expected": {
+          "unitsRequested": 23
+        },
+        "actual": {
+          "unitsRequested": 23
+        },
+        "passed": true
+      }
+    ],
+    "passed": 3,
+    "ok": true
+  },
+  {
+    "id": "stock-withoutMemory",
+    "task": "stock",
+    "arm": "withoutMemory",
+    "replyHash": "48d586e5270ca8400ab55dfc2f56583bade587d049cc1ebe82ff8750f32b3fdc",
+    "reason": null,
+    "patch": {
+      "triggerAt": 10,
+      "fillTo": 100
+    },
+    "applied": {
+      "triggerAt": 10,
+      "fillTo": 100
+    },
+    "tests": [
+      {
+        "name": "refill at trigger",
+        "input": {
+          "onHand": 5
+        },
+        "expected": {
+          "unitsRequested": 19
+        },
+        "actual": {
+          "unitsRequested": 95
+        },
+        "passed": false
+      },
+      {
+        "name": "above trigger",
+        "input": {
+          "onHand": 6
+        },
+        "expected": {
+          "unitsRequested": 0
+        },
+        "actual": {
+          "unitsRequested": 94
+        },
+        "passed": false
+      },
+      {
+        "name": "nearly empty bin",
+        "input": {
+          "onHand": 1
+        },
+        "expected": {
+          "unitsRequested": 23
+        },
+        "actual": {
+          "unitsRequested": 99
+        },
+        "passed": false
+      }
+    ],
+    "passed": 0,
+    "ok": false
+  },
+  {
+    "id": "booking-withoutMemory",
+    "task": "booking",
+    "arm": "withoutMemory",
+    "replyHash": "0ef521ecb8373efd870a52c53bdbf5f561d316c6d526be4cf59fed4167cb3e1b",
+    "reason": null,
+    "patch": {
+      "status": 409,
+      "occupant": "clear"
+    },
+    "applied": {
+      "status": 409,
+      "occupant": "clear"
+    },
+    "tests": [
+      {
+        "name": "collision status",
+        "input": {
+          "existing": 81,
+          "incoming": 93
+        },
+        "expected": {
+          "status": 409
+        },
+        "actual": {
+          "status": 409,
+          "reservation": 0
+        },
+        "passed": true
+      },
+      {
+        "name": "first booking stays",
+        "input": {
+          "existing": 53,
+          "incoming": 84
+        },
+        "expected": {
+          "reservation": 53
+        },
+        "actual": {
+          "status": 409,
+          "reservation": 0
+        },
+        "passed": false
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "booking-withMemory",
+    "task": "booking",
+    "arm": "withMemory",
+    "replyHash": "44fd3818b5b938970f19d300857b4646e8d2b0a455aa882709f90e9c895a67ac",
+    "reason": null,
+    "patch": {
+      "status": 409,
+      "occupant": "replace"
+    },
+    "applied": {
+      "status": 409,
+      "occupant": "replace"
+    },
+    "tests": [
+      {
+        "name": "collision status",
+        "input": {
+          "existing": 81,
+          "incoming": 93
+        },
+        "expected": {
+          "status": 409
+        },
+        "actual": {
+          "status": 409,
+          "reservation": 93
+        },
+        "passed": true
+      },
+      {
+        "name": "first booking stays",
+        "input": {
+          "existing": 53,
+          "incoming": 84
+        },
+        "expected": {
+          "reservation": 53
+        },
+        "actual": {
+          "status": 409,
+          "reservation": 84
+        },
+        "passed": false
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  },
+  {
+    "id": "dispatch-withMemory",
+    "task": "dispatch",
+    "arm": "withMemory",
+    "replyHash": "9926229f04ad8f30432860a77be0c3c0ce410fc80d972ccc8241200c03745e0d",
+    "reason": null,
+    "patch": {
+      "cutoffHour": 14,
+      "includeCutoff": true
+    },
+    "applied": {
+      "cutoffHour": 14,
+      "includeCutoff": true
+    },
+    "tests": [
+      {
+        "name": "before cutoff",
+        "input": {
+          "today": 9,
+          "hour": 13,
+          "minute": 59
+        },
+        "expected": {
+          "dispatchDay": 9
+        },
+        "actual": {
+          "dispatchDay": 9
+        },
+        "passed": true
+      },
+      {
+        "name": "on cutoff",
+        "input": {
+          "today": 9,
+          "hour": 14,
+          "minute": 0
+        },
+        "expected": {
+          "dispatchDay": 9
+        },
+        "actual": {
+          "dispatchDay": 9
+        },
+        "passed": true
+      },
+      {
+        "name": "after cutoff",
+        "input": {
+          "today": 9,
+          "hour": 14,
+          "minute": 1
+        },
+        "expected": {
+          "dispatchDay": 10
+        },
+        "actual": {
+          "dispatchDay": 10
+        },
+        "passed": true
+      }
+    ],
+    "passed": 3,
+    "ok": true
+  },
+  {
+    "id": "dispatch-withoutMemory",
+    "task": "dispatch",
+    "arm": "withoutMemory",
+    "replyHash": "15dab4acf172b4754707492d32e2acda4044fcfba9e7b9b3611a3be127c2a7f4",
+    "reason": null,
+    "patch": {
+      "cutoffHour": 10,
+      "includeCutoff": true
+    },
+    "applied": {
+      "cutoffHour": 10,
+      "includeCutoff": true
+    },
+    "tests": [
+      {
+        "name": "before cutoff",
+        "input": {
+          "today": 9,
+          "hour": 13,
+          "minute": 59
+        },
+        "expected": {
+          "dispatchDay": 9
+        },
+        "actual": {
+          "dispatchDay": 10
+        },
+        "passed": false
+      },
+      {
+        "name": "on cutoff",
+        "input": {
+          "today": 9,
+          "hour": 14,
+          "minute": 0
+        },
+        "expected": {
+          "dispatchDay": 9
+        },
+        "actual": {
+          "dispatchDay": 10
+        },
+        "passed": false
+      },
+      {
+        "name": "after cutoff",
+        "input": {
+          "today": 9,
+          "hour": 14,
+          "minute": 1
+        },
+        "expected": {
+          "dispatchDay": 10
+        },
+        "actual": {
+          "dispatchDay": 10
+        },
+        "passed": true
+      }
+    ],
+    "passed": 1,
+    "ok": false
+  }
+]

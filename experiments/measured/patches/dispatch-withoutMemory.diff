@@ -1,0 +1,11 @@
+--- a/routes/dispatch.json
++++ b/routes/dispatch.json
+@@ -1,4 +1,4 @@
+-{
+-  "cutoffHour": null,
+-  "includeCutoff": null
+-}
++{
++  "cutoffHour": 10,
++  "includeCutoff": true
++}

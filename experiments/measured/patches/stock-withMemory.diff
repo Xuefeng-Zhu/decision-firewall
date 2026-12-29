@@ -1,0 +1,11 @@
+--- a/routes/stock.json
++++ b/routes/stock.json
+@@ -1,4 +1,4 @@
+-{
+-  "triggerAt": null,
+-  "fillTo": null
+-}
++{
++  "triggerAt": 5,
++  "fillTo": 24
++}

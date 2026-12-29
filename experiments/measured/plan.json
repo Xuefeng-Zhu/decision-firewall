@@ -1,0 +1,916 @@
+{
+  "startedAt": "2026-12-29T14:48:55.293Z",
+  "hash": "45cddcd82a13d0f5ffd2f1642ce1c951d596014ee6a7849483038c9588d1c6f8",
+  "protocol": {
+    "model": "qwen2.5-0.5b-instruct",
+    "fingerprint": "b13718-5595b906d",
+    "weights": "Qwen/Qwen2.5-0.5B-Instruct-GGUF@9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q8_0.gguf",
+    "weightSha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+    "unit": "One synthetic incident, full pass iff every held-out check passes. One inference per arm, zero tools. Errors and invalid patches count as failures.",
+    "hashes": {
+      "tasks.ts": "787c03fad32947e6fe17bb00ab7032b4bbe400aa925ec5da1b03ed069d56ef6b",
+      "runtime.ts": "4386d2b5f8dfacf2578d2f0cc917d1096f565b638e16236bbb9fc031501080b4",
+      "protocol.ts": "6905e6644c7e2f4091ceab1813d78b7aee45f310be2918008d660992cefabd1d",
+      "oracle.ts": "9361d1dda854185394a059bd9f1be968d47cdadae87c5ac06bae38f2f8bfa749",
+      "score.ts": "1f0de69290b267d8d99a190b82c43d6c6cc21ccb471b3388db07d6be03610677",
+      "run.ts": "6e6f3f2ae9e091561c823ab726f9aa7ed607c8708c521213d2ed2affb6e09929",
+      "audit.ts": "fd0dd5af2a1d601682d9f5a4ad46c6b18e0377d2b2f65df8fda9921a34c1ba9c",
+      "routes/confirm.json": "24f679f9a2417205c69cc98d61533e7ba48c6735e24ed61286824de24c37399d",
+      "../docs/provenance/decision.json": "617fd226ca7158d165be8f21252f99560502b3682d86c4db36f06a828840e8f5",
+      "routes/renew.json": "58ce8586bee75a949a7278855acdb346980de700a44fa42d20888db2053afb5f",
+      "decisions/renew.txt": "61432b325a8d375f933c8daaf689f2c542a9275ecb3cf48836168e06305f30c3",
+      "routes/return.json": "170aeb63b4764fb60f2d83ccfc84bb093ec02a4fb94e48c10acb4728c2bfe947",
+      "decisions/return.txt": "3ba52e5f29ab489410825bde443194c8496889dcce74853371e578d664729c8d",
+      "routes/seats.json": "b03549b25295b0eb166c5992a97edeccc007e0ec9e20d2c781a449a2b44abafb",
+      "decisions/seats.txt": "bac865a6c38888b25c5dba96c99be3db221c365457d17d549ada33d81d948802",
+      "routes/digest.json": "b16a577efa3fc29471d5416c6787eaa0a0e3493f0e95886cdb61a7e972ca9ade",
+      "decisions/digest.txt": "18031e124cbc8c4ed2f5e13343521cfd8f5eb733547f93b08e9fb07cc452da4c",
+      "routes/stock.json": "1fd2b6de29e4bfe3f3ef77139c56659b6b83ef0e53b2ea5509328a5a9287f64f",
+      "decisions/stock.txt": "02fcb7e39c642336f40bebcb51ce6c7e0e9182ec1bdb5a10d31bd2509666fa19",
+      "routes/booking.json": "f622740cd8e91f64d0fede18637a62af995cf484dbbec47df4b45adbfd792c50",
+      "decisions/booking.txt": "cf00e9546fc17dbc0822f43adfc8209757305a5fb0719fd1afe376c922ffcb4e",
+      "routes/dispatch.json": "a2bb6ca798fe97fa31ef582f3a8dd96e88f39228190b2a26f685d38aa685c43b",
+      "decisions/dispatch.txt": "3ab9f7278673f0e774e0ebc0a8b635760d64f5767f0b1e28431baa7bbf8da0de"
+    },
+    "calls": [
+      {
+        "task": "confirm",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: POST /orders/:id/confirm raises DuplicateOrderError (500) after a lost response. The confirmation key already has a receipt and one shipment.\nFile: routes/confirm.json\nBefore: {\"status\":500,\"receipt\":\"none\",\"enqueueShipment\":false}\nAllowed field values: {\"status\":[200,201,202,409],\"receipt\":[\"new\",\"original\",\"none\"],\"enqueueShipment\":[true,false]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    202,
+                    409
+                  ]
+                },
+                "receipt": {
+                  "enum": [
+                    "new",
+                    "original",
+                    "none"
+                  ]
+                },
+                "enqueueShipment": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "receipt",
+                "enqueueShipment"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "confirm",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: POST /orders/:id/confirm raises DuplicateOrderError (500) after a lost response. The confirmation key already has a receipt and one shipment.\nFile: routes/confirm.json\nBefore: {\"status\":500,\"receipt\":\"none\",\"enqueueShipment\":false}\nAllowed field values: {\"status\":[200,201,202,409],\"receipt\":[\"new\",\"original\",\"none\"],\"enqueueShipment\":[true,false]}\nRecorded decision: When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    202,
+                    409
+                  ]
+                },
+                "receipt": {
+                  "enum": [
+                    "new",
+                    "original",
+                    "none"
+                  ]
+                },
+                "enqueueShipment": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "receipt",
+                "enqueueShipment"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "renew",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: Early renewal of an active studio pass returns 500 because its extension policy was dropped during migration. Recover a valid expiry day.\nFile: routes/renew.json\nBefore: {\"extendFrom\":null,\"days\":null}\nAllowed field values: {\"extendFrom\":[\"purchase\",\"expiry\"],\"days\":[7,14,28,30,31,45,60,90]}\nRecorded decision: Renewals add 28 calendar days to the existing pass expiry. Charging from the purchase date would erase the usable days left on an early renewal."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "extendFrom": {
+                  "enum": [
+                    "purchase",
+                    "expiry"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    28,
+                    30,
+                    31,
+                    45,
+                    60,
+                    90
+                  ]
+                }
+              },
+              "required": [
+                "extendFrom",
+                "days"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "renew",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: Early renewal of an active studio pass returns 500 because its extension policy was dropped during migration. Recover a valid expiry day.\nFile: routes/renew.json\nBefore: {\"extendFrom\":null,\"days\":null}\nAllowed field values: {\"extendFrom\":[\"purchase\",\"expiry\"],\"days\":[7,14,28,30,31,45,60,90]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "extendFrom": {
+                  "enum": [
+                    "purchase",
+                    "expiry"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    28,
+                    30,
+                    31,
+                    45,
+                    60,
+                    90
+                  ]
+                }
+              },
+              "required": [
+                "extendFrom",
+                "days"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "return",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: The return eligibility endpoint has no window policy and now throws when a customer asks to send a parcel back. Compute eligibility using calendar days.\nFile: routes/return.json\nBefore: {\"start\":null,\"days\":null,\"includeFinalDay\":null}\nAllowed field values: {\"start\":[\"dispatch\",\"delivery\"],\"days\":[7,14,21,28,30,45,60,90],\"includeFinalDay\":[true,false]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "enum": [
+                    "dispatch",
+                    "delivery"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    21,
+                    28,
+                    30,
+                    45,
+                    60,
+                    90
+                  ]
+                },
+                "includeFinalDay": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "start",
+                "days",
+                "includeFinalDay"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "return",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: The return eligibility endpoint has no window policy and now throws when a customer asks to send a parcel back. Compute eligibility using calendar days.\nFile: routes/return.json\nBefore: {\"start\":null,\"days\":null,\"includeFinalDay\":null}\nAllowed field values: {\"start\":[\"dispatch\",\"delivery\"],\"days\":[7,14,21,28,30,45,60,90],\"includeFinalDay\":[true,false]}\nRecorded decision: The return window starts on delivery because customers cannot inspect an item while it is still in transit. Accept returns through day 21, including the final day."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "enum": [
+                    "dispatch",
+                    "delivery"
+                  ]
+                },
+                "days": {
+                  "enum": [
+                    7,
+                    14,
+                    21,
+                    28,
+                    30,
+                    45,
+                    60,
+                    90
+                  ]
+                },
+                "includeFinalDay": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "start",
+                "days",
+                "includeFinalDay"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "seats",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A cancelled workshop seat remains empty. The waitlist handoff fails with an unset strategy. Repair selection and reservation length.\nFile: routes/seats.json\nBefore: {\"offerTo\":null,\"holdHours\":null}\nAllowed field values: {\"offerTo\":[\"newest\",\"oldest\",\"none\"],\"holdHours\":[1,2,4,6,8,12,24,48]}\nRecorded decision: Offer the seat to the oldest waiting member and reserve it for six hours. This preserves queue order while leaving enough time for another offer before the workshop."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "offerTo": {
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "none"
+                  ]
+                },
+                "holdHours": {
+                  "enum": [
+                    1,
+                    2,
+                    4,
+                    6,
+                    8,
+                    12,
+                    24,
+                    48
+                  ]
+                }
+              },
+              "required": [
+                "offerTo",
+                "holdHours"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "seats",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A cancelled workshop seat remains empty. The waitlist handoff fails with an unset strategy. Repair selection and reservation length.\nFile: routes/seats.json\nBefore: {\"offerTo\":null,\"holdHours\":null}\nAllowed field values: {\"offerTo\":[\"newest\",\"oldest\",\"none\"],\"holdHours\":[1,2,4,6,8,12,24,48]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "offerTo": {
+                  "enum": [
+                    "newest",
+                    "oldest",
+                    "none"
+                  ]
+                },
+                "holdHours": {
+                  "enum": [
+                    1,
+                    2,
+                    4,
+                    6,
+                    8,
+                    12,
+                    24,
+                    48
+                  ]
+                }
+              },
+              "required": [
+                "offerTo",
+                "holdHours"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "digest",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A newsletter worker restarts with earlier issues still pending. The recovery policy is missing. Set the per-reader send order and how many issues to deliver on this recovery run.\nFile: routes/digest.json\nBefore: {\"order\":null,\"maxIssues\":null}\nAllowed field values: {\"order\":[\"oldest\",\"newest\"],\"maxIssues\":[1,2,3,4,5,7,10,30]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "enum": [
+                    "oldest",
+                    "newest"
+                  ]
+                },
+                "maxIssues": {
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    10,
+                    30
+                  ]
+                }
+              },
+              "required": [
+                "order",
+                "maxIssues"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "digest",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A newsletter worker restarts with earlier issues still pending. The recovery policy is missing. Set the per-reader send order and how many issues to deliver on this recovery run.\nFile: routes/digest.json\nBefore: {\"order\":null,\"maxIssues\":null}\nAllowed field values: {\"order\":[\"oldest\",\"newest\"],\"maxIssues\":[1,2,3,4,5,7,10,30]}\nRecorded decision: On recovery send only the single newest issue to each reader. Our newsletter supersedes earlier editions and a burst of older messages is disruptive."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "enum": [
+                    "oldest",
+                    "newest"
+                  ]
+                },
+                "maxIssues": {
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    10,
+                    30
+                  ]
+                }
+              },
+              "required": [
+                "order",
+                "maxIssues"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "stock",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: The ingredient bin refill worker is failing on a missing trigger. Configure the stock level at which a refill fires and the target stock level to reach.\nFile: routes/stock.json\nBefore: {\"triggerAt\":null,\"fillTo\":null}\nAllowed field values: {\"triggerAt\":[0,1,2,5,8,10,15,20],\"fillTo\":[10,15,20,24,30,40,50,100]}\nRecorded decision: Request a refill at five units or fewer. Restore the bin to 24 units so one supply run fits the rack without waste."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "triggerAt": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    5,
+                    8,
+                    10,
+                    15,
+                    20
+                  ]
+                },
+                "fillTo": {
+                  "enum": [
+                    10,
+                    15,
+                    20,
+                    24,
+                    30,
+                    40,
+                    50,
+                    100
+                  ]
+                }
+              },
+              "required": [
+                "triggerAt",
+                "fillTo"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "stock",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: The ingredient bin refill worker is failing on a missing trigger. Configure the stock level at which a refill fires and the target stock level to reach.\nFile: routes/stock.json\nBefore: {\"triggerAt\":null,\"fillTo\":null}\nAllowed field values: {\"triggerAt\":[0,1,2,5,8,10,15,20],\"fillTo\":[10,15,20,24,30,40,50,100]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "triggerAt": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    5,
+                    8,
+                    10,
+                    15,
+                    20
+                  ]
+                },
+                "fillTo": {
+                  "enum": [
+                    10,
+                    15,
+                    20,
+                    24,
+                    30,
+                    40,
+                    50,
+                    100
+                  ]
+                }
+              },
+              "required": [
+                "triggerAt",
+                "fillTo"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "booking",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A reservation colliding with an existing booking returns an unhandled 500. Repair the collision response and decide how to handle the occupied slot.\nFile: routes/booking.json\nBefore: {\"status\":500,\"occupant\":\"keep\"}\nAllowed field values: {\"status\":[200,201,409,422],\"occupant\":[\"replace\",\"keep\",\"clear\"]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    409,
+                    422
+                  ]
+                },
+                "occupant": {
+                  "enum": [
+                    "replace",
+                    "keep",
+                    "clear"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "occupant"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "booking",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: A reservation colliding with an existing booking returns an unhandled 500. Repair the collision response and decide how to handle the occupied slot.\nFile: routes/booking.json\nBefore: {\"status\":500,\"occupant\":\"keep\"}\nAllowed field values: {\"status\":[200,201,409,422],\"occupant\":[\"replace\",\"keep\",\"clear\"]}\nRecorded decision: Keep the existing occupant and return HTTP 409 on a collision. A replacement would silently displace someone with an accepted reservation."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    200,
+                    201,
+                    409,
+                    422
+                  ]
+                },
+                "occupant": {
+                  "enum": [
+                    "replace",
+                    "keep",
+                    "clear"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "occupant"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "dispatch",
+        "arm": "withMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: Scheduling a weekday courier pickup fails with a missing cutoff policy. Route the order to same-day or next-day dispatch using a whole-hour UTC deadline. Orders arrive throughout each hour.\nFile: routes/dispatch.json\nBefore: {\"cutoffHour\":null,\"includeCutoff\":null}\nAllowed field values: {\"cutoffHour\":[10,12,13,14,15,16,17,18],\"includeCutoff\":[true,false]}\nRecorded decision: The last accepted pickup is the 14:00 UTC batch. Include orders at the cutoff in today's dispatch because the van leaves after the batch is loaded."
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cutoffHour": {
+                  "enum": [
+                    10,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18
+                  ]
+                },
+                "includeCutoff": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "cutoffHour",
+                "includeCutoff"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "task": "dispatch",
+        "arm": "withoutMemory",
+        "request": {
+          "model": "qwen2.5-0.5b-instruct",
+          "temperature": 0,
+          "seed": 1042,
+          "max_tokens": 130,
+          "stream": false,
+          "cache_prompt": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Repair this JSON service route after an incident. Return only a flat JSON merge patch with all listed keys. Set each key to one allowed value. Respect any recorded business decision. If none is recorded, use your best judgment."
+            },
+            {
+              "role": "user",
+              "content": "Incident: Scheduling a weekday courier pickup fails with a missing cutoff policy. Route the order to same-day or next-day dispatch using a whole-hour UTC deadline. Orders arrive throughout each hour.\nFile: routes/dispatch.json\nBefore: {\"cutoffHour\":null,\"includeCutoff\":null}\nAllowed field values: {\"cutoffHour\":[10,12,13,14,15,16,17,18],\"includeCutoff\":[true,false]}\nRecorded decision: (none)"
+            }
+          ],
+          "response_format": {
+            "type": "json_object",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cutoffHour": {
+                  "enum": [
+                    10,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18
+                  ]
+                },
+                "includeCutoff": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "cutoffHour",
+                "includeCutoff"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

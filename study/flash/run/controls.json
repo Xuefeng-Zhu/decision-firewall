@@ -1,0 +1,27 @@
+{
+  "model": "mistral-5-0-flash",
+  "provider": "mistral",
+  "temperature": 1,
+  "thinking": "off",
+  "extraInstructionsSHA256": "14e28d41b14f85fcfed14598370317435ef282bb23412c7821a3be3c7d9eb298",
+  "limits": {
+    "max_turns": 1,
+    "max_price": 0,
+    "max_tokens": 8192,
+    "time_limit_s": 100
+  },
+  "settings": {
+    "include_project_context": false,
+    "enable_subagents": false,
+    "enable_mcp": false,
+    "enable_connectors": false,
+    "enable_telemetry": false,
+    "agent_max_output_tokens": 4096,
+    "output_limit_retries": 0,
+    "api_retry_max_elapsed_time": 0,
+    "disabled_skills": [
+      "*"
+    ]
+  },
+  "toolDescriptionSize": 10594
+}

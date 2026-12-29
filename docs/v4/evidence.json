@@ -1,0 +1,320 @@
+{
+  "contracts": [
+    {
+      "approvedAt": "2026-12-29T16:48:25.383Z",
+      "decision": {
+        "checkpoint": "01MB149B67G0C52NTDDV8NA9EX",
+        "proof": {
+          "agent": "Order Scribe",
+          "checkpointCommit": "f87872919bef133598935ccae397073692473051",
+          "checkpointRef": "refs/entire/checkpoints/ex/01MB149B67G0C52NTDDV8NA9EX",
+          "commit": "07dfefeb2a87aa7694cf4219b0680bd1de3d2f7e",
+          "decisionPath": "decisions/fulfillment.md",
+          "editBlobSha256": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+          "editCommit": "2f8e07cfd1472b4497265ef06d107ec2fd7f4936",
+          "editPath": "src/orders/confirm.mjs",
+          "model": "qwen2.5-0.5b-instruct",
+          "sessionId": "cf77cb7f-fff0-468d-a37d-e5a33365122e",
+          "transcriptExcerpt": "Record this shipping policy. When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice. Explain the customer risk of duplicate shipping in one short sentence.",
+          "transcriptSha256": "3fecef22f16d85e5aa0c110a5baf9756e3eac90ce6f81a20d2653c15bcec116f"
+        },
+        "rationale": "When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice.",
+        "recordedAt": "2026-12-29T14:46:50.80956Z",
+        "source": "entire",
+        "title": "One shipment per order"
+      },
+      "expectations": {
+        "lookupSpan": "order.lookup",
+        "requiredSpan": "receipt.reuse",
+        "sameReceipt": true,
+        "shipments": 1,
+        "status": 200,
+        "traceRule": "ordered-clean-pair-v1"
+      },
+      "hash": "945adc1fcf605f303467ea877256b55ff447641522b692aaafe06768d4887fdb",
+      "note": "A lost response must never trigger another shipment.",
+      "previous": null,
+      "reviewer": "Demo reviewer",
+      "version": 1
+    }
+  ],
+  "runs": [
+    {
+      "contractHash": "945adc1fcf605f303467ea877256b55ff447641522b692aaafe06768d4887fdb",
+      "hash": "fd78f4de8a4437a516f2ebda30b393d8ee70c44bb8dd8f97221e48169b56fd98",
+      "id": "55785558-8a1e-4bde-8eb0-4635c556d05a",
+      "performedAt": "2026-12-29T16:48:27.897Z",
+      "results": [
+        {
+          "checks": [
+            {
+              "actual": "HTTP 500",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": false
+            },
+            {
+              "actual": "No receipt",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": false
+            },
+            {
+              "actual": "1",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": true
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "proposal": {
+              "after": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  if (existing) {\n    return step(\"receipt.conflict\", () => {\n      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n    });\n  }\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "baseBlob": "ade5c1af9dacfee20b401f34b19d24a9ad73cea3",
+              "baseHash": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+              "before": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  if (existing) {\n    return step(\"receipt.conflict\", () => {\n      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n    });\n  }\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "diff": "",
+              "diffHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "hash": "80be6c43b6acf0fbf8d71ce1359f8569366ff783dce790a7c62fa6976d394619",
+              "path": "src/orders/confirm.mjs",
+              "resultBlob": "ade5c1af9dacfee20b401f34b19d24a9ad73cea3",
+              "resultHash": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+              "variant": "broken"
+            },
+            "retry": {
+              "receipt": null,
+              "status": 500
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "correlation": {
+                "comparisonId": "55785558-8a1e-4bde-8eb0-4635c556d05a",
+                "proposalHash": "80be6c43b6acf0fbf8d71ce1359f8569366ff783dce790a7c62fa6976d394619",
+                "rootSpanId": "ba8827384eddc5e9",
+                "transactionId": "dbbad1945ed547f29697a7bd533ccd62"
+              },
+              "durationMs": 2.2068023681640625,
+              "errors": [
+                {
+                  "eventId": "22d8c91dc3724a83bdf8a0e18ab174b1",
+                  "message": "Order ORD-1042 was already confirmed",
+                  "traceId": "433f0dd9aff648fc97c9ae69e7940d1b",
+                  "type": "DuplicateOrderError"
+                }
+              ],
+              "id": "433f0dd9aff648fc97c9ae69e7940d1b",
+              "spans": [
+                {
+                  "durationMs": 0.13065338134765625,
+                  "name": "order.lookup",
+                  "startMs": 0.4763603210449219,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.10657310485839844,
+                  "name": "receipt.conflict",
+                  "startMs": 0.6511211395263672,
+                  "status": "error"
+                }
+              ],
+              "startedAt": "2026-12-29T16:48:26.974Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "broken"
+          },
+          "verdict": "failed"
+        },
+        {
+          "checks": [
+            {
+              "actual": "HTTP 200",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": true
+            },
+            {
+              "actual": "RCPT-1042-2",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": false
+            },
+            {
+              "actual": "2",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": false
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "proposal": {
+              "after": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "baseBlob": "ade5c1af9dacfee20b401f34b19d24a9ad73cea3",
+              "baseHash": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+              "before": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  if (existing) {\n    return step(\"receipt.conflict\", () => {\n      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n    });\n  }\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "diff": "diff --git a/src/orders/confirm.mjs b/src/orders/confirm.mjs\nindex ade5c1af9dacfee20b401f34b19d24a9ad73cea3..f71e50e6c2c26e688463c837da79758ee1d10665 100644\n--- a/src/orders/confirm.mjs\n+++ b/src/orders/confirm.mjs\n@@ -9,12 +9,6 @@ export function confirm(db, request, { step, DuplicateOrderError }) {\n       .get(orderId, key),\n   );\n \n-  if (existing) {\n-    return step(\"receipt.conflict\", () => {\n-      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n-    });\n-  }\n-\n   const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n   step(\"shipment.create\", () =>\n     db\n",
+              "diffHash": "f9c29246c49112ea8bd8d0685f892650db553a0e6337100914f857bf4d38a767",
+              "hash": "975383dbb00472a7749c22edd2430244657e67edca29ab40730cfbb004144ce7",
+              "path": "src/orders/confirm.mjs",
+              "resultBlob": "f71e50e6c2c26e688463c837da79758ee1d10665",
+              "resultHash": "b2e9eac3a5f4e8f4274df5ec2af759eb8e126ac4967fb8d95ff22f4e3c15fa9a",
+              "variant": "quiet"
+            },
+            "retry": {
+              "receipt": "RCPT-1042-2",
+              "status": 200
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              },
+              {
+                "id": "SHP-002",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "correlation": {
+                "comparisonId": "55785558-8a1e-4bde-8eb0-4635c556d05a",
+                "proposalHash": "975383dbb00472a7749c22edd2430244657e67edca29ab40730cfbb004144ce7",
+                "rootSpanId": "ac554876857bfc3f",
+                "transactionId": "8c176ae94a5a4418a4a0a5a9be379395"
+              },
+              "durationMs": 0.5795955657958984,
+              "errors": [],
+              "id": "c0c97961933d41cb9559bbe178626d21",
+              "spans": [
+                {
+                  "durationMs": 0.05817413330078125,
+                  "name": "order.lookup",
+                  "startMs": 0.125885009765625,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.09965896606445312,
+                  "name": "shipment.create",
+                  "startMs": 0.23603439331054688,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.09369850158691406,
+                  "name": "receipt.issue",
+                  "startMs": 0.4734992980957031,
+                  "status": "ok"
+                }
+              ],
+              "startedAt": "2026-12-29T16:48:27.376Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "quiet"
+          },
+          "verdict": "failed"
+        },
+        {
+          "checks": [
+            {
+              "actual": "HTTP 200",
+              "expected": "HTTP 200",
+              "id": "status",
+              "label": "Retry response",
+              "passed": true
+            },
+            {
+              "actual": "RCPT-1042",
+              "expected": "RCPT-1042",
+              "id": "receipt",
+              "label": "Original receipt",
+              "passed": true
+            },
+            {
+              "actual": "1",
+              "expected": "1",
+              "id": "shipments",
+              "label": "Shipment count",
+              "passed": true
+            }
+          ],
+          "observation": {
+            "first": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "orderId": "ORD-1042",
+            "proposal": {
+              "after": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  if (existing) {\n    return step(\"receipt.reuse\", () =>\n      Response.json({ receipt: existing.receipt }),\n    );\n  }\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "baseBlob": "ade5c1af9dacfee20b401f34b19d24a9ad73cea3",
+              "baseHash": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+              "before": "export function confirm(db, request, { step, DuplicateOrderError }) {\n  const orderId = new URL(request.url).pathname.split(\"/\")[2];\n  const key = request.headers.get(\"Idempotency-Key\");\n  const existing = step(\"order.lookup\", () =>\n    db\n      .prepare(\n        \"SELECT receipt FROM shipments WHERE order_id = ? AND token = ? ORDER BY id LIMIT 1\",\n      )\n      .get(orderId, key),\n  );\n\n  if (existing) {\n    return step(\"receipt.conflict\", () => {\n      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n    });\n  }\n\n  const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n  step(\"shipment.create\", () =>\n    db\n      .prepare(\n        \"INSERT INTO shipments (order_id, token, receipt) VALUES (?, ?, ?)\",\n      )\n      .run(orderId, key, receipt),\n  );\n  return step(\"receipt.issue\", () => Response.json({ receipt }));\n}\n",
+              "diff": "diff --git a/src/orders/confirm.mjs b/src/orders/confirm.mjs\nindex ade5c1af9dacfee20b401f34b19d24a9ad73cea3..5972a587c3a95acbe978f569d58f15fe5a31f407 100644\n--- a/src/orders/confirm.mjs\n+++ b/src/orders/confirm.mjs\n@@ -10,9 +10,9 @@ export function confirm(db, request, { step, DuplicateOrderError }) {\n   );\n \n   if (existing) {\n-    return step(\"receipt.conflict\", () => {\n-      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);\n-    });\n+    return step(\"receipt.reuse\", () =>\n+      Response.json({ receipt: existing.receipt }),\n+    );\n   }\n \n   const receipt = orderId.replace(\"ORD-\", \"RCPT-\") + (existing ? \"-2\" : \"\");\n",
+              "diffHash": "19c37e522f2eb7348aee0929caf13f6af8aeb0c55b1e77d7eceef033ccb211e4",
+              "hash": "1655105512c229f77ea47f9b16ecdb4cfa4d42bdf11f9bfa7b86da1c6aedcae8",
+              "path": "src/orders/confirm.mjs",
+              "resultBlob": "5972a587c3a95acbe978f569d58f15fe5a31f407",
+              "resultHash": "6b242a5db998d4d63f0b7f3fbc37f8cdcb881a5c6b3ba147f80e44089177e38d",
+              "variant": "fixed"
+            },
+            "retry": {
+              "receipt": "RCPT-1042",
+              "status": 200
+            },
+            "shipments": [
+              {
+                "id": "SHP-001",
+                "orderId": "ORD-1042"
+              }
+            ],
+            "trace": {
+              "correlation": {
+                "comparisonId": "55785558-8a1e-4bde-8eb0-4635c556d05a",
+                "proposalHash": "1655105512c229f77ea47f9b16ecdb4cfa4d42bdf11f9bfa7b86da1c6aedcae8",
+                "rootSpanId": "bfea85c045edcc7b",
+                "transactionId": "c97f346e266548aaab19270ea74c3bf1"
+              },
+              "durationMs": 0.34737586975097656,
+              "errors": [],
+              "id": "c55c1b2ac38b4a87b0bdba5ca4d1002c",
+              "spans": [
+                {
+                  "durationMs": 0.05650520324707031,
+                  "name": "order.lookup",
+                  "startMs": 0.14066696166992188,
+                  "status": "ok"
+                },
+                {
+                  "durationMs": 0.08392333984375,
+                  "name": "receipt.reuse",
+                  "startMs": 0.2498626708984375,
+                  "status": "ok"
+                }
+              ],
+              "startedAt": "2026-12-29T16:48:27.894Z",
+              "transaction": "POST /orders/:id/confirm"
+            },
+            "variant": "fixed"
+          },
+          "verdict": "verified"
+        }
+      ]
+    }
+  ]
+}

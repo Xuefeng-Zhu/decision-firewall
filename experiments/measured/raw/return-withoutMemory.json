@@ -1,0 +1,6 @@
+{
+  "requestHash": "9fc6f63db44e47a040401234586e2430962a63c51915083c20bd4b7756b6d1ea",
+  "startedAt": "2026-12-29T14:48:56.189Z",
+  "status": 200,
+  "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"start\\\": \\\"dispatch\\\",\\n  \\\"days\\\": 90,\\n  \\\"includeFinalDay\\\": true\\n}\"}}],\"created\":1798555736,\"model\":\"qwen2.5-0.5b-instruct\",\"system_fingerprint\":\"b13718-5595b906d\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":30,\"prompt_tokens\":162,\"total_tokens\":192,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-PaIjw1r4dPrQxxJRpCX3d56cgqwtPMEp\",\"timings\":{\"cache_n\":0,\"prompt_n\":162,\"prompt_ms\":63.273,\"prompt_per_token_ms\":0.3905740740740741,\"prompt_per_second\":2560.333791664691,\"predicted_n\":30,\"predicted_ms\":275.692,\"predicted_per_token_ms\":9.506620689655172,\"predicted_per_second\":105.1898495422428}}"
+}

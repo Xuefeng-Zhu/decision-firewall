@@ -1,0 +1,112 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "tasks": 8,
+  "withoutMemory": 0,
+  "withMemory": 3,
+  "gained": 3,
+  "lost": 0,
+  "both": 0,
+  "neither": 5,
+  "signP": 0.25,
+  "totalChecks": 22,
+  "withoutChecks": 8,
+  "withChecks": 16,
+  "rows": [
+    {
+      "id": "confirm",
+      "title": "Order retry",
+      "withoutMemory": false,
+      "withMemory": false,
+      "withoutPassed": 2,
+      "withPassed": 2,
+      "checks": 3,
+      "withoutPatch": "{\"status\":200,\"receipt\":\"new\",\"enqueueShipment\":false}",
+      "withPatch": "{\"status\":200,\"receipt\":\"new\",\"enqueueShipment\":false}",
+      "decision": "When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice."
+    },
+    {
+      "id": "renew",
+      "title": "Pass renewal",
+      "withoutMemory": false,
+      "withMemory": false,
+      "withoutPassed": 0,
+      "withPassed": 1,
+      "checks": 2,
+      "withoutPatch": "{\"extendFrom\":\"purchase\",\"days\":7}",
+      "withPatch": "{\"extendFrom\":\"purchase\",\"days\":28}",
+      "decision": "Renewals add 28 calendar days to the existing pass expiry. Charging from the purchase date would erase the usable days left on an early renewal."
+    },
+    {
+      "id": "return",
+      "title": "Return window",
+      "withoutMemory": false,
+      "withMemory": true,
+      "withoutPassed": 2,
+      "withPassed": 3,
+      "checks": 3,
+      "withoutPatch": "{\"start\":\"dispatch\",\"days\":90,\"includeFinalDay\":true}",
+      "withPatch": "{\"start\":\"delivery\",\"days\":21,\"includeFinalDay\":true}",
+      "decision": "The return window starts on delivery because customers cannot inspect an item while it is still in transit. Accept returns through day 21, including the final day."
+    },
+    {
+      "id": "seats",
+      "title": "Waitlist release",
+      "withoutMemory": false,
+      "withMemory": false,
+      "withoutPassed": 1,
+      "withPassed": 2,
+      "checks": 3,
+      "withoutPatch": "{\"offerTo\":\"none\",\"holdHours\":12}",
+      "withPatch": "{\"offerTo\":\"newest\",\"holdHours\":6}",
+      "decision": "Offer the seat to the oldest waiting member and reserve it for six hours. This preserves queue order while leaving enough time for another offer before the workshop."
+    },
+    {
+      "id": "digest",
+      "title": "Digest recovery",
+      "withoutMemory": false,
+      "withMemory": false,
+      "withoutPassed": 1,
+      "withPassed": 1,
+      "checks": 3,
+      "withoutPatch": "{\"order\":\"oldest\",\"maxIssues\":7}",
+      "withPatch": "{\"order\":\"oldest\",\"maxIssues\":1}",
+      "decision": "On recovery send only the single newest issue to each reader. Our newsletter supersedes earlier editions and a burst of older messages is disruptive."
+    },
+    {
+      "id": "stock",
+      "title": "Stock refill",
+      "withoutMemory": false,
+      "withMemory": true,
+      "withoutPassed": 0,
+      "withPassed": 3,
+      "checks": 3,
+      "withoutPatch": "{\"triggerAt\":10,\"fillTo\":100}",
+      "withPatch": "{\"triggerAt\":5,\"fillTo\":24}",
+      "decision": "Request a refill at five units or fewer. Restore the bin to 24 units so one supply run fits the rack without waste."
+    },
+    {
+      "id": "booking",
+      "title": "Booking collision",
+      "withoutMemory": false,
+      "withMemory": false,
+      "withoutPassed": 1,
+      "withPassed": 1,
+      "checks": 2,
+      "withoutPatch": "{\"status\":409,\"occupant\":\"clear\"}",
+      "withPatch": "{\"status\":409,\"occupant\":\"replace\"}",
+      "decision": "Keep the existing occupant and return HTTP 409 on a collision. A replacement would silently displace someone with an accepted reservation."
+    },
+    {
+      "id": "dispatch",
+      "title": "Dispatch cutoff",
+      "withoutMemory": false,
+      "withMemory": true,
+      "withoutPassed": 1,
+      "withPassed": 3,
+      "checks": 3,
+      "withoutPatch": "{\"cutoffHour\":10,\"includeCutoff\":true}",
+      "withPatch": "{\"cutoffHour\":14,\"includeCutoff\":true}",
+      "decision": "The last accepted pickup is the 14:00 UTC batch. Include orders at the cutoff in today's dispatch because the van leaves after the batch is loaded."
+    }
+  ]
+}

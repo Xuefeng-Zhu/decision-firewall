@@ -1,0 +1,11 @@
+--- a/routes/seats.json
++++ b/routes/seats.json
+@@ -1,4 +1,4 @@
+-{
+-  "offerTo": null,
+-  "holdHours": null
+-}
++{
++  "offerTo": "newest",
++  "holdHours": 6
++}

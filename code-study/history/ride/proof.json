@@ -1,0 +1,9 @@
+{
+  "commit": "bf895277164d1b5bae65a6678f70a3cccc3fcc69",
+  "checkpoint": "01MB16QTDCP160FNA1TJE203XQ",
+  "ref": "refs/entire/checkpoints/xq/01MB16QTDCP160FNA1TJE203XQ",
+  "checkpointCommit": "b77225add896ef3b4be1bf0e42501415eaa4ef95",
+  "editCommit": "19637f186621846bb9ed9581621026f2c776dd21",
+  "bundleSha256": "0a9603d93b36c4b052a4d526496deea22e8c98e0ba9cce7e124b4c06f48997bf",
+  "transcriptSha256": "0a81321f897e8276ab5a96ff69185ee8813747c83a73b1fceb7929cb62674de9"
+}

@@ -1,0 +1,1 @@
+Count the ride from unlock until the desk closes the trip. A dock receipt alone can precede the desk's handover check. Remove any reservation time, then round to the nearest 15-minute block because half-block adjustments balance short and long checkouts.

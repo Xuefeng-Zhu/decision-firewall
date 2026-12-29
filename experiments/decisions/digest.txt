@@ -1,0 +1,1 @@
+On recovery send only the single newest issue to each reader. Our newsletter supersedes earlier editions and a burst of older messages is disruptive.

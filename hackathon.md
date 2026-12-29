@@ -1,0 +1,59 @@
+# Hackathon log
+
+- **Project:** Decision Firewall
+- **Event:** Build Break
+- **What it does:** Replays a synthetic order incident against an approved business contract and identifies a patch that silences the error while creating a second shipment.
+- **Live app:** not deployed
+- **Repo:** https://github.com/Xuefeng-Zhu/decision-firewall
+- **Frontend:** not deployed
+- **Convex deployment:** not deployed
+- **Components:** none
+- **Partner stack:** convex, entire, sentry
+- **Convex features:** schema, tables, indexes, queries, mutations
+- **Auth:** none
+- **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
+- **Started:** 2026-12-29T06:59:21Z
+- **Last updated:** 2026-12-29T17:13:27Z
+
+## Partner evidence
+
+- **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
+- **Entire:** Links four local CLI checkpoints to later handlers in synthetic histories. The separate summary importer keeps sample and unverified labels (`scripts/check-provenance.mjs`, `server/history.ts`, `server/entire.ts`, `code-study/history.ts`).
+- **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching current approval and remains off and unverified (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
+
+## Log
+
+### 2026-12-29 - working tree
+
+Built a local review flow from a checkpoint summary to an approved contract, a three-way replay and an exportable verdict (`src/main.tsx`, `src/Review.tsx`, `shared/verify.ts`).
+The quiet patch returned success and created two shipments. Only receipt reuse passed all three business checks and the trace requirement.
+Verified 31 application tests, six local Convex tests, and browser flows against both stores (`tests/`, `scripts/browser.ts`, `docs/verification.md`).
+Times come from local file metadata and saved evidence because the new repository has no commits.
+
+### 2026-12-29 - working tree
+
+Recorded an Entire session for the shipping policy before adding the handler in another module. Verified the original transcript with the CLI and bound it to the reviewed source (`docs/provenance/`, `scripts/check-provenance.mjs`).
+Applied both authored repairs in temporary Git repositories. The quiet repair failed the receipt and shipment checks. The other passed all checks and returned the original receipt (`server/proposals.ts`, `shared/verify.ts`).
+Ran sixteen local model trials across eight synthetic incidents. Zero tasks passed without the decision and three passed with it. The order task failed both ways. The small study is inconclusive (`experiments/run.ts`, `src/Study.tsx`, `docs/experiment.md`).
+Verified 46 application tests, six local Convex tests and both browser workflows. The local verification record and file times date this session (`docs/v2/verification.md`).
+
+### 2026-12-29 - working tree
+
+Added guided incident review, explicit contract approval and a step-by-step comparison of the two authored patches. The local Convex run ties Sentry transactions to receipt and shipment outcomes (`src/GuideFlow.tsx`, `server/replay.ts`, `convex/ledger.ts`).
+Captured three more Entire histories with a deterministic writer. Verified 27 permitted two-file repairs against independent cases. These were verifier tests, with no model generation (`code-study/`, `server/repair.ts`, `src/Lab.tsx`).
+The OpenCode free-tier availability check stopped at HTTP 429 before any cloud trial. Archived replies remain separately labeled (`cloud/preflight/`, `cloud/run.mjs`, `src/Study.tsx`).
+Verified 60 application tests, six local Convex tests and four browser workflows. Recorded a captioned walkthrough with matching export (`docs/v3/verification.md`, `scripts/film.mjs`). Local file and capture times date this work.
+
+### 2026-12-29 - working tree
+
+Recorded 22 Mistral 5 Flash first attempts on 11 synthetic tasks. A denied file read left one return-window attempt without a patch. It counted as a failure (`study/flash/run/`).
+Without the recorded decision, 2 of 8 route tasks and 0 of 3 two-file tasks passed. With it, 8 of 8 and 3 of 3 passed. The order retry passed both ways (`study/flash/run/report.json`).
+Verified four Entire histories and replayed 65 check results offline. All seven study tests passed. The CLI exports date the study (`study/flash/verify.mjs`, `study/flash/grade.test.mjs`).
+The default Memory study view compares prompts, Git diffs, responses and check results. Rechecking the archive uses no provider calls (`src/FlashStudy.tsx`, `server/flash.ts`).
+Recorded the local Convex walkthrough and the separate Mistral comparison. The refreshed browser tests matched each saved reply and all 21 diffs (`scripts/film.mjs`, `docs/v4/film/`, `docs/v4/verification.md`).
+
+### 2026-12-29 - browser release
+
+Built the public demo from a verified local Convex export. Each tab approves its own contract and runs the same Git-pinned order handlers with new Sentry Browser SDK traces (`scripts/pages-data.ts`, `hosted/request.ts`, `hosted/observe.ts`).
+The browser rechecks all 22 archived Mistral attempts. The two-file lab uses the 27 recorded Git executions (`hosted/study.ts`, `hosted/study.test.ts`).
+A local replay exposed inconsistent timing in very short spans. The Node harness now reads all span boundaries from one monotonic clock (`server/telemetry.ts`, `tests/service.test.ts`).

@@ -1,0 +1,16 @@
+{
+  "checkpoint_id": "d3c1510f0001",
+  "strategy": "manual-commit",
+  "checkpoints_count": 1,
+  "session_count": 1,
+  "sessions": [
+    {
+      "index": 0,
+      "created_at": "2026-12-28T18:12:00Z",
+      "summary": {
+        "intent": "One shipment per order",
+        "outcome": "A lost response can make a customer retry a confirmed order. Return HTTP 200 with the original receipt and keep exactly one shipment. A second shipment would send the order twice."
+      }
+    }
+  ]
+}

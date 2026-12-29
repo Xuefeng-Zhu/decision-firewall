@@ -1,0 +1,168 @@
+{
+  "planHash": "78297cab006e6a1c02f1a1732bcb69101702377cd5dc654f5618d542af99634a",
+  "preflight": {
+    "http": 429,
+    "checkedAt": "2026-12-29T15:31:59.152Z",
+    "sentAt": "2026-12-29T15:32:00.230Z",
+    "receivedAt": "2026-12-29T15:32:00.672Z",
+    "responseSha256": "ea469fbec74a35a4918d7b9b1cfaf5dc33a9e734ef3d5bf73d611f9d50fa7819",
+    "status": "unavailable",
+    "error": "provider.free-limit"
+  },
+  "panels": {
+    "routes": {
+      "planned": 8,
+      "unavailable": 0,
+      "unattempted": 16,
+      "complete": 0,
+      "without": null,
+      "with": null,
+      "gains": 0,
+      "losses": 0
+    },
+    "modules": {
+      "planned": 3,
+      "unavailable": 0,
+      "unattempted": 6,
+      "complete": 0,
+      "without": null,
+      "with": null,
+      "gains": 0,
+      "losses": 0
+    }
+  },
+  "rows": [
+    {
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "return",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "return",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "league",
+      "arm": "withoutMemory",
+      "status": "not sent"
+    },
+    {
+      "panel": "modules",
+      "task": "league",
+      "arm": "withMemory",
+      "status": "not sent"
+    }
+  ]
+}

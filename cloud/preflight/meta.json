@@ -1,0 +1,17 @@
+{
+  "catalog": "https://opencode.ai/zen/v1/models",
+  "url": "https://opencode.ai/inference/openai/v1/chat/completions",
+  "startedAt": "2026-12-29T15:31:58.496Z",
+  "version": "opencode v2.6.7",
+  "error": "Provider error",
+  "checkedAt": "2026-12-29T15:31:59.152Z",
+  "exit": 1,
+  "costs": [],
+  "cliErrors": [
+    "provider.free-limit"
+  ],
+  "sentAt": "2026-12-29T15:32:00.230Z",
+  "receivedAt": "2026-12-29T15:32:00.672Z",
+  "http": 429,
+  "endedAt": "2026-12-29T15:32:00.737Z"
+}

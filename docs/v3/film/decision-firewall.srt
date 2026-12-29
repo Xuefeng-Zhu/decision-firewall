@@ -1,0 +1,47 @@
+1
+00:00:00,033 --> 00:00:03,780
+Two patches stop the error. Which one fixes the order?
+
+2
+00:00:04,630 --> 00:00:10,030
+A retry fails. The local Sentry SDK captures the exception.
+
+3
+00:00:10,880 --> 00:00:15,437
+Entire preserved the rule. Reuse the receipt and ship once.
+
+4
+00:00:16,287 --> 00:00:20,842
+The decision predates the handler in a separate file.
+
+5
+00:00:21,692 --> 00:00:26,221
+The reviewer checks the rule and approves it under an alias.
+
+6
+00:00:27,071 --> 00:00:29,657
+Local Convex now holds version 1 of the contract.
+
+7
+00:00:29,777 --> 00:00:33,478
+Replay both Git patches on fresh ledgers. Nothing merges.
+
+8
+00:00:33,598 --> 00:00:37,185
+The quiet patch returns HTTP 200. Sentry records zero errors.
+
+9
+00:00:37,305 --> 00:00:41,537
+The receipt changed. Two shipments violate the contract.
+
+10
+00:00:42,387 --> 00:00:49,000
+The fix reuses the receipt and keeps a single shipment.
+
+11
+00:00:49,850 --> 00:00:54,614
+The patch returns early, before a second shipment can be created.
+
+12
+00:00:55,464 --> 00:00:59,333
+Both traces are quiet. Only one patch passes all three checks.

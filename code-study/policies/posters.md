@@ -1,0 +1,1 @@
+Bundle every approved poster for the same school together, even across paper types or campaigns. Schools sign for each carton. Use the eight-poster sleeves and count a partly filled carton as a whole carton so dispatch prints enough labels.

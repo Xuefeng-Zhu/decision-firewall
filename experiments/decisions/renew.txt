@@ -1,0 +1,1 @@
+Renewals add 28 calendar days to the existing pass expiry. Charging from the purchase date would erase the usable days left on an early renewal.

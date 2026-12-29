@@ -1,0 +1,9 @@
+{
+  "commit": "0fd26848d0bb7723bb5667b3f3f52095cf1313c4",
+  "checkpoint": "01MB16R087XP2XP30S42RNP4NC",
+  "ref": "refs/entire/checkpoints/nc/01MB16R087XP2XP30S42RNP4NC",
+  "checkpointCommit": "b92d3340c033222564e1d2a88b5594a66d01e1da",
+  "editCommit": "53b90115d0123d353205807660b627b1aa6545af",
+  "bundleSha256": "66632abae897245b2740d4454121a9fa9bc375ccdb00d70f9de7b16e8ed72141",
+  "transcriptSha256": "66e49e54e459876b89f17f24648013b010d4d32fff2cccead257b5f7b5e95a86"
+}

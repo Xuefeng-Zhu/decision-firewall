@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+.local/
+.convex/
+*.log
+*.tsbuildinfo
+.DS_Store
+test-results/
+
+hosted/generated/
+dist-pages/

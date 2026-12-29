@@ -1,0 +1,17 @@
+diff --git a/src/orders/confirm.mjs b/src/orders/confirm.mjs
+index ade5c1af9dacfee20b401f34b19d24a9ad73cea3..5972a587c3a95acbe978f569d58f15fe5a31f407 100644
+--- a/src/orders/confirm.mjs
++++ b/src/orders/confirm.mjs
+@@ -10,9 +10,9 @@ export function confirm(db, request, { step, DuplicateOrderError }) {
+   );
+ 
+   if (existing) {
+-    return step("receipt.conflict", () => {
+-      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);
+-    });
++    return step("receipt.reuse", () =>
++      Response.json({ receipt: existing.receipt }),
++    );
+   }
+ 
+   const receipt = orderId.replace("ORD-", "RCPT-") + (existing ? "-2" : "");

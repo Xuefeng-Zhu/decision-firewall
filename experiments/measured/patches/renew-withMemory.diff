@@ -1,0 +1,11 @@
+--- a/routes/renew.json
++++ b/routes/renew.json
+@@ -1,4 +1,4 @@
+-{
+-  "extendFrom": null,
+-  "days": null
+-}
++{
++  "extendFrom": "purchase",
++  "days": 28
++}

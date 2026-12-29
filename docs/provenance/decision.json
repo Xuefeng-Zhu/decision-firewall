@@ -1,0 +1,18 @@
+{
+  "checkpoint": "01MB149B67G0C52NTDDV8NA9EX",
+  "title": "One shipment per order",
+  "rationale": "When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice.",
+  "recordedAt": "2026-12-29T14:46:50.80956Z",
+  "commit": "07dfefeb2a87aa7694cf4219b0680bd1de3d2f7e",
+  "checkpointCommit": "f87872919bef133598935ccae397073692473051",
+  "checkpointRef": "refs/entire/checkpoints/ex/01MB149B67G0C52NTDDV8NA9EX",
+  "transcriptSha256": "3fecef22f16d85e5aa0c110a5baf9756e3eac90ce6f81a20d2653c15bcec116f",
+  "transcriptExcerpt": "Record this shipping policy. When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice. Explain the customer risk of duplicate shipping in one short sentence.",
+  "agent": "Order Scribe",
+  "model": "qwen2.5-0.5b-instruct",
+  "decisionPath": "decisions/fulfillment.md",
+  "editPath": "src/orders/confirm.mjs",
+  "editCommit": "2f8e07cfd1472b4497265ef06d107ec2fd7f4936",
+  "editBlobSha256": "201520d62a4b820bcbea18f2ee013f29b23b9cb87a98187a9303eb897468e2d3",
+  "sessionId": "cf77cb7f-fff0-468d-a37d-e5a33365122e"
+}

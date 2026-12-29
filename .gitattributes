@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bundle binary
+*.png binary
+*.patch text eol=lf
+
+*.mp4 binary

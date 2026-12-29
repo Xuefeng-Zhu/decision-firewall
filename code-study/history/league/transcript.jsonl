@@ -1,0 +1,2 @@
+{"role": "user", "timestamp": "2026-12-29T15:29:46.909876+00:00", "content": "For equal point totals, place the entrant with fewer attempts first so the display order rewards efficiency. The prize board still shares a rank across equal point totals, regardless of attempts or elapsed time. A tie for first uses up the first two places."}
+{"role": "tool", "timestamp": "2026-12-29T15:29:46.910953+00:00", "operation": "create", "path": "decisions/business-rule.md", "sha256": "56c2ba01a629279e3c511bca9b7c90d04b1a227a811f8bf4ee0e21b36bd5e96d"}

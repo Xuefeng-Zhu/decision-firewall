@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Minimal Agent Integration Protocol adapter for the one-turn Policy Clerk agent."""
+import base64
+import json
+from pathlib import Path
+import sys
+import re
+
+COMMAND = sys.argv[1]
+STORE = Path(".policy-clerk").resolve()
+HOOKS = STORE / "hooks.json"
+NAME = "policy-clerk"
+EVENTS = {"session-start": 1, "turn-start": 2, "turn-end": 3, "session-end": 5}
+
+
+def flag(name, default=None):
+    key = "--" + name
+    return sys.argv[sys.argv.index(key) + 1] if key in sys.argv else default
+
+
+def reply(**values):
+    print(json.dumps(values))
+
+
+def session(identifier):
+    if not re.fullmatch("[a-f0-9-]{36}", identifier):
+        raise ValueError("Invalid session ID")
+    return STORE / (identifier + ".jsonl")
+
+
+def read(path):
+    target = Path(path).resolve()
+    if target.parent != STORE or target.suffix != ".jsonl":
+        raise ValueError("Expected a local Policy Clerk transcript")
+    return target.read_bytes() if target.exists() else b""
+
+
+def events(raw):
+    return [json.loads(line) for line in raw.splitlines() if line.strip()]
+
+
+if COMMAND == "info":
+    reply(protocol_version=1, name=NAME, type="Policy Clerk",
+          description="Deterministic local policy writer without a model.",
+          hook_names=list(EVENTS), protected_dirs=[".policy-clerk"],
+          capabilities={"hooks": True, "transcript_analyzer": True})
+elif COMMAND == "detect":
+    reply(present=Path(__file__).with_name("policy-clerk").is_file())
+elif COMMAND == "install-hooks":
+    STORE.mkdir(exist_ok=True)
+    HOOKS.write_text(json.dumps({event: ["entire", "hooks", NAME, event] for event in EVENTS}))
+    reply(hooks_installed=len(EVENTS))
+elif COMMAND == "are-hooks-installed":
+    reply(installed=HOOKS.exists())
+elif COMMAND == "uninstall-hooks":
+    HOOKS.unlink(missing_ok=True)
+elif COMMAND == "parse-hook":
+    data = json.load(sys.stdin)
+    reply(type=EVENTS[flag("hook")], **data)
+elif COMMAND == "get-session-id":
+    reply(session_id=json.load(sys.stdin)["session_id"])
+elif COMMAND == "get-session-dir":
+    reply(session_dir=str(Path(flag("repo-path")) / ".policy-clerk"))
+elif COMMAND == "resolve-session-file":
+    reply(session_file=str(session(flag("session-id"))))
+elif COMMAND == "read-session":
+    data = json.load(sys.stdin)
+    path = session(data["session_id"])
+    lines = events(read(path))
+    reply(session_id=data["session_id"], agent_name=NAME, repo_path=str(Path.cwd()),
+          session_ref=str(path), start_time=lines[0]["timestamp"] if lines else data["timestamp"],
+          native_data=base64.b64encode(read(path)).decode(), modified_files=[],
+          new_files=[x["path"] for x in lines if "path" in x], deleted_files=[])
+elif COMMAND == "write-session":
+    data = json.load(sys.stdin)
+    if data.get("native_data"):
+        session(data["session_id"]).write_bytes(base64.b64decode(data["native_data"]))
+elif COMMAND == "read-transcript":
+    sys.stdout.buffer.write(read(flag("session-ref")))
+elif COMMAND == "chunk-transcript":
+    raw, size = sys.stdin.buffer.read(), int(flag("max-size"))
+    reply(chunks=[base64.b64encode(raw[i:i + size]).decode() for i in range(0, len(raw), size)])
+elif COMMAND == "reassemble-transcript":
+    for chunk in json.load(sys.stdin)["chunks"]:
+        sys.stdout.buffer.write(base64.b64decode(chunk))
+elif COMMAND == "format-resume-command":
+    reply(command="policy-clerk --show " + flag("session-id"))
+elif COMMAND in ("extract-prompts", "extract-modified-files", "get-transcript-position", "extract-summary"):
+    raw = read(flag("path") or flag("session-ref"))
+    lines = events(raw[int(flag("offset", 0)):])
+    if COMMAND == "extract-prompts":
+        reply(prompts=[x["content"] for x in lines if x["role"] == "user"])
+    elif COMMAND == "extract-modified-files":
+        reply(files=[x["path"] for x in lines if "path" in x], current_position=len(raw))
+    elif COMMAND == "get-transcript-position":
+        reply(position=len(raw))
+    else:
+        reply(has_summary=False, summary="")
+else:
+    raise SystemExit("Unsupported integration command")

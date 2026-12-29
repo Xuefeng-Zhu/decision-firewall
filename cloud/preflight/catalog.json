@@ -1,0 +1,90 @@
+{
+  "id": "deepseek-v4.1-flash-free",
+  "object": "model",
+  "created": 1798558319,
+  "owned_by": "opencode",
+  "name": "DeepSeek V4.1 Flash 1214 Free",
+  "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+  "type": "chat",
+  "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+  "family": "deepseek-flash-free",
+  "open_weights": true,
+  "knowledge": "2025-05",
+  "release_date": "2026-12-14",
+  "last_updated": "2026-12-14",
+  "modalities": {
+    "input": [
+      "text",
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp"
+    ],
+    "output": [
+      "text"
+    ]
+  },
+  "capabilities": {
+    "tools": {
+      "supported": true
+    },
+    "reasoning": {
+      "supported": true,
+      "toggle": true,
+      "effort": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    "structured_output": true,
+    "temperature": true,
+    "top_p": true,
+    "top_k": true,
+    "system_updates": true,
+    "effort_updates": false
+  },
+  "limit": {
+    "context": 200000,
+    "output": 32000
+  },
+  "cost": {
+    "text": {
+      "input": {
+        "price": 0,
+        "cache": {
+          "read": 0
+        }
+      },
+      "output": {
+        "price": 0
+      }
+    }
+  },
+  "api": {
+    "chat-completions": {
+      "base_url": "https://opencode.ai/inference/openai/v1",
+      "sdk": {
+        "aisdk": "@ai-sdk/openai-compatible",
+        "opencodeai": "@opencode/ai/providers/openai-compatible"
+      },
+      "compatibility": {
+        "reasoning_field": "reasoning_content"
+      },
+      "capabilities": {
+        "system_updates": true,
+        "tools": {
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ],
+          "updates": [],
+          "async": false
+        }
+      }
+    }
+  },
+  "recommended_api": "chat-completions"
+}

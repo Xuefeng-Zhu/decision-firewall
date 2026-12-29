@@ -1,0 +1,1 @@
+The last accepted pickup is the 14:00 UTC batch. Include orders at the cutoff in today's dispatch because the van leaves after the batch is loaded.

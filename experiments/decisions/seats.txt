@@ -1,0 +1,1 @@
+Offer the seat to the oldest waiting member and reserve it for six hours. This preserves queue order while leaving enough time for another offer before the workshop.

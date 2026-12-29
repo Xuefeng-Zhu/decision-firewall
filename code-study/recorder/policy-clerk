@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""A deterministic one-operation agent. No model, remote, or fabricated response."""
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import uuid
+
+store = Path(".policy-clerk").resolve()
+if len(sys.argv) == 3 and sys.argv[1] == "--show":
+    print((store / (str(uuid.UUID(sys.argv[2])) + ".jsonl")).read_text())
+    raise SystemExit
+if not Path(".git").is_dir() or not (store / "hooks.json").is_file():
+    raise SystemExit("Use a fresh repository with Entire enabled for policy-clerk.")
+hooks = json.loads((store / "hooks.json").read_text())
+identifier = str(uuid.uuid4())
+log = store / (identifier + ".jsonl")
+log.touch(exist_ok=False)
+target = Path("decisions/business-rule.md")
+policy = sys.stdin.read()
+if target.exists() or not policy.strip() or len(policy) > 1024:
+    raise SystemExit("Expected a fresh target and one brief policy.")
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def hook(name, **fields):
+    argv = ["entire", "hooks", "policy-clerk", name]
+    if hooks[name] != argv:
+        raise ValueError("Unexpected hook configuration")
+    payload = dict(session_id=identifier, session_ref=str(log), timestamp=now(), **fields)
+    subprocess.run(argv, input=json.dumps(payload), text=True, check=True)
+
+
+def record(role, **values):
+    with log.open("a") as stream:
+        print(json.dumps(dict(role=role, timestamp=now(), **values)), file=stream)
+
+
+hook("session-start")
+hook("turn-start", prompt=policy.strip())
+record("user", content=policy.strip())
+target.parent.mkdir(exist_ok=True)
+with target.open("x") as doc:
+    doc.write(policy)
+record("tool", operation="create", path=str(target), sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+hook("turn-end")
+hook("session-end")
+print(log.name, target)

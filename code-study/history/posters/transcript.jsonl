@@ -1,0 +1,2 @@
+{"role": "user", "timestamp": "2026-12-29T15:29:43.977597+00:00", "content": "Bundle every approved poster for the same school together, even across paper types or campaigns. Schools sign for each carton. Use the eight-poster sleeves and count a partly filled carton as a whole carton so dispatch prints enough labels."}
+{"role": "tool", "timestamp": "2026-12-29T15:29:43.977965+00:00", "operation": "create", "path": "decisions/business-rule.md", "sha256": "4720fddbb83b24c4adf7144d28f813653816d0c1b979b4bae2f80949411f43b3"}

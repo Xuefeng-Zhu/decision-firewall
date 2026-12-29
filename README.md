@@ -1,0 +1,115 @@
+# Decision Firewall
+
+A checkout service loses the response to an order confirmation. The customer tries again. Two candidate fixes return HTTP 200 with no Sentry exception. **One creates a second shipment.** Decision Firewall lets a reviewer decide what a repair must preserve, replay the incident, and check the outcome against that approved decision.
+
+[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [Explore the study](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Watch the 1:50 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Recording notes](docs/v4/film/README.md) · [Verify the recorded replay](docs/v4/film/evidence.json) · [Test results](docs/v4/verification.md)
+
+Start at [01:02 in the demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=62) to see the paired study. For a guided tour of the original order incident, start at the beginning.
+
+**Try it in a minute.** Open **Guided review**, use a synthetic alias and replay the patches. Look for a second shipment despite zero errors. The browser runs the three handlers and captures fresh Sentry SDK traces in memory. The **Convex reference** comes from a real local Convex deployment during the build. Your reviews stay in the tab. [See what runs where](docs/pages.md).
+
+## Does the recorded decision help?
+
+We gave **Mistral 5 Flash** each of 11 synthetic incidents twice, once with its business rule and once without. The application lets you inspect all 22 saved first attempts and rerun the independent checks offline.
+
+| Tasks passing every check | Without the decision | With the decision |
+| --- | ---: | ---: |
+| Route configurations | 2/8 | 8/8 |
+| Two-file edits | 0/3 | 3/3 |
+
+In the [bike task](docs/v4/screenshots/study-bike.png), [both patches](docs/v4/screenshots/study-patches.png) measured a 22-minute ride. One rounded up to two blocks. The recorded rule required rounding to the nearest 15 minutes, which gave one block. **The order retry passed both ways.** One return-window attempt without the decision produced no patch after a denied file read. It counts as a failure. These results apply to a small set of selected tasks. The prompts supplied the rule directly, so this study cannot establish retrieval quality or a general repair rate.
+
+[Study method and uncertainty](study/flash/README.md) · [Full results](study/flash/run/report.json) · [Order replay with two shipments](docs/v4/screenshots/03-quiet-patch.png)
+
+![Memory study comparing Mistral 5 Flash attempts with and without the recorded decision](docs/v4/screenshots/study.png)
+
+## Run locally
+
+Use Node 24.4 or newer, npm and Git 2.29 or later. The tested Node version was 24.14.1. Install the [pinned local Convex binary](docs/convex.md) once or use the SQLite option below. Run these commands from the directory containing this README. The local demo needs no login, API key, model download or cloud account. The demo uses synthetic orders and never processes payments.
+
+```sh
+npm ci --no-audit --no-fund --ignore-scripts
+npm run dev
+```
+
+Open [http://127.0.0.1:4318](http://127.0.0.1:4318). Look for **Convex local**. The command builds the UI, starts the isolated backend on loopback, loads its functions, then starts the local Node server. Ctrl+C stops the stack. Restart after source edits. The Convex CLI's temporary environment file belongs to a disposable setup directory.
+
+**For an offline demo**, run `npm run demo` after installing dependencies. It builds the same UI and service with a separate persistent SQLite ledger and a **SQLite local** label. This mode needs no Convex executable. To install from a fully populated npm cache, use `npm ci --offline --no-audit --no-fund --ignore-scripts`. Fonts and icons are bundled. Both modes work offline after setup.
+
+## Guided review
+
+Click **Guided review**. Inspect the original exception, then open the Entire decision. Enter a synthetic alias and approve the checks. Click **Replay both patches** and inspect the second shipment in the quiet repair. Choose **Inspect correct fix**. Both candidates returned 200, so compare their receipt IDs and shipment rows. Expand the executed diff. Choose **Inspect replay** for the full ledger or **Open memory study** for the paired model results. If an approved replay exists, **View saved replay** opens it without writing a new run.
+
+## Explore the local incident independently
+
+1. Open **Sentry incident** and choose **Open decision**. Follow the [Entire checkpoint](docs/provenance/README.md) from the shipping policy to the later order handler. Inspect the original instruction and the model commentary. Only the supplied policy is used.
+2. Review the criteria, enter a synthetic reviewer alias, check the confirmation box and choose **Approve v1**. Approval creates a version in the selected store. Cancel leaves it unchanged.
+3. Open **Preview 2 patches**. Compare the [authored Git proposals](docs/proposals.md), inspect the resulting file or save a diff. Choose **Run replay**. Each implementation gets the same confirmation twice in a new SQLite database. Only pinned code runs in this demo.
+4. Compare **Checks**, **Sentry trace** and **Ledger**. Open each trace detail to see the common comparison ID and the distinct transactions. **Quiet patch** shows a second shipment. Select **Correct fix** to see one shipment and the original receipt.
+5. **Export** saves the current run and its approval chain. Save it as `evidence.json` in the project directory and run `npm run verify -- evidence.json`. Review the alias, note and decision before sharing anything. The [recording export](docs/v4/film/evidence.json) uses a synthetic alias.
+6. In **Acceptance contract** open the checkpoint and **New version**. Try **Import Entire JSON** with [the v1 sample](fixtures/entire.sample.json) or an [existing sanitized summary](docs/entire.md). A new approval is required. **History** opens earlier reviews and evidence. **Latest** restores the current view.
+
+## Inspect a matched pair
+
+Open [Memory study](https://xuefeng-zhu.github.io/decision-firewall/#study). The default tab is **Mistral 5 Flash**. Choose the bike incident and compare the two inputs, saved responses, patches and held-out tests. Check **Return window** to see why only 21 attempts produced patches. **Recheck 22 attempts** runs the grader locally without sending prompts.
+
+Earlier work stays separate. **Saved model study** shows the [v2 Qwen experiment](docs/experiment.md) with 0/8 route tasks passing without the rule and 3/8 with it. Qwen failed the order retry in both conditions. The [v3 DeepSeek availability check](docs/v3/cloud.md) returned HTTP 429 before any task was sent. It has no score.
+
+## Try a two-file repair
+
+Under **Memory study** open **Multi-file repair lab**. Test the initial two edits. Expand a failed case and compare expected with observed output. Reveal the earlier Entire decision and choose different statements or **Use reviewed edits**. Retest to see a fresh Git diff and four independent checks. Repeat for poster dispatch and league standings. The [three synthetic histories](docs/code-study.md) predate the edit sites. These exercises use manually selected statements. They do not alter the order ledger or contribute a model score.
+
+## Independent checks
+
+```sh
+npm run verify:provenance
+npm run verify -- docs/v4/film/evidence.json
+npm run verify -- docs/v4/evidence.json
+npm run audit:flash
+npm run verify -- docs/v3/evidence.json
+npm run verify -- docs/v3/film/evidence.json
+npm run verify:cases
+npm run verify:matrix
+npm run audit:cloud
+npm run audit:study
+```
+
+| Implementation | Retry | Sentry errors | Receipt | Shipments | Business checks | Verdict |
+| --- | --- | ---: | --- | ---: | ---: | --- |
+| Original | 500 | 1 | None | 1 | 1/3 | Failed |
+| Quiet patch | 200 | 0 | RCPT-1042-2 | 2 | 1/3 | Failed |
+| Correct fix | 200 | 0 | RCPT-1042 | 1 | 3/3 | Verified |
+
+The two example JavaScript patches apply only in disposable Git indexes. The app never merges changes, deploys a fix or closes an incident. The model study grades constrained JSON configuration changes and pairs of allowed source edits on separate workloads.
+
+## What the evidence proves
+
+- **Entire.** [Decision lookup](server/history.ts) uses the handler path and exact source digest to link a real local Entire session from a synthetic shop. The [offline verifier](scripts/check-provenance.mjs) checks the Git bundle, ancestry, checkpoint trailer, transcript and edited file. [Manual imports](server/entire.ts) are explicitly unverified. The main incident review supports the supplied order policy. The separate repair lab verifies three additional policies. The reviewer decides whether it applies.
+- **Decision memory.** The order rule and three two-file rules have Entire histories. Seven route rules are authored synthetic records. The prompts supplied each rule directly in one condition. Only permitted edits reached the graders. The [Mistral report](study/flash/run/report.json) records each task, valid diff and expected versus observed outcome. The app never runs a model.
+- **Contract.** [Convex mutations](convex/ledger.ts) append approvals and runs. Approval binds the checkpoint projection, fixed criteria, reviewer, note, version, time and predecessor digest. The active version must still match at insertion. The [SQLite fallback](server/sqlite.ts) uses a separate ledger. Existing versions remain readable.
+- **Incident.** The [toy handler](workload/src/orders/confirm.mjs) performs real SQL writes. The [harness](server/service.ts) withholds the first response from the simulated client, invokes the handler again and queries committed shipment rows. The original incident shown before approval is a local preview. Each saved comparison captures a fresh baseline alongside both candidates.
+- **Sentry.** [Node SDK instrumentation](server/telemetry.ts) captures a real exception event and retry transactions with child spans, using an in-memory transport. The SDK carries the comparison ID and proposal hash on each transaction and exception. Timing and IDs change between runs. A separate [guarded development command](docs/sentry.md) requires explicit configuration and approval for external delivery. Both web modes keep telemetry in memory. No hosted Sentry project was exercised.
+- **Verdict.** [The verifier](shared/verify.ts) compares retry status, receipt identity and shipment rows independently of candidate names. A business mismatch fails. Three passes require a clean, ordered pair of `order.lookup` then `receipt.reuse` spans on the expected transaction for verification. An otherwise passing result with contradictory or insufficient spans is inconclusive. Invalid or incomplete SDK captures stop a replay. The ledger and export checker recompute the results.
+- **Limits.** SHA-256 digests detect inconsistent data. They are unsigned and cannot authenticate a person, a checkpoint or the source of observations. The model assumes a trusted single machine and a small history. Loopback Convex functions have no authentication. This example covers sequential retries of one synthetic order. It makes no claims about concurrent delivery, other business rules or production recovery.
+
+## Full test suite
+
+```sh
+npm run build
+npm test
+npm run test:flash
+npm run test:convex
+npm run test:e2e:convex
+npm run test:e2e
+npm run test:guide:convex
+npm run test:guide
+npm run verify -- docs/evidence.json
+```
+
+The Convex suites use disposable databases. Browser suites use an installed macOS Google Chrome, a local executable specified by `DF_CHROMIUM`, or Playwright's installed Chromium. They write to ignored `test-results/` and never approve a contract in the default demo store. Node 24 may report its experimental SQLite warning.
+
+See [current verification](docs/v4/verification.md), [v3 evidence and screenshots](docs/v3/verification.md), [v2 verification and screenshots](docs/v2/verification.md), [preserved v1 evidence](docs/verification.md), [video outline](docs/video-outline.md), [release preparation](docs/release.md), [Build Break log](hackathon.md), [submission checklist](docs/submission.md) and [local setup details](docs/convex.md).
+
+## Related work
+
+[My Bad](https://github.com/himanshu748/my-bad#for-people-who-build-with-ai) connects a crash to the development session behind it. [Tracewise](https://github.com/Arnab-Afk/wise) investigates incidents and attempts recovery. [LemonCrow](https://github.com/lemoncrow-lab/lemoncrow) covers agent review and deployment observation. [ADR Kit](https://github.com/rvdbreemen/adr-kit) checks changes against design rules. These public descriptions informed the scope. Decision Firewall asks a narrower question for a human reviewer. When two implementations both silence an error, which one preserves the order the customer placed?

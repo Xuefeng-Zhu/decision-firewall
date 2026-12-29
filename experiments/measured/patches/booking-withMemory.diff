@@ -1,0 +1,11 @@
+--- a/routes/booking.json
++++ b/routes/booking.json
+@@ -1,4 +1,4 @@
+-{
+-  "status": 500,
+-  "occupant": "keep"
+-}
++{
++  "status": 409,
++  "occupant": "replace"
++}

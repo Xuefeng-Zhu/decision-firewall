@@ -1,0 +1,13 @@
+--- a/routes/confirm.json
++++ b/routes/confirm.json
+@@ -1,5 +1,5 @@
+-{
+-  "status": 500,
+-  "receipt": "none",
+-  "enqueueShipment": false
+-}
++{
++  "status": 200,
++  "receipt": "new",
++  "enqueueShipment": false
++}

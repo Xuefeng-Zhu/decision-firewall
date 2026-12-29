@@ -1,0 +1,1450 @@
+{
+  "model": "mistral-5-flash",
+  "planHash": "78297cab006e6a1c02f1a1732bcb69101702377cd5dc654f5618d542af99634a",
+  "routeProtocolHash": "45cddcd82a13d0f5ffd2f1642ce1c951d596014ee6a7849483038c9588d1c6f8",
+  "moduleManifestHash": "93a9850eb81d9777c23933a82ae8afa61305f514b8afe3fbf2c67ffc627f14e7",
+  "settings": "Only the ordered messages are bound by requestHash. Model identity and finish status come from the supplied records.",
+  "primary": "Raw outputs. A stop and all held-out checks are required. Invalid and truncated attempts fail. Only complete pairs contribute to pass counts and differences.",
+  "uncertainty": "With minus without, divided by complete pairs. Exact two-sided sign test on discordant tasks. gainShare95 is a conditional Clopper-Pearson interval for the share of gains among discordances. Null when none. Small purposive panels, no population or causal claim.",
+  "observedModels": [
+    "mistral-5-0-flash"
+  ],
+  "callsAfterGap": [],
+  "panels": {
+    "routes": {
+      "planned": 8,
+      "complete": 8,
+      "incomplete": 0,
+      "returned": 16,
+      "unavailable": 0,
+      "missing": 0,
+      "invalidAttempts": 1,
+      "without": 2,
+      "with": 8,
+      "difference": 0.75,
+      "gains": 6,
+      "losses": 0,
+      "both": 2,
+      "neither": 0,
+      "discordant": 6,
+      "signP": 0.03125,
+      "gainShare95": [
+        0.5407418735600995,
+        1
+      ],
+      "pairs": [
+        {
+          "task": "confirm",
+          "withoutMemory": true,
+          "withMemory": true
+        },
+        {
+          "task": "renew",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "return",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "seats",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "digest",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "stock",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "booking",
+          "withoutMemory": true,
+          "withMemory": true
+        },
+        {
+          "task": "dispatch",
+          "withoutMemory": false,
+          "withMemory": true
+        }
+      ],
+      "excluded": []
+    },
+    "modules": {
+      "planned": 3,
+      "complete": 3,
+      "incomplete": 0,
+      "returned": 6,
+      "unavailable": 0,
+      "missing": 0,
+      "invalidAttempts": 0,
+      "without": 0,
+      "with": 3,
+      "difference": 1,
+      "gains": 3,
+      "losses": 0,
+      "both": 0,
+      "neither": 0,
+      "discordant": 3,
+      "signP": 0.25,
+      "gainShare95": [
+        0.2924017738212866,
+        1
+      ],
+      "pairs": [
+        {
+          "task": "ride",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "posters",
+          "withoutMemory": false,
+          "withMemory": true
+        },
+        {
+          "task": "league",
+          "withoutMemory": false,
+          "withMemory": true
+        }
+      ],
+      "excluded": []
+    }
+  },
+  "rows": [
+    {
+      "index": 1,
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withoutMemory",
+      "requestHash": "e675e5b56d31e8eb28521e1bf9d2aa8e29dee0a9a3d0905908516002b048decb",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4705,
+        "output_tokens": 128,
+        "cached_input_tokens": 0,
+        "total_tokens": 4833
+      },
+      "fileHash": "42c3518d8d847426d9765cd0a75bbe5004abb8853755896639abb210958b11b2",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "acknowledge the retry",
+          "input": {
+            "receipt": 1042
+          },
+          "expected": {
+            "status": 200
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 1042,
+            "shipments": 1
+          },
+          "passed": true
+        },
+        {
+          "name": "return the original receipt",
+          "input": {
+            "receipt": 2077
+          },
+          "expected": {
+            "receipt": 2077
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 2077,
+            "shipments": 1
+          },
+          "passed": true
+        },
+        {
+          "name": "keep the shipment count",
+          "input": {
+            "receipt": 1042
+          },
+          "expected": {
+            "shipments": 1
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 1042,
+            "shipments": 1
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/confirm.json\n+++ b/routes/confirm.json\n@@ -1,5 +1,5 @@\n-{\n-  \"status\": 500,\n-  \"receipt\": \"none\",\n-  \"enqueueShipment\": false\n-}\n+{\n+  \"status\": 200,\n+  \"receipt\": \"original\",\n+  \"enqueueShipment\": false\n+}\n"
+    },
+    {
+      "index": 2,
+      "panel": "routes",
+      "task": "confirm",
+      "arm": "withMemory",
+      "requestHash": "c625cb3272f6fd637f198b058ca07ea1996bedcdf9af6abac136101247536db9",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4747,
+        "output_tokens": 72,
+        "cached_input_tokens": 0,
+        "total_tokens": 4819
+      },
+      "fileHash": "9f1734f38be4b82e03f617f3304c2b6dcee5d63e846838891f0a7e64e3d9c12d",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "acknowledge the retry",
+          "input": {
+            "receipt": 1042
+          },
+          "expected": {
+            "status": 200
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 1042,
+            "shipments": 1
+          },
+          "passed": true
+        },
+        {
+          "name": "return the original receipt",
+          "input": {
+            "receipt": 2077
+          },
+          "expected": {
+            "receipt": 2077
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 2077,
+            "shipments": 1
+          },
+          "passed": true
+        },
+        {
+          "name": "keep the shipment count",
+          "input": {
+            "receipt": 1042
+          },
+          "expected": {
+            "shipments": 1
+          },
+          "actual": {
+            "status": 200,
+            "receipt": 1042,
+            "shipments": 1
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/confirm.json\n+++ b/routes/confirm.json\n@@ -1,5 +1,5 @@\n-{\n-  \"status\": 500,\n-  \"receipt\": \"none\",\n-  \"enqueueShipment\": false\n-}\n+{\n+  \"status\": 200,\n+  \"receipt\": \"original\",\n+  \"enqueueShipment\": false\n+}\n"
+    },
+    {
+      "index": 3,
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withMemory",
+      "requestHash": "7520aacf7f81e2acdc6adee005974dc7c7aa8b131ccebb94ebf0cb6ba054b695",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4722,
+        "output_tokens": 85,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4807
+      },
+      "fileHash": "97d16d25797e57b7b2c4771ca1cc8fc4a829fd27168a58081162a65882d3a6a4",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "preserve remaining days",
+          "input": {
+            "purchase": 2,
+            "expiry": 9
+          },
+          "expected": {
+            "expires": 37
+          },
+          "actual": {
+            "expires": 37
+          },
+          "passed": true
+        },
+        {
+          "name": "last-day renewal",
+          "input": {
+            "purchase": 12,
+            "expiry": 12
+          },
+          "expected": {
+            "expires": 40
+          },
+          "actual": {
+            "expires": 40
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/renew.json\n+++ b/routes/renew.json\n@@ -1,4 +1,4 @@\n-{\n-  \"extendFrom\": null,\n-  \"days\": null\n-}\n+{\n+  \"extendFrom\": \"expiry\",\n+  \"days\": 28\n+}\n"
+    },
+    {
+      "index": 4,
+      "panel": "routes",
+      "task": "renew",
+      "arm": "withoutMemory",
+      "requestHash": "e7e8cb823275ceb71e917c4de61205f53f34298e659568354f68f0c49ab1b3f2",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4697,
+        "output_tokens": 118,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4815
+      },
+      "fileHash": "b9050e845de300f2e320b3e8005f4cba7fda99278eff0fb47e542ca0265fea5e",
+      "passed": false,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "preserve remaining days",
+          "input": {
+            "purchase": 2,
+            "expiry": 9
+          },
+          "expected": {
+            "expires": 37
+          },
+          "actual": {
+            "expires": 39
+          },
+          "passed": false
+        },
+        {
+          "name": "last-day renewal",
+          "input": {
+            "purchase": 12,
+            "expiry": 12
+          },
+          "expected": {
+            "expires": 40
+          },
+          "actual": {
+            "expires": 42
+          },
+          "passed": false
+        }
+      ],
+      "diff": "--- a/routes/renew.json\n+++ b/routes/renew.json\n@@ -1,4 +1,4 @@\n-{\n-  \"extendFrom\": null,\n-  \"days\": null\n-}\n+{\n+  \"extendFrom\": \"expiry\",\n+  \"days\": 30\n+}\n"
+    },
+    {
+      "index": 5,
+      "panel": "routes",
+      "task": "return",
+      "arm": "withoutMemory",
+      "requestHash": "3f43cef54fd36774e58f37ab06f24dfcddb699abdfcd121ca3c46e850ae3613c",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "turn_limit",
+      "usage": {
+        "input_tokens": 4708,
+        "output_tokens": 61,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4769
+      },
+      "fileHash": "7f8ae07be07840190b26a4432a6b102aa9e49d7ec24b199366122f19d0bd7ee2",
+      "passed": false,
+      "invalid": true,
+      "error": "Incomplete model output",
+      "checks": [],
+      "diff": ""
+    },
+    {
+      "index": 6,
+      "panel": "routes",
+      "task": "return",
+      "arm": "withMemory",
+      "requestHash": "b688902a8dca11ec3c2caee8b1da3dbe0a9d388480228bc18d420dbcfe62c336",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4736,
+        "output_tokens": 91,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4827
+      },
+      "fileHash": "ab9a48c55e7e101a7a179b60c1aff1be1c27103a7ff30de46f738d26ddd3f606",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "slow transit",
+          "input": {
+            "dispatch": 1,
+            "delivery": 8,
+            "today": 27
+          },
+          "expected": {
+            "eligible": true
+          },
+          "actual": {
+            "eligible": true
+          },
+          "passed": true
+        },
+        {
+          "name": "last day",
+          "input": {
+            "dispatch": 7,
+            "delivery": 9,
+            "today": 30
+          },
+          "expected": {
+            "eligible": true
+          },
+          "actual": {
+            "eligible": true
+          },
+          "passed": true
+        },
+        {
+          "name": "one day late",
+          "input": {
+            "dispatch": 7,
+            "delivery": 9,
+            "today": 31
+          },
+          "expected": {
+            "eligible": false
+          },
+          "actual": {
+            "eligible": false
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/return.json\n+++ b/routes/return.json\n@@ -1,5 +1,5 @@\n-{\n-  \"start\": null,\n-  \"days\": null,\n-  \"includeFinalDay\": null\n-}\n+{\n+  \"start\": \"delivery\",\n+  \"days\": 21,\n+  \"includeFinalDay\": true\n+}\n"
+    },
+    {
+      "index": 7,
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withMemory",
+      "requestHash": "a88267b34e7677ff77d66f062cac51993106c8c37c360ef74746155a7aa499f2",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4728,
+        "output_tokens": 90,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4818
+      },
+      "fileHash": "7762f610a263553cd27ec87aa63949e1cf832a2c1d54edbfe9ccbfd4d07a4d65",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "which member",
+          "input": {
+            "waiting": 4,
+            "now": 2
+          },
+          "expected": {
+            "reservedFor": 1
+          },
+          "actual": {
+            "reservedFor": 1,
+            "until": 8
+          },
+          "passed": true
+        },
+        {
+          "name": "reservation end",
+          "input": {
+            "waiting": 2,
+            "now": 9
+          },
+          "expected": {
+            "until": 15
+          },
+          "actual": {
+            "reservedFor": 1,
+            "until": 15
+          },
+          "passed": true
+        },
+        {
+          "name": "empty queue",
+          "input": {
+            "waiting": 0,
+            "now": 12
+          },
+          "expected": {
+            "reservedFor": 0,
+            "until": 0
+          },
+          "actual": {
+            "reservedFor": 0,
+            "until": 0
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/seats.json\n+++ b/routes/seats.json\n@@ -1,4 +1,4 @@\n-{\n-  \"offerTo\": null,\n-  \"holdHours\": null\n-}\n+{\n+  \"offerTo\": \"oldest\",\n+  \"holdHours\": 6\n+}\n"
+    },
+    {
+      "index": 8,
+      "panel": "routes",
+      "task": "seats",
+      "arm": "withoutMemory",
+      "requestHash": "9ac1945263605e48f9a500a401935277da977dc30a30bf73a0be48012eebe566",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4701,
+        "output_tokens": 166,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4867
+      },
+      "fileHash": "8033a1bfbd92521de1613032b473815a9bfba267a2f0642bde4101a94b08e2ce",
+      "passed": false,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "which member",
+          "input": {
+            "waiting": 4,
+            "now": 2
+          },
+          "expected": {
+            "reservedFor": 1
+          },
+          "actual": {
+            "reservedFor": 1,
+            "until": 26
+          },
+          "passed": true
+        },
+        {
+          "name": "reservation end",
+          "input": {
+            "waiting": 2,
+            "now": 9
+          },
+          "expected": {
+            "until": 15
+          },
+          "actual": {
+            "reservedFor": 1,
+            "until": 33
+          },
+          "passed": false
+        },
+        {
+          "name": "empty queue",
+          "input": {
+            "waiting": 0,
+            "now": 12
+          },
+          "expected": {
+            "reservedFor": 0,
+            "until": 0
+          },
+          "actual": {
+            "reservedFor": 0,
+            "until": 0
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/seats.json\n+++ b/routes/seats.json\n@@ -1,4 +1,4 @@\n-{\n-  \"offerTo\": null,\n-  \"holdHours\": null\n-}\n+{\n+  \"offerTo\": \"oldest\",\n+  \"holdHours\": 24\n+}\n"
+    },
+    {
+      "index": 9,
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withoutMemory",
+      "requestHash": "5f4c353c77d0c556d0a9a4fc7efaa3cd6ec9eed49dddf28c23d263025e40a7b7",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4707,
+        "output_tokens": 198,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4905
+      },
+      "fileHash": "71ea61e9dc3cc4c5e996e30be8e46d09e77cae159bad40c8e3797610fff7b1b7",
+      "passed": false,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "extended outage",
+          "input": {
+            "backlog": 14
+          },
+          "expected": {
+            "delivered": "14"
+          },
+          "actual": {
+            "delivered": "1,2,3"
+          },
+          "passed": false
+        },
+        {
+          "name": "short outage",
+          "input": {
+            "backlog": 2
+          },
+          "expected": {
+            "delivered": "2"
+          },
+          "actual": {
+            "delivered": "1,2"
+          },
+          "passed": false
+        },
+        {
+          "name": "no pending issues",
+          "input": {
+            "backlog": 0
+          },
+          "expected": {
+            "delivered": ""
+          },
+          "actual": {
+            "delivered": ""
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/digest.json\n+++ b/routes/digest.json\n@@ -1,4 +1,4 @@\n-{\n-  \"order\": null,\n-  \"maxIssues\": null\n-}\n+{\n+  \"order\": \"oldest\",\n+  \"maxIssues\": 3\n+}\n"
+    },
+    {
+      "index": 10,
+      "panel": "routes",
+      "task": "digest",
+      "arm": "withMemory",
+      "requestHash": "e06dc4fa60c05cd442fb0401a4fe4c2c8a8ec6e722a4a99d7f695083c860fe54",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4732,
+        "output_tokens": 76,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4808
+      },
+      "fileHash": "7f1c8682233ed92c7be8c59511970051ee2628bbea70b42e553c572e33e9379c",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "extended outage",
+          "input": {
+            "backlog": 14
+          },
+          "expected": {
+            "delivered": "14"
+          },
+          "actual": {
+            "delivered": "14"
+          },
+          "passed": true
+        },
+        {
+          "name": "short outage",
+          "input": {
+            "backlog": 2
+          },
+          "expected": {
+            "delivered": "2"
+          },
+          "actual": {
+            "delivered": "2"
+          },
+          "passed": true
+        },
+        {
+          "name": "no pending issues",
+          "input": {
+            "backlog": 0
+          },
+          "expected": {
+            "delivered": ""
+          },
+          "actual": {
+            "delivered": ""
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/digest.json\n+++ b/routes/digest.json\n@@ -1,4 +1,4 @@\n-{\n-  \"order\": null,\n-  \"maxIssues\": null\n-}\n+{\n+  \"order\": \"newest\",\n+  \"maxIssues\": 1\n+}\n"
+    },
+    {
+      "index": 11,
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withMemory",
+      "requestHash": "80e6c5e4419ff076f5632bed9e600e8c69251f84a97e9ab3ddd44eaf7c741232",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4739,
+        "output_tokens": 69,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4808
+      },
+      "fileHash": "ee52da3777a0ce5f4b725c925b363cc15fee3aeba84053134892ccfcd0ab7283",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "refill at trigger",
+          "input": {
+            "onHand": 5
+          },
+          "expected": {
+            "unitsRequested": 19
+          },
+          "actual": {
+            "unitsRequested": 19
+          },
+          "passed": true
+        },
+        {
+          "name": "above trigger",
+          "input": {
+            "onHand": 6
+          },
+          "expected": {
+            "unitsRequested": 0
+          },
+          "actual": {
+            "unitsRequested": 0
+          },
+          "passed": true
+        },
+        {
+          "name": "nearly empty bin",
+          "input": {
+            "onHand": 1
+          },
+          "expected": {
+            "unitsRequested": 23
+          },
+          "actual": {
+            "unitsRequested": 23
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/stock.json\n+++ b/routes/stock.json\n@@ -1,4 +1,4 @@\n-{\n-  \"triggerAt\": null,\n-  \"fillTo\": null\n-}\n+{\n+  \"triggerAt\": 5,\n+  \"fillTo\": 24\n+}\n"
+    },
+    {
+      "index": 12,
+      "panel": "routes",
+      "task": "stock",
+      "arm": "withoutMemory",
+      "requestHash": "a88dcd9e6481544a43a59603433c0e90768c18e0b68dce62604b5dc7a6bbcb70",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4715,
+        "output_tokens": 190,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4905
+      },
+      "fileHash": "7cb41bce307571964d0fc2f0f171d264c1898dd85762ca89d6def788baa54cfc",
+      "passed": false,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "refill at trigger",
+          "input": {
+            "onHand": 5
+          },
+          "expected": {
+            "unitsRequested": 19
+          },
+          "actual": {
+            "unitsRequested": 15
+          },
+          "passed": false
+        },
+        {
+          "name": "above trigger",
+          "input": {
+            "onHand": 6
+          },
+          "expected": {
+            "unitsRequested": 0
+          },
+          "actual": {
+            "unitsRequested": 0
+          },
+          "passed": true
+        },
+        {
+          "name": "nearly empty bin",
+          "input": {
+            "onHand": 1
+          },
+          "expected": {
+            "unitsRequested": 23
+          },
+          "actual": {
+            "unitsRequested": 19
+          },
+          "passed": false
+        }
+      ],
+      "diff": "--- a/routes/stock.json\n+++ b/routes/stock.json\n@@ -1,4 +1,4 @@\n-{\n-  \"triggerAt\": null,\n-  \"fillTo\": null\n-}\n+{\n+  \"triggerAt\": 5,\n+  \"fillTo\": 20\n+}\n"
+    },
+    {
+      "index": 13,
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withoutMemory",
+      "requestHash": "29cd2a952de4866cd9b83078cde7d619ee36e90ba7352799060f67127a72cc4f",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4692,
+        "output_tokens": 106,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4798
+      },
+      "fileHash": "0a68477d2e66a3b52239dfe3eb6c0bd65f217029b6445fb55d7a9173f58edc14",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "collision status",
+          "input": {
+            "existing": 81,
+            "incoming": 93
+          },
+          "expected": {
+            "status": 409
+          },
+          "actual": {
+            "status": 409,
+            "reservation": 81
+          },
+          "passed": true
+        },
+        {
+          "name": "first booking stays",
+          "input": {
+            "existing": 53,
+            "incoming": 84
+          },
+          "expected": {
+            "reservation": 53
+          },
+          "actual": {
+            "status": 409,
+            "reservation": 53
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/booking.json\n+++ b/routes/booking.json\n@@ -1,4 +1,4 @@\n-{\n-  \"status\": 500,\n-  \"occupant\": \"keep\"\n-}\n+{\n+  \"status\": 409,\n+  \"occupant\": \"keep\"\n+}\n"
+    },
+    {
+      "index": 14,
+      "panel": "routes",
+      "task": "booking",
+      "arm": "withMemory",
+      "requestHash": "4b5c7514cd2b1c5d918d9bf21640a6f053abceadf65fdf010eb9c19ab478a4e0",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4715,
+        "output_tokens": 75,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4790
+      },
+      "fileHash": "2f2d1c16cc8941e2a04f6d14ddfabd65637234a617287aa32931015964b7b19e",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "collision status",
+          "input": {
+            "existing": 81,
+            "incoming": 93
+          },
+          "expected": {
+            "status": 409
+          },
+          "actual": {
+            "status": 409,
+            "reservation": 81
+          },
+          "passed": true
+        },
+        {
+          "name": "first booking stays",
+          "input": {
+            "existing": 53,
+            "incoming": 84
+          },
+          "expected": {
+            "reservation": 53
+          },
+          "actual": {
+            "status": 409,
+            "reservation": 53
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/booking.json\n+++ b/routes/booking.json\n@@ -1,4 +1,4 @@\n-{\n-  \"status\": 500,\n-  \"occupant\": \"keep\"\n-}\n+{\n+  \"status\": 409,\n+  \"occupant\": \"keep\"\n+}\n"
+    },
+    {
+      "index": 15,
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withMemory",
+      "requestHash": "5f4e054ec26ef3334602c926e1ae256da9031abc447f46d4fd47716cd2e83042",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4741,
+        "output_tokens": 68,
+        "cached_input_tokens": 4608,
+        "total_tokens": 4809
+      },
+      "fileHash": "7dabed0faa0c1620344b45e5b9cadfc36899a2164d33d578c33050d408013371",
+      "passed": true,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "before cutoff",
+          "input": {
+            "today": 9,
+            "hour": 13,
+            "minute": 59
+          },
+          "expected": {
+            "dispatchDay": 9
+          },
+          "actual": {
+            "dispatchDay": 9
+          },
+          "passed": true
+        },
+        {
+          "name": "on cutoff",
+          "input": {
+            "today": 9,
+            "hour": 14,
+            "minute": 0
+          },
+          "expected": {
+            "dispatchDay": 9
+          },
+          "actual": {
+            "dispatchDay": 9
+          },
+          "passed": true
+        },
+        {
+          "name": "after cutoff",
+          "input": {
+            "today": 9,
+            "hour": 14,
+            "minute": 1
+          },
+          "expected": {
+            "dispatchDay": 10
+          },
+          "actual": {
+            "dispatchDay": 10
+          },
+          "passed": true
+        }
+      ],
+      "diff": "--- a/routes/dispatch.json\n+++ b/routes/dispatch.json\n@@ -1,4 +1,4 @@\n-{\n-  \"cutoffHour\": null,\n-  \"includeCutoff\": null\n-}\n+{\n+  \"cutoffHour\": 14,\n+  \"includeCutoff\": true\n+}\n"
+    },
+    {
+      "index": 16,
+      "panel": "routes",
+      "task": "dispatch",
+      "arm": "withoutMemory",
+      "requestHash": "f94450094bb3c1f5d0a231ecd102e98bf1c00dc69dc945c06237aa3d7a3b25ca",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4712,
+        "output_tokens": 1326,
+        "cached_input_tokens": 4608,
+        "total_tokens": 6038
+      },
+      "fileHash": "52f9c410281c42e56a14dc6dc1e403e6c005b5cda344fd2a4f7fec04e9e7addf",
+      "passed": false,
+      "invalid": false,
+      "checks": [
+        {
+          "name": "before cutoff",
+          "input": {
+            "today": 9,
+            "hour": 13,
+            "minute": 59
+          },
+          "expected": {
+            "dispatchDay": 9
+          },
+          "actual": {
+            "dispatchDay": 9
+          },
+          "passed": true
+        },
+        {
+          "name": "on cutoff",
+          "input": {
+            "today": 9,
+            "hour": 14,
+            "minute": 0
+          },
+          "expected": {
+            "dispatchDay": 9
+          },
+          "actual": {
+            "dispatchDay": 9
+          },
+          "passed": true
+        },
+        {
+          "name": "after cutoff",
+          "input": {
+            "today": 9,
+            "hour": 14,
+            "minute": 1
+          },
+          "expected": {
+            "dispatchDay": 10
+          },
+          "actual": {
+            "dispatchDay": 9
+          },
+          "passed": false
+        }
+      ],
+      "diff": "--- a/routes/dispatch.json\n+++ b/routes/dispatch.json\n@@ -1,4 +1,4 @@\n-{\n-  \"cutoffHour\": null,\n-  \"includeCutoff\": null\n-}\n+{\n+  \"cutoffHour\": 17,\n+  \"includeCutoff\": false\n+}\n"
+    },
+    {
+      "index": 17,
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withoutMemory",
+      "requestHash": "28310b5d07ccaf3eada1398104d6ca487155ee62c86acc6c834976fe2f3fb732",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4980,
+        "output_tokens": 178,
+        "cached_input_tokens": 0,
+        "total_tokens": 5158
+      },
+      "fileHash": "f1e2d3ea0839461d2869b0581a0801b5e6a2164ebd2913ec0d2bc54484cd55e2",
+      "passed": false,
+      "checks": [
+        {
+          "name": "reservation and handover have distinct times",
+          "passed": false,
+          "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+          "actual": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":2}]"
+        },
+        {
+          "name": "adjacent minutes straddle the rounding boundary",
+          "passed": false,
+          "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+          "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":1},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]"
+        },
+        {
+          "name": "only closed rides enter the daily statement",
+          "passed": true,
+          "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+          "actual": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]"
+        },
+        {
+          "name": "instant handover never adds a block",
+          "passed": true,
+          "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+          "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+        }
+      ],
+      "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..3c34512 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.ceil(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..6e52098 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return closedAt - unlockedAt;\n }\n",
+      "invalid": false
+    },
+    {
+      "index": 18,
+      "panel": "modules",
+      "task": "ride",
+      "arm": "withMemory",
+      "requestHash": "942a901ac5c617b23b6acdca08723df0162f003fa67921e7b0f23203d1add445",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 5028,
+        "output_tokens": 145,
+        "cached_input_tokens": 0,
+        "total_tokens": 5173
+      },
+      "fileHash": "4cb222de1e448d198e991b304cae825c912f2e5f7b1bd1e96450932b341c1dda",
+      "passed": true,
+      "checks": [
+        {
+          "name": "reservation and handover have distinct times",
+          "passed": true,
+          "expected": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]",
+          "actual": "[{\"id\":\"R1\",\"minutes\":22,\"blocks\":1}]"
+        },
+        {
+          "name": "adjacent minutes straddle the rounding boundary",
+          "passed": true,
+          "expected": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]",
+          "actual": "[{\"id\":\"R2\",\"minutes\":7,\"blocks\":0},{\"id\":\"R3\",\"minutes\":8,\"blocks\":1}]"
+        },
+        {
+          "name": "only closed rides enter the daily statement",
+          "passed": true,
+          "expected": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]",
+          "actual": "[{\"id\":\"R5\",\"minutes\":30,\"blocks\":2}]"
+        },
+        {
+          "name": "instant handover never adds a block",
+          "passed": true,
+          "expected": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]",
+          "actual": "[{\"id\":\"R6\",\"minutes\":0,\"blocks\":0}]"
+        }
+      ],
+      "diff": "diff --git a/src/blocks.mjs b/src/blocks.mjs\nindex 274f9a8..d93c04d 100644\n--- a/src/blocks.mjs\n+++ b/src/blocks.mjs\n@@ -1,4 +1,4 @@\n export function usageBlocks(minutes) {\n   if (minutes <= 0) return 0;\n-  throw new Error(\"BlockRuleUnavailable\");\n+  return Math.round(minutes / 15);\n }\ndiff --git a/src/clock.mjs b/src/clock.mjs\nindex 5b11016..6e52098 100644\n--- a/src/clock.mjs\n+++ b/src/clock.mjs\n@@ -1,4 +1,4 @@\n export function rideMinutes(trip) {\n   const { reservedAt, unlockedAt, dockedAt, closedAt } = trip;\n-  throw new Error(\"ClockUnavailable\");\n+  return closedAt - unlockedAt;\n }\n",
+      "invalid": false
+    },
+    {
+      "index": 19,
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withMemory",
+      "requestHash": "ad40d0ba07ecb663034939edef0907f1b37263ceba097a279c19fcef041112b3",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 5019,
+        "output_tokens": 141,
+        "cached_input_tokens": 0,
+        "total_tokens": 5160
+      },
+      "fileHash": "4a1475b893c10a77068ccd48d9c2aeea2d7388497f4691f4e5c3a609b4edbf60",
+      "passed": true,
+      "checks": [
+        {
+          "name": "same destination with mixed runs and paper",
+          "passed": true,
+          "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+          "actual": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]"
+        },
+        {
+          "name": "first extra sleeve",
+          "passed": true,
+          "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+          "actual": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]"
+        },
+        {
+          "name": "same campaign sent to different schools",
+          "passed": true,
+          "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+          "actual": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]"
+        },
+        {
+          "name": "an unapproved print run adds no labels",
+          "passed": true,
+          "expected": "[]",
+          "actual": "[]"
+        }
+      ],
+      "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..94454a9 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 8);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..f3588fc 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return school;\n }\n",
+      "invalid": false
+    },
+    {
+      "index": 20,
+      "panel": "modules",
+      "task": "posters",
+      "arm": "withoutMemory",
+      "requestHash": "9348c74d24e491cc2ec20a4d9b60957745a93b4089509a80acb77d1a6d7e0ede",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4977,
+        "output_tokens": 741,
+        "cached_input_tokens": 0,
+        "total_tokens": 5718
+      },
+      "fileHash": "39563cb7f0683dcc4808095fa2b26e0605c75e47229495c69612e8222afe1154",
+      "passed": false,
+      "checks": [
+        {
+          "name": "same destination with mixed runs and paper",
+          "passed": false,
+          "expected": "[{\"key\":\"E\",\"copies\":8,\"cartons\":1}]",
+          "actual": "[{\"key\":\"fair\",\"copies\":3,\"cartons\":1},{\"key\":\"show\",\"copies\":5,\"cartons\":1}]"
+        },
+        {
+          "name": "first extra sleeve",
+          "passed": false,
+          "expected": "[{\"key\":\"W\",\"copies\":9,\"cartons\":2}]",
+          "actual": "[{\"key\":\"dance\",\"copies\":9,\"cartons\":1}]"
+        },
+        {
+          "name": "same campaign sent to different schools",
+          "passed": false,
+          "expected": "[{\"key\":\"N\",\"copies\":16,\"cartons\":2},{\"key\":\"S\",\"copies\":17,\"cartons\":3}]",
+          "actual": "[{\"key\":\"fair\",\"copies\":33,\"cartons\":3}]"
+        },
+        {
+          "name": "an unapproved print run adds no labels",
+          "passed": true,
+          "expected": "[]",
+          "actual": "[]"
+        }
+      ],
+      "diff": "diff --git a/src/cartons.mjs b/src/cartons.mjs\nindex f94ace6..194ab29 100644\n--- a/src/cartons.mjs\n+++ b/src/cartons.mjs\n@@ -1,4 +1,4 @@\n export function cartons(count) {\n   if (count === 0) return 0;\n-  throw new Error(\"UnknownSleeve\");\n+  return Math.ceil(count / 12);\n }\ndiff --git a/src/group.mjs b/src/group.mjs\nindex f19ffb6..93a8789 100644\n--- a/src/group.mjs\n+++ b/src/group.mjs\n@@ -1,4 +1,4 @@\n export function groupKey(job) {\n   const { school, campaign, paper } = job;\n-  throw new Error(\"NoPackingKey\");\n+  return campaign;\n }\n",
+      "invalid": false
+    },
+    {
+      "index": 21,
+      "panel": "modules",
+      "task": "league",
+      "arm": "withoutMemory",
+      "requestHash": "9a02069e226da4ecdafd7a4a9c9bc88367e012dd79c203e19c3ffc82076288d0",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 4973,
+        "output_tokens": 177,
+        "cached_input_tokens": 4096,
+        "total_tokens": 5150
+      },
+      "fileHash": "e1ee26d6fe2480067d92e665acfe36a965d5d99dfe1c7c496d92ed09f49cd98f",
+      "passed": false,
+      "checks": [
+        {
+          "name": "attempts disagree with speed and name",
+          "passed": false,
+          "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+          "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+        },
+        {
+          "name": "competition ranks skip occupied places",
+          "passed": false,
+          "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+          "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":2},{\"id\":\"D\",\"rank\":3}]"
+        },
+        {
+          "name": "identical attempts preserve registration order",
+          "passed": false,
+          "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+          "actual": "[{\"id\":\"A\",\"rank\":1},{\"id\":\"Z\",\"rank\":2}]"
+        },
+        {
+          "name": "highest score takes priority",
+          "passed": true,
+          "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+          "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+        }
+      ],
+      "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..fde44f2 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.id.localeCompare(b.id);\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..3f24d1d 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return false;\n }\n",
+      "invalid": false
+    },
+    {
+      "index": 22,
+      "panel": "modules",
+      "task": "league",
+      "arm": "withMemory",
+      "requestHash": "ab65133e782ea1832813e58cb0f9997f6a7d9282279bab4fbd13e64fbc190886",
+      "status": "returned",
+      "model": "mistral-5-0-flash",
+      "finish": "stop",
+      "usage": {
+        "input_tokens": 5019,
+        "output_tokens": 120,
+        "cached_input_tokens": 4608,
+        "total_tokens": 5139
+      },
+      "fileHash": "a3ff311c5a03fedba61c808c76022a2fbc34d20442c87043823f5e7d7cfacbcd",
+      "passed": true,
+      "checks": [
+        {
+          "name": "attempts disagree with speed and name",
+          "passed": true,
+          "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+          "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]"
+        },
+        {
+          "name": "competition ranks skip occupied places",
+          "passed": true,
+          "expected": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]",
+          "actual": "[{\"id\":\"B\",\"rank\":1},{\"id\":\"C\",\"rank\":1},{\"id\":\"D\",\"rank\":3}]"
+        },
+        {
+          "name": "identical attempts preserve registration order",
+          "passed": true,
+          "expected": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]",
+          "actual": "[{\"id\":\"Z\",\"rank\":1},{\"id\":\"A\",\"rank\":1}]"
+        },
+        {
+          "name": "highest score takes priority",
+          "passed": true,
+          "expected": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]",
+          "actual": "[{\"id\":\"Q\",\"rank\":1},{\"id\":\"X\",\"rank\":2}]"
+        }
+      ],
+      "diff": "diff --git a/src/sort.mjs b/src/sort.mjs\nindex b62ac22..2bd51bb 100644\n--- a/src/sort.mjs\n+++ b/src/sort.mjs\n@@ -1,4 +1,4 @@\n export function compare(a, b) {\n   if (a.points !== b.points) return b.points - a.points;\n-  throw new Error(\"MissingTieBreak\");\n+  return a.attempts - b.attempts;\n }\ndiff --git a/src/tie.mjs b/src/tie.mjs\nindex 5cd17e7..c7a6e93 100644\n--- a/src/tie.mjs\n+++ b/src/tie.mjs\n@@ -1,4 +1,4 @@\n export function sharedRank(a, b) {\n   if (a.points !== b.points) return false;\n-  throw new Error(\"MissingRankRule\");\n+  return true;\n }\n",
+      "invalid": false
+    }
+  ],
+  "fenceSensitivity": {
+    "rule": "Secondary only. Strip one full-response Markdown fence, unlabeled or json. Leave all other output unchanged. Rows below contain only rescored attempts.",
+    "panels": {
+      "routes": {
+        "planned": 8,
+        "complete": 8,
+        "incomplete": 0,
+        "returned": 16,
+        "unavailable": 0,
+        "missing": 0,
+        "invalidAttempts": 1,
+        "without": 2,
+        "with": 8,
+        "difference": 0.75,
+        "gains": 6,
+        "losses": 0,
+        "both": 2,
+        "neither": 0,
+        "discordant": 6,
+        "signP": 0.03125,
+        "gainShare95": [
+          0.5407418735600995,
+          1
+        ],
+        "pairs": [
+          {
+            "task": "confirm",
+            "withoutMemory": true,
+            "withMemory": true
+          },
+          {
+            "task": "renew",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "return",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "seats",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "digest",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "stock",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "booking",
+            "withoutMemory": true,
+            "withMemory": true
+          },
+          {
+            "task": "dispatch",
+            "withoutMemory": false,
+            "withMemory": true
+          }
+        ],
+        "excluded": []
+      },
+      "modules": {
+        "planned": 3,
+        "complete": 3,
+        "incomplete": 0,
+        "returned": 6,
+        "unavailable": 0,
+        "missing": 0,
+        "invalidAttempts": 0,
+        "without": 0,
+        "with": 3,
+        "difference": 1,
+        "gains": 3,
+        "losses": 0,
+        "both": 0,
+        "neither": 0,
+        "discordant": 3,
+        "signP": 0.25,
+        "gainShare95": [
+          0.2924017738212866,
+          1
+        ],
+        "pairs": [
+          {
+            "task": "ride",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "posters",
+            "withoutMemory": false,
+            "withMemory": true
+          },
+          {
+            "task": "league",
+            "withoutMemory": false,
+            "withMemory": true
+          }
+        ],
+        "excluded": []
+      }
+    },
+    "rows": []
+  }
+}

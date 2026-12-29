@@ -1,0 +1,6 @@
+{
+  "requestHash": "7a5633346fa864cf754905f0a2241159d00550d0c63ec5dfab3b8245f5962c02",
+  "startedAt": "2026-12-29T14:48:55.598Z",
+  "status": 200,
+  "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"status\\\":200,\\\"receipt\\\":\\\"new\\\",\\\"enqueueShipment\\\":false}\"}}],\"created\":1798555735,\"model\":\"qwen2.5-0.5b-instruct\",\"system_fingerprint\":\"b13718-5595b906d\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":18,\"prompt_tokens\":208,\"total_tokens\":226,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-CWJMKTcbLVnjylZB1NM8uJTKbeyPY3dq\",\"timings\":{\"cache_n\":0,\"prompt_n\":208,\"prompt_ms\":80.734,\"prompt_per_token_ms\":0.38814423076923077,\"prompt_per_second\":2576.361879753264,\"predicted_n\":18,\"predicted_ms\":140.312,\"predicted_per_token_ms\":8.25364705882353,\"predicted_per_second\":121.15856092137521}}"
+}

@@ -1,0 +1,51 @@
+{
+  "checkpoint_id": "01MB16QTDCP160FNA1TJE203XQ",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "decisions/business-rule.md"
+  ],
+  "session_count": 1,
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "sessions": [
+    {
+      "index": 0,
+      "session_id": "3523c130-6080-4347-94e6-d8c516465ce7",
+      "agent": "Policy Clerk",
+      "created_at": "2026-12-29T15:29:42.586509Z",
+      "turn_id": "e83dc4228f0b",
+      "files_touched": [
+        "decisions/business-rule.md"
+      ],
+      "redaction": {
+        "replacements": 0,
+        "layers": {
+          "betterleaks": 0,
+          "connection_string": 0,
+          "credential_key": 0,
+          "credential_value": 0,
+          "credentialed_uri": 0,
+          "entropy": 0,
+          "key_context": 0,
+          "provider_token": 0,
+          "shell_stdin": 0
+        }
+      }
+    }
+  ],
+  "tasks": []
+}

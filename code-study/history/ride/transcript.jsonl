@@ -1,0 +1,2 @@
+{"role": "user", "timestamp": "2026-12-29T15:29:40.940347+00:00", "content": "Count the ride from unlock until the desk closes the trip. A dock receipt alone can precede the desk's handover check. Remove any reservation time, then round to the nearest 15-minute block because half-block adjustments balance short and long checkouts."}
+{"role": "tool", "timestamp": "2026-12-29T15:29:40.940710+00:00", "operation": "create", "path": "decisions/business-rule.md", "sha256": "cc7fad91f19a364f3507e68ed04ab87e8da71cda720f9df8776abf91911e1150"}
