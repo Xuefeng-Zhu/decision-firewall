@@ -31,6 +31,7 @@
     "test:guide:convex": "node scripts/convex.mjs --guide",
     "verify:matrix": "node --import tsx scripts/repair-matrix.ts",
     "teams:dev": "node scripts/teams-dev.mjs",
+    "test:resources": "node --import tsx scripts/resource-browser.ts",
     "test:landing": "node --import tsx scripts/landing-browser.ts",
     "test:workspace": "node --import tsx scripts/workspace-browser.ts",
     "test:pages": "node --import tsx --test hosted/study.test.ts",

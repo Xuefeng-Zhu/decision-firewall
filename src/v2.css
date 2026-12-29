@@ -1,5 +1,3 @@
-.pages,
-.pages a,
 .pathway,
 .pathway div,
 .file-head,
@@ -14,25 +12,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.pages {
-  align-self: stretch;
-  gap: 22px;
-  margin-left: 22px;
-}
-.pages a {
-  height: 100%;
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 550;
-  font-size: 13px;
-  border-bottom: 2px solid transparent;
-  padding-top: 2px;
-}
-.pages a[aria-current],
-.pages a:hover {
-  color: var(--brand);
-  border-color: currentColor;
 }
 .intro {
   margin: 26px 0 18px;
@@ -90,9 +69,6 @@
 @media (min-width: 981px) {
   .canvas {
     padding-block: 19px;
-  }
-  .bar {
-    height: 64px;
   }
   .bottom {
     margin-top: 16px;
@@ -389,10 +365,6 @@ dialog:has(.patch-view) {
   margin-top: 8px;
 }
 @media (max-width: 1060px) {
-  .pages {
-    margin-left: 7px;
-    gap: 13px;
-  }
   .trail button {
     padding: 7px;
     gap: 7px;
@@ -407,19 +379,6 @@ dialog:has(.patch-view) {
   }
 }
 @media (max-width: 980px) {
-  .bar {
-    height: auto;
-    flex-wrap: wrap;
-    padding-top: 11px;
-    row-gap: 0;
-  }
-  .pages {
-    order: 5;
-    flex-basis: 100%;
-    height: 46px;
-    margin: 0;
-    gap: 24px;
-  }
   .trail {
     grid-template-columns: 1fr 1fr;
     gap: 2px;
@@ -447,15 +406,6 @@ dialog:has(.patch-view) {
 @media (max-width: 660px) {
   .intro {
     margin: 20px 0 15px;
-  }
-  .pages {
-    justify-content: space-around;
-    gap: 3px;
-    height: 41px;
-  }
-  .pages a {
-    font-size: 12px;
-    gap: 5px;
   }
   .trail {
     padding: 4px;

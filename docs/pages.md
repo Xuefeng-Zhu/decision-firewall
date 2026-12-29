@@ -24,7 +24,9 @@ For internal tests, the [private team preview](cloud-auth.md) uses WorkOS and a 
 
 ## Guided order example
 
-Select **Guided review**, inspect the verified Entire checkpoint and approve the checks with a synthetic alias. Replay both patches. Look for the second shipment on the quiet patch. Inspect the correct fix and compare it to the **Convex reference** below the replay.
+In the workspace sidebar, choose **Guided review**. Close the walkthrough to inspect [the order and its trace](https://xuefeng-zhu.github.io/decision-firewall/#incident). **Memory study** opens the saved attempts in the same workspace. On small screens use the navigation menu to switch views.
+
+To run the example, select **Guided review**, inspect the verified Entire checkpoint and approve the checks with a synthetic alias. Replay both patches. Look for the second shipment on the quiet patch. Inspect the correct fix and compare it to the **Convex reference** below the replay.
 
 After the replay, **Open in Reviews** checks the original history and starts a separate contract with all three observations. The suggested rules check status, receipt identity, shipment count and error count. The original guided verdict also checks ordered trace spans. The generic workspace checks only the rules its reviewer approves.
 
@@ -59,6 +61,7 @@ npx --no-install vite preview --mode pages --host 127.0.0.1 --port 4470 --strict
 With the preview running, open another terminal in this repository.
 
 ```sh
+npm run test:resources -- http://127.0.0.1:4470/decision-firewall/
 npm run test:landing -- http://127.0.0.1:4470/decision-firewall/
 npm run test:pages:browser -- http://127.0.0.1:4470/decision-firewall/
 npm run test:workspace -- http://127.0.0.1:4470/decision-firewall/

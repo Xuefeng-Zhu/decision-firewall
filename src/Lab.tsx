@@ -90,12 +90,9 @@ function ExerciseView({ item }: { item: Exercise }) {
       if (evidence.checkpoint !== item.checkpoint || evidence.id !== item.id)
         throw Error("Exercise mismatch");
       show(evidence);
-      if (matchMedia("(max-width:900px)").matches)
-        requestAnimationFrame(() =>
-          document
-            .querySelector(".lab-results")
-            ?.scrollIntoView({ block: "start" }),
-        );
+      const results = document.querySelector<HTMLElement>(".lab-results");
+      if (results && getComputedStyle(results).getPropertyValue("--stacked"))
+        requestAnimationFrame(() => results.scrollIntoView({ block: "start" }));
     } catch {
       fail(true);
     } finally {
@@ -151,7 +148,7 @@ function ExerciseView({ item }: { item: Exercise }) {
             {Object.entries(item.sources).map(([file, content]) => (
               <div key={file} className="lab-file">
                 <b>{file}</b>
-                <pre>{content}</pre>
+                <pre tabIndex={0}>{content}</pre>
               </div>
             ))}
           </details>
@@ -267,7 +264,7 @@ function ExerciseView({ item }: { item: Exercise }) {
                     : "Executed Git diff"}
                   <ChevronDown />
                 </summary>
-                <pre>
+                <pre tabIndex={0}>
                   {result.diff.split("\n").map((s, i) => (
                     <span
                       key={i}

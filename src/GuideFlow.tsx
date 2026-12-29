@@ -201,7 +201,7 @@ function InspectResult({ result, run }: { result: Result; run: Run }) {
             Inspect executed diff · {short(o.proposal.hash)}
             <ChevronDown />
           </summary>
-          <pre>{o.proposal.diff}</pre>
+          <pre tabIndex={0}>{o.proposal.diff}</pre>
           <small>
             Comparison {short(run.id)} · Trace {short(trace.id)}
           </small>

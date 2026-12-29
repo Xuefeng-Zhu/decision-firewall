@@ -301,7 +301,7 @@ export function Patches({
             {file ? "Show diff" : "Full file"}
           </button>
         </div>
-        <pre aria-label={file ? "Resulting file" : "Git diff"}>
+        <pre tabIndex={0} aria-label={file ? "Resulting file" : "Git diff"}>
           {lines.map((l, i) => (
             <span
               key={i}

@@ -8,12 +8,14 @@
   flex-wrap: wrap;
 }
 .study-switch {
-  margin: 14px 0 16px;
+  margin: 0 0 22px;
   border-bottom: 1px solid var(--border);
-  gap: 22px;
+  gap: 24px;
 }
 .study-switch button {
-  padding: 10px 0;
+  padding: 11px 0;
+  font-weight: 570;
+  color: var(--dim);
   border: none;
   border-radius: 0;
   border-bottom: 2px solid transparent;
@@ -40,7 +42,7 @@
   flex-basis: 100%;
 }
 .lab-menu {
-  margin: 16px 0;
+  margin: 0 0 16px;
 }
 .lab-menu button[aria-pressed="true"] {
   background: var(--tint);
@@ -91,7 +93,7 @@
   font-size: 11px;
   text-decoration: line-through;
 }
-.lab select {
+.df-research .lab select {
   display: block;
   max-width: 100%;
   width: 100%;
@@ -142,8 +144,9 @@
   color: var(--brand);
   margin-bottom: 9px;
 }
-@media (max-width: 900px) {
+@container study (max-width: 880px) {
   .lab-grid {
+    --stacked: 1;
     grid-template-columns: minmax(0, 1fr);
   }
   .lab-menu {
@@ -159,11 +162,11 @@
   .study-switch {
     gap: 14px;
   }
-  .lab select {
+  .df-research .lab select {
     font-size: 11px;
   }
 }
-@media (max-width: 470px) {
+@container study (max-width: 470px) {
   .lab-actions .primary {
     width: 100%;
   }

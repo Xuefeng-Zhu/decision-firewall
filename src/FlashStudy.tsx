@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   ChevronRight,
   Check,
@@ -221,12 +220,12 @@ function Detail({
                   messages.map((m) => (
                     <div key={m.role}>
                       <small>{m.role}</small>
-                      <pre>{m.content}</pre>
+                      <pre tabIndex={0}>{m.content}</pre>
                     </div>
                   ))
                 ) : tab === "Replies" ? (
                   <>
-                    <pre>
+                    <pre tabIndex={0}>
                       {call.content ||
                         "No patch · File read denied at the turn limit"}
                     </pre>
@@ -242,7 +241,7 @@ function Detail({
                 ) : row.diff ? (
                   <>
                     {row.panel === "modules" && (
-                      <pre className="flash-edits">
+                      <pre tabIndex={0} className="flash-edits">
                         {row.diff
                           .split("\n")
                           .filter(
@@ -266,7 +265,7 @@ function Detail({
                       open={row.panel === "routes"}
                     >
                       <summary>Full Git diff</summary>
-                      <pre>
+                      <pre tabIndex={0}>
                         {row.diff.split("\n").map((line, n) => (
                           <span
                             key={n}
@@ -346,40 +345,35 @@ export function FlashStudy({
     select(task);
     requestAnimationFrame(() => {
       const detail = document.querySelector<HTMLElement>(".flash-detail");
-      if (matchMedia("(max-width:950px)").matches) {
-        detail?.focus({ preventScroll: true });
-        detail?.scrollIntoView({ block: "start" });
+      if (detail && getComputedStyle(detail).getPropertyValue("--stacked")) {
+        detail.focus({ preventScroll: true });
+        detail.scrollIntoView({ block: "start" });
       } else if (detail && detail.getBoundingClientRect().top < 0)
         detail.scrollIntoView({ block: "start" });
     });
   }
   return (
-    <main className="wrap study flash-study">
-      <div className="intro">
+    <div className="study flash-study">
+      <div className="df-title">
         <div>
           <h1>Does the decision change the repair?</h1>
           <p>
-            Mistral 5 Flash · 22 saved cloud attempts · 11 synthetic incidents ·
-            One turn each
+            Compare 22 saved attempts on 11 synthetic incidents. Each pair
+            differs only by the business rule supplied to the model.
           </p>
         </div>
-        <div className="actions">
-          <button onClick={exit}>
-            <ArrowLeft /> Incident
-          </button>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() => refresh(true)}
-          >
-            {state === "verified" ? <ShieldCheck /> : <RotateCcw />}
-            {state === "checking"
-              ? "Rechecking…"
-              : state === "verified"
-                ? "22 attempts verified"
-                : "Recheck 22 attempts"}
-          </button>
-        </div>
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => refresh(true)}
+        >
+          {state === "verified" ? <ShieldCheck /> : <RotateCcw />}
+          {state === "checking"
+            ? "Rechecking…"
+            : state === "verified"
+              ? "22 attempts verified"
+              : "Recheck 22 attempts"}
+        </button>
       </div>
       {nav}
       <div role="status" className={state === "error" ? "problem" : "sr"}>
@@ -391,6 +385,9 @@ export function FlashStudy({
               ? "Checking study evidence…"
               : "Study loaded."}
       </div>
+      {state === "loading" && (
+        <div className="df-panel">Checking the saved study…</div>
+      )}
       {data && (
         <>
           <div className="flash-totals">
@@ -456,10 +453,9 @@ export function FlashStudy({
           <div className="flash-notes">
             <h2>What the comparison measures</h2>
             <p>
-              Each pair used the same incident. Only the recorded decision
-              changed. The model received the rule directly. This tests whether
-              the rule helped on these selected tasks. It does not test
-              retrieval or establish a general effect.
+              Mistral 5 Flash had one turn per attempt. We supplied the decision
+              directly, so these results only measure use of the rule on the
+              selected tasks. Retrieval accuracy remains untested.
             </p>
             <p>
               Each patch had to pass every business check. Call 5 attempted a
@@ -475,6 +471,6 @@ export function FlashStudy({
           </div>
         </>
       )}
-    </main>
+    </div>
   );
 }

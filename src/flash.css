@@ -1,3 +1,48 @@
+.df-research .study {
+  container: study / inline-size;
+  padding: 0;
+}
+.study .df-title {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.study .df-title p {
+  max-width: 66ch;
+}
+.study .card {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.study .card-head {
+  min-height: 52px;
+  padding: 12px 18px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.study .card-head small {
+  font-variant-numeric: tabular-nums;
+}
+.study .card-head h2 {
+  font-size: 16px;
+  font-weight: 620;
+}
+.study .flash-notes {
+  max-width: 78ch;
+  padding: 26px 0 0;
+}
+.study .study-grid > div,
+.study .flash-right {
+  min-width: 0;
+}
+.study .study-grid .pair {
+  scroll-margin-top: 16px;
+}
+.study .study-row {
+  grid-template-columns: minmax(0, 1fr) 84px 84px 15px;
+  gap: 10px;
+  padding-inline: 16px;
+}
 .flash-totals,
 .flash-grid,
 .flash-summary,
@@ -10,31 +55,34 @@
   margin-bottom: 16px;
 }
 .flash-summary {
-  grid-template-columns: 1.45fr 1fr 1fr;
-  align-items: center;
-  padding: 18px 22px;
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 18px 20px;
+  gap: 14px 24px;
 }
-.flash-summary h2 {
-  margin-bottom: 6px;
+.flash-summary > div:first-child {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  justify-content: space-between;
 }
 .flash-summary h2 svg {
   color: var(--brand);
 }
-.flash-summary small {
-  color: #585e74;
-}
 .flash-summary strong {
+  display: block;
   font-size: 29px;
-  letter-spacing: -0.06em;
-  line-height: 1.3;
   font-weight: 660;
+  line-height: 1.35;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
 }
 .flash-summary strong span {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 480;
   color: #565a70;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 .flash-summary .with strong {
   color: var(--brand);
@@ -57,11 +105,11 @@
   background: var(--brand);
 }
 .flash-grid {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: start;
 }
 .flash-line {
-  grid-template-columns: minmax(0, 1fr) 90px 72px 14px;
+  grid-template-columns: minmax(0, 1fr) 80px 60px 14px;
   gap: 8px;
   align-items: center;
   padding: 9px 18px;
@@ -138,13 +186,6 @@
 .flash-grid > section {
   scroll-margin-top: 12px;
 }
-.flash-detail .card-head {
-  min-height: 46px;
-  padding-inline: 20px;
-}
-.flash-detail h2 {
-  font-size: 18px;
-}
 .flash-rule {
   margin: 13px 0;
   padding: 12px 14px;
@@ -162,6 +203,7 @@
   margin-bottom: 5px;
 }
 .flash-rule code {
+  min-width: 0;
   font-size: 11px;
   margin-left: auto;
   overflow-wrap: anywhere;
@@ -240,9 +282,7 @@
   color: #51576a;
 }
 .flash-notes {
-  padding: 19px 2px;
   color: #52596c;
-  max-width: 95ch;
 }
 .flash-notes p {
   margin: 8px 0;
@@ -288,59 +328,86 @@
 .flash-back {
   display: none;
 }
-@media (max-width: 1140px) {
+@container study (max-width: 950px) {
   .flash-summary {
-    padding: 15px;
     gap: 12px;
+    padding: 15px;
   }
   .flash-summary h2 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .flash-line {
-    grid-template-columns: minmax(0, 1fr) 74px 56px 14px;
+    grid-template-columns: minmax(0, 1fr) 74px 54px 14px;
     padding-inline: 12px;
   }
+  .study .study-row {
+    grid-template-columns: minmax(0, 1fr) 72px 72px 12px;
+    gap: 7px;
+    padding-inline: 12px;
+  }
+  .study-row .score-ticks {
+    width: 36px;
+  }
+  .study-heading > div {
+    padding-inline: 16px;
+  }
 }
-@media (max-width: 950px) {
-  .flash-grid {
+@container study (max-width: 880px) {
+  .flash-grid,
+  .study-grid {
+    --stacked: 1;
     grid-template-columns: minmax(0, 1fr);
   }
-  .flash-summary {
+  .study-heading {
     grid-template-columns: 1fr 1fr;
   }
-  .flash-summary > div:first-child {
+  .study .metric.with {
+    border: none;
+  }
+  .study-heading .finding {
     grid-column: 1/-1;
+    margin-top: 16px;
   }
   .flash-back {
     display: flex;
     margin: 12px auto;
   }
+  .study .df-title h1 {
+    font-size: 28px;
+  }
 }
-@media (max-width: 640px) {
+@container study (max-width: 665px) {
+  .study .df-title {
+    flex-direction: column;
+    gap: 14px;
+  }
   .flash-totals {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .flash-summary {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 12px;
-  }
-  .flash-summary > div:first-child {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .flash-summary h2 {
-    margin: 0;
+    gap: 8px 16px;
+    padding: 14px;
   }
   .flash-summary strong {
     font-size: 23px;
   }
   .flash-summary small {
     font-size: 11px;
+  }
+}
+@container study (max-width: 460px) {
+  .study .study-row {
+    grid-template-columns: minmax(0, 1fr) 56px 52px 12px;
+    gap: 5px;
+    padding-inline: 9px;
+  }
+  .study-row .score-ticks {
+    width: 24px;
+    gap: 2px;
+  }
+  .study-row .study-score {
+    gap: 4px;
   }
   .flash-head,
   .flash-row,
@@ -359,7 +426,7 @@
     font-size: 11px;
     padding-inline: 1px;
   }
-  .flash-detail .card-head {
+  .study .card-head {
     padding-inline: 12px;
     flex-wrap: wrap;
   }
@@ -369,14 +436,6 @@
   .flash-checks dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 1px;
-  }
-  .flash-study .actions button {
-    padding-inline: 9px;
-    font-size: 12px;
-  }
-  .flash-study .actions {
-    gap: 6px;
-    flex-wrap: wrap;
   }
   .study .study-switch {
     gap: 3px;

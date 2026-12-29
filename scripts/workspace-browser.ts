@@ -158,11 +158,9 @@ async function visitGuidedReview(page: Page) {
   assert.match(await guide.innerText(), /HTTP 500.*DuplicateOrderError/);
   await page.keyboard.press("Escape");
   await guide.waitFor({ state: "hidden" });
-  await page
-    .getByRole("banner")
-    .getByRole("link")
-    .filter({ hasText: "Decision Firewall" })
-    .click();
+  const menu = page.getByRole("button", { name: "Navigation" });
+  if (await menu.isVisible()) await menu.click();
+  await page.locator('.df-side a[href="#reviews"]').click();
   await home(page).waitFor();
 }
 

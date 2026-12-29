@@ -1,10 +1,9 @@
 import { FlashStudy } from "./FlashStudy";
 import { Lab } from "./Lab";
-import { CloudOff } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
+  CloudOff,
   CircleCheck,
   CircleX,
   ChevronRight,
@@ -35,7 +34,7 @@ function Pair({ r, open }: { r: Row; open: () => void }) {
   const [memory, setMemory] = useState(false);
   const prompt = r.prompts[memory ? 1 : 0];
   return (
-    <aside className="card pair">
+    <aside className="card pair" tabIndex={-1} aria-label="Saved incident">
       <div className="card-head">
         <h2>
           <FlaskConical />
@@ -74,7 +73,7 @@ function Pair({ r, open }: { r: Row; open: () => void }) {
           <small>System</small>
           <p>{prompt.system}</p>
           <small>User</small>
-          <pre>{prompt.user}</pre>
+          <pre tabIndex={0}>{prompt.user}</pre>
         </details>
         <h3>Generated merge patches</h3>
         {(["without", "with"] as const).map((side) => {
@@ -145,7 +144,7 @@ export function Study({ exit }: { exit: () => void }) {
   const [view, setView] = useState<"flash" | "saved" | "lab">("flash");
   const lab = view === "lab";
   const nav = (
-    <nav className="study-switch" aria-label="Study views">
+    <div className="study-switch" role="group" aria-label="Study views">
       <button aria-pressed={view === "flash"} onClick={() => setView("flash")}>
         Mistral 5 Flash
       </button>
@@ -155,13 +154,23 @@ export function Study({ exit }: { exit: () => void }) {
       <button aria-pressed={lab} onClick={() => setView("lab")}>
         Multi-file repair lab
       </button>
-    </nav>
+    </div>
   );
   const [data, set] = useState<Data>();
   const [id, select] = useState("confirm");
   const [audits, count] = useState(0);
   const [busy, start] = useState(true);
   const [error, fail] = useState(false);
+  function selectIncident(id: string) {
+    select(id);
+    requestAnimationFrame(() => {
+      const detail = document.querySelector<HTMLElement>(".study-grid .pair");
+      if (detail && getComputedStyle(detail).getPropertyValue("--stacked")) {
+        detail.focus({ preventScroll: true });
+        detail.scrollIntoView({ block: "start" });
+      }
+    });
+  }
   async function refresh() {
     start(true);
     fail(false);
@@ -177,18 +186,12 @@ export function Study({ exit }: { exit: () => void }) {
   useEffect(() => {
     if (view === "saved" && !data) void refresh();
   }, [view]);
-  useEffect(() => {
-    document.title = "Decision Firewall · Memory study";
-    return () => {
-      document.title = "Decision Firewall · Incident review";
-    };
-  }, []);
   if (view === "flash")
     return <FlashStudy nav={nav} exit={exit} lab={() => setView("lab")} />;
   const row = data?.rows.find((r) => r.id === id);
   return (
-    <main className="wrap study">
-      <div className="intro">
+    <div className="study">
+      <div className="df-title">
         <div>
           <h1>{lab ? "Repair two modules" : "Does decision memory help?"}</h1>
           <p>
@@ -197,22 +200,16 @@ export function Study({ exit }: { exit: () => void }) {
               : "Saved v2 study · Qwen2.5 0.5B · Eight synthetic incidents · One attempt per condition"}
           </p>
         </div>
-        <div className="actions">
-          <button onClick={exit}>
-            <ArrowLeft />
-            Incident
+        {!lab && (
+          <button className="primary" disabled={busy} onClick={refresh}>
+            <RotateCcw />
+            {busy
+              ? "Checking…"
+              : audits > 1
+                ? "Records verified"
+                : "Verify records"}
           </button>
-          {!lab && (
-            <button className="primary" disabled={busy} onClick={refresh}>
-              <RotateCcw />
-              {busy
-                ? "Checking…"
-                : audits > 1
-                  ? "Records verified"
-                  : "Verify records"}
-            </button>
-          )}
-        </div>
+        )}
       </div>
       {nav}
       {lab ? (
@@ -292,15 +289,7 @@ export function Study({ exit }: { exit: () => void }) {
                           key={r.id}
                           className="study-row"
                           aria-pressed={r.id === id}
-                          onClick={() => {
-                            select(r.id);
-                            if (matchMedia("(max-width: 980px)").matches)
-                              requestAnimationFrame(() =>
-                                document
-                                  .querySelector(".pair")
-                                  ?.scrollIntoView({ block: "start" }),
-                              );
-                          }}
+                          onClick={() => selectIncident(r.id)}
                         >
                           <span>{r.title}</span>
                           <Scores value={r.withoutPassed} max={r.checks} />
@@ -340,6 +329,6 @@ export function Study({ exit }: { exit: () => void }) {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

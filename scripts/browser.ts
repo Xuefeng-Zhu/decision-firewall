@@ -92,7 +92,7 @@ try {
   };
   await page.goto(base + "/#incident");
   await see("Order confirmation fails on retry");
-  assert.equal(await page.title(), "Decision Firewall · Incident review");
+  assert.equal(await page.title(), "Guided review · Decision Firewall");
   await see(engine + " local");
   if (process.argv.includes("--guide")) {
     const { testGuide } = await import("./guide-test.ts");

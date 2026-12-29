@@ -35,9 +35,17 @@ import { ContractForm, EvidenceForm, ErrorNote, explain } from "./ReviewEditor";
 import { Report, Library, Score } from "./Report";
 import { Modal, stamp } from "./ui";
 
+import "./v2.css";
+import "./resources.css";
+
+const IncidentReview = lazy(() => import("./IncidentReview"));
+const Study = lazy(() => import("./Study").then((m) => ({ default: m.Study })));
 const Teams = lazy(() => import("./Teams").then((m) => ({ default: m.Teams })));
 const repo = "https://github.com/Xuefeng-Zhu/decision-firewall";
 const titles: Record<string, string> = {
+  incident: "Guided review",
+  guided: "Guided review",
+  study: "Memory study",
   teams: "Teams",
   join: "Invitation",
   reviews: "Reviews",
@@ -106,11 +114,16 @@ function Sidebar({ page, count }: { page: string; count: number }) {
           <BookOpen />
           Integration guide
         </a>
-        <a href="#guided">
+        <a
+          href="#guided"
+          aria-current={
+            page === "guided" || page === "incident" ? "page" : undefined
+          }
+        >
           <GitCompareArrows />
           Guided review
         </a>
-        <a href="#study">
+        <a href="#study" aria-current={page === "study" ? "page" : undefined}>
           <Atom />
           Memory study
         </a>
@@ -522,8 +535,9 @@ function Guide() {
             name and hashes are not proof of identity.
           </p>
           <p>
-            The <a href="#guided">guided order review</a> is separate. Choose
-            Open in Reviews after a replay to check its observations here.
+            The <a href="#guided">guided order review</a> uses a synthetic
+            order. After a replay, choose <strong>Open in Reviews</strong> to
+            bring the observations into a new contract.
           </p>
         </section>
         <section className="df-panel df-stack">
@@ -611,20 +625,16 @@ function Guide() {
   );
 }
 
-export function Workbench({
-  route,
-  incoming,
-}: {
-  route: string;
-  incoming?: Seed;
-}) {
+export function Workbench({ route }: { route: string }) {
   const [page, id, runId] = route.split("/");
+  const incident = page === "incident" || page === "guided";
+  const resource = incident || page === "study";
   const inTeams = page === "teams" || page === "join";
   const [files, setFiles] = useState<CaseFile[]>([]),
     [ready, setReady] = useState(false),
     [error, fail] = useState(""),
     [invalid, warn] = useState(0);
-  const [seed, setSeed] = useState<Seed | undefined>(incoming),
+  const [seed, setSeed] = useState<Seed>(),
     [pending, hold] = useState<{ id: string; seed: Seed }>();
   const file = files.find((f) => f.id === id);
   useEffect(() => {
@@ -658,6 +668,20 @@ export function Workbench({
   }
   function content() {
     if (page === "guide") return <Guide />;
+    if (resource)
+      return (
+        <Suspense fallback={<p role="status">Opening {title}…</p>}>
+          {incident ? (
+            <IncidentReview guided={page === "guided"} start={start} />
+          ) : (
+            <Study
+              exit={() => {
+                location.hash = "incident";
+              }}
+            />
+          )}
+        </Suspense>
+      );
     if (inTeams)
       return (
         <Suspense fallback={<p role="status">Loading team tools…</p>}>
@@ -764,18 +788,39 @@ export function Workbench({
             )}
             <b>{title}</b>
           </div>
-          {!inTeams && (
-            <a href="#guide">
-              <Database />
-              Stored locally
+          {resource ? (
+            <a
+              className="df-resource-home"
+              aria-label="Back to reviews"
+              href="#reviews"
+            >
+              <FolderOpen />
+              Reviews
+            </a>
+          ) : (
+            !inTeams && (
+              <a href="#guide">
+                <Database />
+                Stored locally
+              </a>
+            )
+          )}
+          {!resource && (
+            <a className="df-mobile-guide" href="#guided">
+              Guided review
+              <ArrowRight />
             </a>
           )}
-          <a className="df-mobile-guide" href="#guided">
-            Guided review
-            <ArrowRight />
-          </a>
         </div>
-        <main className="df-main" key={route}>
+        <main
+          className={
+            resource
+              ? "df-main df-resource " +
+                (incident ? "df-incident" : "df-research")
+              : "df-main"
+          }
+          key={incident ? "incident" : route}
+        >
           {invalid > 0 && (
             <ErrorNote>
               {invalid} saved reviews could not be verified and were left
