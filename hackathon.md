@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T17:16:55Z
+- **Last updated:** 2026-12-29T18:11:21Z
 
 ## Partner evidence
 
@@ -28,7 +28,7 @@
 Built a local review flow from a checkpoint summary to an approved contract, a three-way replay and an exportable verdict (`src/main.tsx`, `src/Review.tsx`, `shared/verify.ts`).
 The quiet patch returned success and created two shipments. Only receipt reuse passed all three business checks and the trace requirement.
 Verified 31 application tests, six local Convex tests, and browser flows against both stores (`tests/`, `scripts/browser.ts`, `docs/verification.md`).
-Times come from local file metadata and saved evidence because the new repository has no commits.
+Times come from local file metadata and saved evidence because this first session preceded the initial commit.
 
 ### 2026-12-29 - working tree
 
@@ -63,3 +63,9 @@ A local replay exposed inconsistent timing in very short spans. The Node harness
 Published the source on GitHub and the browser demo on GitHub Pages. The published files matched an offline rebuild of the source commit (`docs/pages.md`).
 Three isolated tabs on the live site ran four comparisons with 12 distinct Sentry Browser SDK traces. All four exports passed independent verification. Eleven automated accessibility scans found no violations (`scripts/pages-browser.ts`, `scripts/verify.ts`).
 GitHub Pages serves a read-only Convex reference. New approvals stay in the tab. No hosted Convex deployment, hosted Sentry ingestion or model inference is connected to the site.
+
+### 2026-12-29 - 562c210
+
+Published a narrated 100-second walkthrough of the approved rule, two repairs and the separate Mistral study. The build verifies the video and subtitle hashes before publishing them together (`scripts/pages-assets.mjs`, `docs/v4/film/`).
+The build checked all 27 repair combinations and read the same approved replay back from a fresh local Convex instance. All 26 public assets matched the build (`scripts/pages-data.ts`, `docs/pages.md`).
+Repeated the public desktop and mobile-width review. Four runs produced 12 distinct Sentry SDK traces. The study rechecked 22 attempts and the 11 automated accessibility scans passed (`scripts/pages-browser.ts`).

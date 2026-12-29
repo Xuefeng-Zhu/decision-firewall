@@ -1,37 +1,38 @@
-# Decision Firewall release draft
+# Decision Firewall · Build Break Week 3
 
-The public demo runs in the browser. Contest submission and social sharing remain pending.
+[Open the entry form](https://buildbreak.sh/submit) · [Readiness checklist](submission.md) · [Build log](../hackathon.md)
 
-## Entry copy
+## Entry fields
 
-**Title** Decision Firewall
+| Form field | Value |
+| --- | --- |
+| App name | Decision Firewall |
+| One-line summary | Two patches stop the same Sentry error. One ships an order twice. Decision Firewall replays both against a rule from Entire and checks receipts and shipments against an approved contract in Convex. |
+| Live URL | https://xuefeng-zhu.github.io/decision-firewall/ |
+| Public GitHub repo | https://github.com/Xuefeng-Zhu/decision-firewall |
+| App image | [One order, two shipments](v4/film/poster.png) · 1920 × 1080 PNG · 686,969 bytes |
+| Demo video link | https://youtu.be/A-WxZ7Lu1vY |
+| Built with | Convex, Entire, Sentry |
 
-**Public demo** [Decision Firewall](https://xuefeng-zhu.github.io/decision-firewall/) · [Repository](https://github.com/Xuefeng-Zhu/decision-firewall)
+The [narrated walkthrough](https://youtu.be/A-WxZ7Lu1vY) runs 1 minute 40 seconds. [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v4/film/decision-firewall.srt) · [Chapters and verification](v4/film/README.md)
 
-**Short description** Replay a checkout error against a business rule from Entire. Compare fresh Sentry traces and shipment rows with a verified Convex reference.
+## Judge walkthrough
 
-**Summary**
+1. **Reproduce the incident.** Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/). The first confirmation created a shipment, but the customer never got the response. A retry now throws a duplicate order error.
+2. **Review the earlier decision.** Verify the [Entire checkpoint](provenance/README.md). A reviewer approves three tests for a retry with the same key. Return HTTP 200, reuse the original receipt and store exactly one shipment.
+3. **Compare the two authored repairs.** Both silence the exception. The [quiet patch](https://youtu.be/A-WxZ7Lu1vY?t=40) passes one check and creates a second shipment. The [correct fix](https://youtu.be/A-WxZ7Lu1vY?t=50) passes all three, and the trace records receipt reuse. The reviewer chooses what to ship.
+4. **Inspect a separate experiment.** In [Memory study](https://xuefeng-zhu.github.io/decision-firewall/#study), select **Bike usage report**. Read the two diffs under **Patches**. Compare how each one rounds a 22-minute ride under **Checks**. Choose **Recheck 22 attempts** to replay the saved results.
 
-> Two patches make the same checkout error disappear. One ships the order twice.
->
-> Decision Firewall connects a real Entire checkpoint to a handler written later in a synthetic shop. A reviewer approves the retry rule. Local Convex keeps that version and the replay evidence. The public demo compares a fresh browser run with the published Convex export. Both authored patches return HTTP 200 with zero Sentry exceptions. Independent checks catch the second shipment. Only one patch returns the original receipt, leaves a single shipment and records receipt reuse in the trace.
->
-> We also tested whether supplying the earlier decision helped Mistral 5 Flash on 11 synthetic tasks. Without the rule, 2 of 8 route configurations and 0 of 3 two-file edits passed every check. With the rule, 8 of 8 and 3 of 3 passed. One denied read produced no patch and counted as a failure. The order retry passed both ways. Inspect the prompts, outputs and tests for every pair offline. These small, selected groups cannot establish a general success rate.
+The recorded Node app writes approvals and replay evidence to a local [Convex ledger](../convex/ledger.ts). The public site executes the handlers in the browser and checks fresh [Sentry SDK traces](../hosted/observe.ts) against a reference verified by Convex at build time. It keeps new approvals in the tab. Both SDK transports use memory. [Execution and storage details](pages.md)
 
-**Demo** [Watch the walkthrough](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Jump to the Mistral study](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=62) · [Captions](v4/film/decision-firewall.srt) · [Recording notes](v4/film/README.md) · [Replay evidence](v4/film/evidence.json) · [Study screenshot](v4/screenshots/study.png)
+## What the study measured
 
-**Evidence** [Entire history](provenance/README.md) · [Git proposals](proposals.md) · [Sentry SDK capture](sentry.md) · [Convex ledger](../convex/ledger.ts) · [Mistral method](../study/flash/README.md) · [All attempts](../study/flash/run/report.json) · [Verification](v4/verification.md)
+We gave Mistral 5 Flash each of 11 selected synthetic tasks twice. One prompt in each pair included the earlier rule. Without it, 2 of 8 route configurations and 0 of 3 two-file edits passed all checks. With it, 8 of 8 and 3 of 3 passed. A denied read produced no patch and counted as a failure. The order retry passed in both conditions. These small groups test the effect of supplying the rule directly. They cannot establish retrieval quality or a general repair rate.
 
-**How to judge it** Open **Guided review** and inspect the second shipment. Then open **Memory study** and select **Bike usage report**. Compare the two rounding rules under **Patches** and inspect the 22-minute test under **Checks**. Choose **Recheck 22 attempts** to reproduce the results without model access.
-
-**Earlier results** The [v2 Qwen study](experiment.md) used different settings. The [v3 DeepSeek preflight](v3/cloud.md) stopped before any scored attempt. Neither contributes to the Mistral counts.
+[Method and uncertainty](../study/flash/README.md) · [All attempts](../study/flash/run/report.json) · [Order evidence](v4/film/evidence.json) · [Credits](../README.md#related-work)
 
 ## Social draft
 
-> The alert stopped. The order shipped twice. Decision Firewall checks a repair against the original business decision, then shows you the receipt, the trace and the shipment rows. You can also inspect 22 Mistral 5 Flash attempts to see when supplying the rule changed the outcome.
+> Both patches stopped the alert. One shipped the order twice. Try Decision Firewall and see which repair preserves the original receipt. Built for Build Break with Convex, Entire and Sentry. https://xuefeng-zhu.github.io/decision-firewall/
 
-Add reviewed links and verify the Convex, Entire and Sentry mentions before sharing. Retain the [related-work credits](../README.md#related-work).
-
-## Before entering
-
-Check [entry availability and eligibility](submission.md). The [browser demo](pages.md) uses the verified local Convex export and stores new reviews within the tab. The [recorded walkthrough](v4/film/README.md) shows the local Node and Convex workflow. Keep both modes clear in any public description. Submission and social posting are separate decisions.
+Attach the [finished demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) and tag the official Convex, Entire and Sentry accounts on the chosen platform. This is a draft.

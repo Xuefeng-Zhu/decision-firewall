@@ -1,24 +1,31 @@
 # Build Break Week 3 readiness
 
-**Release status** · The public repository, HTTPS demo and captioned video are live. No contest submission has been made.
+**Project ready for review.** [Entry fields](release.md) · [Live app](https://xuefeng-zhu.github.io/decision-firewall/) · [Watch the demo](https://youtu.be/A-WxZ7Lu1vY) · [Official submission form](https://buildbreak.sh/submit)
 
-Checked [Build Break](https://buildbreak.sh/) and [Convex’s official event listing](https://luma.com/convex-h7da) on December 29, 2026 UTC. The live prize panel listed Sentry's Alpha Industries jacket. The published stack rule requires Convex and at least one partner. Sentry and Entire both appear on the partner list. No separate Sentry-only judging condition was found in those rules.
+Week 3 closes **Sunday, January 3, 2027 at 11:59 PM Pacific** (January 4 at 07:59 UTC). Each person or team may enter one app this week. The form allows edits until closing and sends an edited entry back for review.
 
-Week 3 runs December 28, 2026 through **Sunday, January 3, 2027 at 11:59 PM Pacific** (January 4, 07:59 UTC). One app per person or team that week. Entries must be new for the event. Solo builders and teams of two are eligible subject to the organizer’s age, employment and location restrictions. Confirm eligibility and weekly entry status before any submission.
+## Project checklist
 
-| Item | Status | Evidence or next step |
-| --- | --- | --- |
-| New project | Ready | Separate project created during Week 3 with synthetic data |
-| Convex and at least one partner | Local Convex verified at build time | [Convex ledger](../convex/ledger.ts), [Sentry SDK capture](../server/telemetry.ts), [verified Entire history](provenance/README.md) |
-| Reproducible review | Tested locally and online | [Runbook](../README.md), [recorded comparison](v4/film/evidence.json) and [verification](v4/verification.md) |
-| Mistral 5 Flash evidence | [Browser recheck](https://xuefeng-zhu.github.io/decision-firewall/#study) | [Method](../study/flash/README.md) and [22 attempts](../study/flash/run/report.json). Run `npm run audit:flash` and `npm run test:flash` offline |
-| Demo materials | Video live, entry drafted | [Walkthrough](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4), [recording notes](v4/film/README.md), [study screenshot](v4/screenshots/study.png) and [entry copy](release.md) |
-| Root build log | Committed | [hackathon.md](../hackathon.md) at repository root |
-| Public GitHub repository | Public | [Xuefeng-Zhu/decision-firewall](https://github.com/Xuefeng-Zhu/decision-firewall) |
-| Public live URL | Verified on desktop and at 320px | [GitHub Pages](https://xuefeng-zhu.github.io/decision-firewall/) · [Execution and storage](pages.md) |
-| Eligibility, registration and entry availability | Unverified | Confirm the event requirements and weekly entry status before entering |
-| Submission and social sharing | Pending | No submission, registration or social post was attempted |
+| Requirement | Evidence |
+| --- | --- |
+| New project | Decision Firewall began during Week 3. The [build log](../hackathon.md) records the work and its scope. |
+| Public source and live URL | [GitHub repository](https://github.com/Xuefeng-Zhu/decision-firewall) and [GitHub Pages](https://xuefeng-zhu.github.io/decision-firewall/) with a working Guided review |
+| Convex and at least one partner | [Local Convex schema](../convex/schema.ts) and [mutations](../convex/ledger.ts), [Entire decision history](provenance/README.md) and [Sentry SDK capture](sentry.md) |
+| Build log | [hackathon.md](../hackathon.md) at the repository root |
+| App name and one-line summary | [Ready to copy](release.md#entry-fields) within the 80 and 280 character limits |
+| Gallery image, optional | [Wide PNG](v4/film/poster.png) under the form’s 5 MB limit |
+| Video, optional | [YouTube link](https://youtu.be/A-WxZ7Lu1vY) with English narration and captions. The film runs 1:40 within the three-minute limit. Use the YouTube link for this field. |
+| Reproducibility | [Live browser checks](pages.md#live-verification-on-december-29-2026), [order export](v4/film/evidence.json) and [65 checks on 22 saved attempts](../study/flash/run/report.json) |
 
-Confirm registration and eligibility before entering. The [submission page](https://buildbreak.sh/submit) accepts the app URL and public repository. The event instructions also request a social post tagging Convex and relevant partners. These actions remain outside the local build.
+The [official event](https://luma.com/convex-h7da) and [Build Break FAQ](https://buildbreak.sh/#faq) were checked on December 29, 2026. The [weekly prize](https://buildbreak.sh/#week-3) features Sentry. The published stack requirement is Convex plus at least one partner. The materials describe the exact roles of all three tools so judges can evaluate the implementation.
 
-The site executes the handlers in each tab with the Sentry Browser SDK. The build verifies a fixed reference with local Convex. The Node version stores fresh reviews in local Convex. Both Sentry transports capture in memory. Hosted delivery remains unverified and requires separate authorization for a dedicated development project. The synthetic Entire histories and Mistral records can be audited locally. The [earlier Qwen study](experiment.md) and [unsent DeepSeek tasks](v3/cloud.md) remain separate from the Mistral results.
+The [Pages build](../scripts/pages-data.ts) loads a reference into a disposable local Convex backend, validates the contract and replay and reads them back. The hosted browser app compares new in-tab results to that reference. The local Node app writes reviews to Convex. Sentry SDK data stays in memory. No hosted Convex database, hosted Sentry ingestion or fresh model inference is required to try the demo.
+
+## Entrant checks
+
+- At least one team member needs to register on [Luma](https://luma.com/convex-h7da) and sign in to [Build Break](https://buildbreak.sh/). Check [the profile](https://buildbreak.sh/profile) for an existing Week 3 entry.
+- Confirm the organizer’s eligibility terms before entering, including age 18 or older, location, employment and immediate-family restrictions. Enter solo or with one teammate.
+- Use the [official form](https://buildbreak.sh/submit) and verify that the profile shows the saved entry. Registration alone does not enter the project.
+- The organizers also ask entrants to share on X or LinkedIn and tag Convex and the partners used. A [draft](release.md#social-draft) is available.
+
+The project checklist records technical readiness. It does not certify personal eligibility, submission or organizer acceptance.

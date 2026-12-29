@@ -1,6 +1,6 @@
 # Browser demo
 
-[Start a review](https://xuefeng-zhu.github.io/decision-firewall/) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the 1:50 walkthrough](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+[Start a review](https://xuefeng-zhu.github.io/decision-firewall/) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 1:40 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
 
 Select **Guided review**, inspect the verified Entire checkpoint and approve the checks with a synthetic alias. Replay both patches. Look for the second shipment on the quiet patch. Inspect the correct fix and compare it to the **Convex reference** below the replay.
 
@@ -38,11 +38,13 @@ With the preview running, open another terminal in this repository.
 npm run test:pages:browser -- http://127.0.0.1:4408/decision-firewall/
 ```
 
-The build verifies the studies and the exhaustive Git matrix, writes temporary inputs under `hosted/generated/`, then produces `dist-pages/`. Only that output belongs on the `gh-pages` branch. It includes third-party notices, a captioned MP4 and an SRT file. The local server, database files, CLI logs and private session files stay off the site. To take the demo offline, unpublish the site in the repository's Pages settings.
+The build verifies the studies and the exhaustive Git matrix, writes temporary inputs under `hosted/generated/`, then produces `dist-pages/`. Only that output belongs on the `gh-pages` branch. It includes third-party notices, a narrated MP4 and its matching English SRT file. The local server, database files, CLI logs and private session files stay off the site. To take the demo offline, unpublish the site in the repository's Pages settings.
 
 ## Live verification on December 29, 2026
 
-The [source commit](https://github.com/Xuefeng-Zhu/decision-firewall/commit/4727a4281cde24a0b78feed25bdd01a3dddb41dc) produced [this Pages tree](https://github.com/Xuefeng-Zhu/decision-firewall/tree/ed56ec32987cc7aaaf8f8f270795c160ce8f13ff). Rebuilding from a clean Git archive with the offline npm cache reproduced all 27 files. The 26 web assets served over HTTPS matched the build byte for byte. The remaining file, `.nojekyll`, is a publishing directive.
+The [narrated release](https://github.com/Xuefeng-Zhu/decision-firewall/tree/562c210a3a47cddf3db4c0f2c688094164afae52) replaced only the video and subtitle track. All 26 served files matched the rebuilt site byte for byte. Chrome played the [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) at 1920 × 1080 with a duration of 100.011 seconds including AAC padding. The [YouTube version](https://youtu.be/A-WxZ7Lu1vY) has the same narration, custom thumbnail and timed English captions. See the [film notes](v4/film/README.md) for hashes and chapters.
+
+The original [source commit](https://github.com/Xuefeng-Zhu/decision-firewall/commit/4727a4281cde24a0b78feed25bdd01a3dddb41dc) produced [this Pages tree](https://github.com/Xuefeng-Zhu/decision-firewall/tree/ed56ec32987cc7aaaf8f8f270795c160ce8f13ff). Rebuilding from a clean Git archive with the offline npm cache reproduced all 27 files. The 26 web assets served over HTTPS matched the build byte for byte. The remaining file, `.nojekyll`, is a publishing directive.
 
 ```sh
 npm run test:pages:browser -- https://xuefeng-zhu.github.io/decision-firewall/

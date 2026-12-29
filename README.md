@@ -1,12 +1,22 @@
 # Decision Firewall
 
-A checkout service loses the response to an order confirmation. The customer tries again. Two candidate fixes return HTTP 200 with no Sentry exception. **One creates a second shipment.** Decision Firewall lets a reviewer decide what a repair must preserve, replay the incident, and check the outcome against that approved decision.
+**Two patches stop the same Sentry error. One ships the order twice.**
 
-[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [Explore the study](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Watch the 1:50 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Recording notes](docs/v4/film/README.md) · [Verify the recorded replay](docs/v4/film/evidence.json) · [Live test results](docs/pages.md#live-verification-on-december-29-2026)
+[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
 
-Start at [01:02 in the demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=62) to see the paired study. For a guided tour of the original order incident, start at the beginning.
+[![Play Decision Firewall. One order, two shipments.](docs/v4/film/poster.png)](https://youtu.be/A-WxZ7Lu1vY)
 
-**Try it in a minute.** Open **Guided review**, use a synthetic alias and replay the patches. Look for a second shipment despite zero errors. The browser runs the three handlers and captures fresh Sentry SDK traces in memory. The **Convex reference** comes from a real local Convex deployment during the build. Your reviews stay in the tab. [See what runs where](docs/pages.md).
+A customer retries a confirmation after the first response gets lost. An earlier decision in Entire says the retry must return the same receipt and leave exactly one shipment. Decision Firewall turns that decision into checks a reviewer approves, then replays both proposed fixes against the same order.
+
+[00:20 · Inspect the decision](https://youtu.be/A-WxZ7Lu1vY?t=20) · [00:45 · Find the second shipment](https://youtu.be/A-WxZ7Lu1vY?t=45) · [01:00 · Compare Mistral repairs](https://youtu.be/A-WxZ7Lu1vY?t=60) · [01:20 · See the results](https://youtu.be/A-WxZ7Lu1vY?t=80)
+
+## Try the review in a minute
+
+1. Open **Guided review**, inspect the Entire checkpoint and approve the three checks with a synthetic alias.
+2. Replay both patches. They both return HTTP 200 with zero Sentry exceptions. Compare the receipt IDs and count the shipments.
+3. Inspect **Correct fix**. The original receipt, one shipment and the `receipt.reuse` span explain why this patch passes. The reviewer decides what to ship.
+
+The video shows the local Node app with a real local Convex ledger. The public demo runs the handlers in your tab, captures fresh Sentry SDK traces in memory and compares results with a verified Convex export. Your reviews stay in that tab. [Where each step runs](docs/pages.md) · [Recording and checksums](docs/v4/film/README.md) · [Replay evidence](docs/v4/film/evidence.json) · [Live verification](docs/pages.md#live-verification-on-december-29-2026)
 
 ## Does the recorded decision help?
 
