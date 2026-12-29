@@ -133,14 +133,43 @@ async function review(width: number, height: number) {
         document.querySelector<HTMLVideoElement>("dialog[open] video");
       return player && player.currentTime > 0 && player.videoWidth > 0;
     });
-    await page.waitForFunction(
-      () => document.querySelector("video")?.textTracks[0]?.cues?.length === 20,
-    );
-    const source = await video.evaluate((v: HTMLVideoElement) => {
+    const movie = await video.evaluate(async (v: HTMLVideoElement) => {
       v.pause();
-      return v.currentSrc;
+      // The new master already has visible English subtitles. Load its optional
+      // track without displaying another set over the video.
+      const track = v.textTracks[0];
+      const defaultTrack = v.querySelector("track")!.default;
+      if (track.mode === "disabled") track.mode = "hidden";
+      const srt = await fetch(new URL("demo.srt", v.currentSrc));
+      if (!srt.ok) throw new Error("Missing downloadable subtitles");
+      return {
+        source: v.currentSrc,
+        seconds: Math.round(v.duration),
+        defaultTrack,
+        cues: (await srt.text()).split(" --> ").length - 1,
+      };
     });
-    assert.equal(source, new URL("demo.mp4", base).href);
+    assert.equal(movie.source, new URL("demo.mp4", base).href);
+    assert([100, 130].includes(movie.seconds));
+    assert.equal(movie.defaultTrack, movie.seconds === 100);
+    assert.equal(
+      await watch.locator("span").textContent(),
+      movie.seconds === 130 ? "2:10" : "1:40",
+    );
+    assert.equal(movie.cues, movie.seconds === 130 ? 26 : 20);
+    await page.waitForFunction(
+      (expected) =>
+        document.querySelector("video")?.textTracks[0]?.cues?.length ===
+        expected,
+      movie.cues,
+    );
+    const watchUrl = await dialog.getByRole("link").getAttribute("href");
+    assert.equal(
+      watchUrl,
+      movie.seconds === 130
+        ? "https://youtu.be/JkhZpWntfMk"
+        : "https://youtu.be/A-WxZ7Lu1vY",
+    );
     await inspect(page, "demo");
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
@@ -212,6 +241,12 @@ async function review(width: number, height: number) {
       .waitFor();
     assert.equal(page.url(), base.href + "#reviews");
     if (width === 1440) {
+      assert.equal(
+        await page
+          .getByRole("link", { name: "Watch video" })
+          .getAttribute("href"),
+        watchUrl,
+      );
       await page.getByRole("link", { name: "Decision Firewall home" }).click();
       await hero.waitFor();
       await page.getByRole("button", { name: "Research", exact: true }).click();

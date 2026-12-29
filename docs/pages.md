@@ -1,6 +1,6 @@
 # Browser workspace and guided review
 
-[Homepage](https://xuefeng-zhu.github.io/decision-firewall/) · [Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 1:40 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+[Homepage](https://xuefeng-zhu.github.io/decision-firewall/) · [Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 2:10 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
 
 ## Try the recorded example
 
@@ -49,6 +49,8 @@ Use synthetic data only. The guided example survives refresh within the tab. Clo
 
 ## Rebuild and test
 
+A clean checkout includes the earlier 1:40 offline walkthrough. For the current [2:10 film](v5/film/README.md), fetch its verified media pair before building. The application works offline with either version.
+
 Install the [local prerequisites](convex.md) and Chrome. From the repository root run
 
 ```sh
@@ -72,7 +74,7 @@ The build verifies the studies and the exhaustive Git matrix, writes temporary i
 
 ## Live verification on December 29, 2026
 
-The [narrated release](https://github.com/Xuefeng-Zhu/decision-firewall/tree/562c210a3a47cddf3db4c0f2c688094164afae52) replaced only the video and subtitle track. All 26 served files matched the rebuilt site byte for byte. Chrome played the [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) at 1920 × 1080 with a duration of 100.011 seconds including AAC padding. The [YouTube version](https://youtu.be/A-WxZ7Lu1vY) has the same narration, custom thumbnail and timed English captions. See the [film notes](v4/film/README.md) for hashes and chapters.
+The [narrated release](https://github.com/Xuefeng-Zhu/decision-firewall/tree/562c210a3a47cddf3db4c0f2c688094164afae52) replaced only the video and subtitle track. All 26 served files matched the rebuilt site byte for byte. Chrome played the [earlier MP4](v4/film/decision-firewall.mp4) at 1920 × 1080 with a duration of 100.011 seconds including AAC padding. The [YouTube version](https://youtu.be/A-WxZ7Lu1vY) has the same narration, custom thumbnail and timed English captions. See the [film notes](v4/film/README.md) for hashes and chapters.
 
 The original [source commit](https://github.com/Xuefeng-Zhu/decision-firewall/commit/4727a4281cde24a0b78feed25bdd01a3dddb41dc) produced [this Pages tree](https://github.com/Xuefeng-Zhu/decision-firewall/tree/ed56ec32987cc7aaaf8f8f270795c160ce8f13ff). Rebuilding from a clean Git archive with the offline npm cache reproduced all 27 files. The 26 web assets served over HTTPS matched the build byte for byte. The remaining file, `.nojekyll`, is a publishing directive.
 
@@ -97,6 +99,6 @@ The public workspace test now checks both Teams layouts at 1440 and 320 pixels. 
 
 ## Homepage release checks
 
-The [homepage test](../scripts/landing-browser.ts) checks both patches against the recorded order, the research counts against the saved study, video playback with all 20 caption cues, navigation and keyboard dismissal. It includes 14 automated accessibility scans across 1440, 375 and 320 CSS pixels.
+The [homepage test](../scripts/landing-browser.ts) checks both patches against the recorded order, the research counts against the saved study, video playback with all caption cues (26 for the current version, 20 for the archive), navigation and keyboard dismissal. It includes 14 automated accessibility scans across 1440, 375 and 320 CSS pixels.
 
 During release testing, 2 of 300 local browser replays gave an inconclusive verdict for the correct fix. The end of the lookup span appeared about 0.24 microseconds after the start of receipt reuse. The [browser adapter](../hosted/observe.ts) now timestamps every boundary using the [same monotonic clock](../shared/span-time.ts) as the Node adapter. The verifier still rejects any overlap. In 10 new local Chrome contexts, all 500 subsequent comparisons produced the expected three verdicts and ordered spans. The [guided browser test](../scripts/pages-browser.ts) checks the span order in each exported replay.

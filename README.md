@@ -2,7 +2,7 @@
 
 **Check what a repair actually changed.** Define the outcome a service must preserve, approve the checks and compare evidence from different builds.
 
-[**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
+[**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 2:10**](https://youtu.be/JkhZpWntfMk) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v5/film/decision-firewall.srt)
 
 [![Decision Firewall checks whether one order ships twice](public/preview.png)](https://xuefeng-zhu.github.io/decision-firewall/)
 
@@ -29,7 +29,7 @@ node --import tsx scripts/check-review.ts fixtures/review-policy.json fixtures/r
 
 For real-time collaboration, [configure a private development workspace](docs/cloud-auth.md), run `npm run teams:dev` and open [Teams](http://127.0.0.1:4408/decision-firewall/#teams). Sign in with WorkOS, create a team and choose **Share local review**. Check the upload preview first. The original local copy stays independent. Owners issue single-use links and can change or revoke access. Editors can add contract versions and runs. Viewers can read and comment. [Permissions and limits](teams/README.md)
 
-We verified two synthetic WorkOS Staging identities against a dedicated Convex Free development deployment. The owner shared a review, a second tab received an update and the viewer joined by link and read the same results. The private test used [three actual hosted Sentry traces](docs/sentry.md#verified-hosted-replay). WorkOS Staging is for internal tests only. Public Pages has no cloud configuration.
+We verified two synthetic WorkOS Staging identities against a dedicated Convex Free development deployment. The owner shared a review and posted a comment. It appeared live in a second owner tab. A viewer signed in separately and read the same comment after reload. The private test used [three actual hosted Sentry traces](docs/sentry.md#verified-hosted-replay). WorkOS Staging is for internal tests only. Public Pages has no cloud configuration.
 
 [![Team discussion and comparison in the two-profile local test](docs/workspace/team-review.png)](docs/cloud-auth.md)
 
@@ -37,11 +37,11 @@ We verified two synthetic WorkOS Staging identities against a dedicated Convex F
 
 ## Guided incident · Two patches stop the same Sentry error. One ships twice.
 
-[![Play Decision Firewall. One order, two shipments.](docs/v4/film/poster.png)](https://youtu.be/A-WxZ7Lu1vY)
+[![Play Decision Firewall. One order, two shipments.](docs/v4/film/poster.png)](https://youtu.be/JkhZpWntfMk)
 
 A customer retries a confirmation after the first response gets lost. An earlier decision in Entire says the retry must return the same receipt and leave exactly one shipment. Decision Firewall turns that decision into checks a reviewer approves, then replays both proposed fixes against the same order.
 
-[00:20 · Inspect the decision](https://youtu.be/A-WxZ7Lu1vY?t=20) · [00:45 · Find the second shipment](https://youtu.be/A-WxZ7Lu1vY?t=45) · [01:00 · Compare Mistral repairs](https://youtu.be/A-WxZ7Lu1vY?t=60) · [01:20 · See the results](https://youtu.be/A-WxZ7Lu1vY?t=80)
+[00:20 · Sentry traces](https://youtu.be/JkhZpWntfMk?t=20) · [00:30 · Entire decision](https://youtu.be/JkhZpWntfMk?t=30) · [00:45 · The second shipment](https://youtu.be/JkhZpWntfMk?t=45) · [01:05 · WorkOS and Convex](https://youtu.be/JkhZpWntfMk?t=65) · [01:45 · Memory study](https://youtu.be/JkhZpWntfMk?t=105)
 
 ### Try the order review in a minute
 
@@ -49,7 +49,7 @@ A customer retries a confirmation after the first response gets lost. An earlier
 2. Replay both patches. They both return HTTP 200 with zero Sentry exceptions. Compare the receipt IDs and count the shipments.
 3. Inspect **Correct fix**. The original receipt, one shipment and the `receipt.reuse` span explain why this patch passes. The reviewer decides what to ship.
 
-The video shows the local Node app with a real local Convex ledger. The guided example on GitHub Pages runs the handlers in your tab, captures fresh Sentry SDK traces in memory and compares results with a verified Convex export. The example’s approval stays in the tab. Choose **Open in Reviews** after a replay to bring its three observations into a new, separately approved workspace contract. [Where each step runs](docs/pages.md) · [Recording and checksums](docs/v4/film/README.md) · [Replay evidence](docs/v4/film/evidence.json) · [Live verification](docs/pages.md#live-verification-on-december-29-2026)
+The video follows the public workspace, a saved hosted Sentry run and a private team review. The team contract adds a fourth check for zero captured errors. The quiet patch passes 2/4 and the correct fix passes 4/4. The guided example on GitHub Pages runs the handlers in your tab, captures fresh Sentry SDK traces in memory and compares results with a verified Convex export. The example’s approval stays in the tab. Choose **Open in Reviews** after a replay to bring its three observations into a new, separately approved workspace contract. [Where each step runs](docs/pages.md) · [Recording and checksums](docs/v5/film/README.md) · [Replay evidence](docs/v4/film/evidence.json) · [Live verification](docs/pages.md#live-verification-on-december-29-2026)
 
 ## Does the recorded decision help?
 

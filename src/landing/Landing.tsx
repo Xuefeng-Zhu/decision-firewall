@@ -125,9 +125,10 @@ function Demo({ close }: { close: () => void }) {
           <a
             target="_blank"
             rel="noreferrer"
-            href="https://youtu.be/A-WxZ7Lu1vY"
+            href={import.meta.env.DEMO_YOUTUBE}
           >
-            YouTube <ArrowUpRight />
+            YouTube
+            <ArrowUpRight />
           </a>
           <button onClick={close} aria-label="Close demo">
             <X />
@@ -138,18 +139,14 @@ function Demo({ close }: { close: () => void }) {
           autoPlay
           playsInline
           aria-label="One order, two shipments"
-          src={
-            import.meta.env.DEV
-              ? "/docs/v4/film/decision-firewall.mp4"
-              : base + "demo.mp4"
-          }
+          src={base + "demo.mp4"}
         >
           <track
             kind="captions"
             label="English"
             srcLang="en"
             src={base + "demo.vtt"}
-            default
+            default={!import.meta.env.DEMO_BURNED_CAPTIONS}
           />
         </video>
       </div>
@@ -187,7 +184,7 @@ function Hero() {
                 onClick={() => play(true)}
                 aria-haspopup="dialog"
               >
-                <Play /> Watch demo <span>1:40</span>
+                <Play /> Watch demo <span>{import.meta.env.DEMO_DURATION}</span>
               </button>
             </div>
             <div className="lp-privacy">

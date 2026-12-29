@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { createReadStream } from "node:fs";
+import { createReadStream, existsSync } from "node:fs";
 import { extname } from "node:path";
 import type { Decision, Store, Workspace } from "../shared/model.ts";
 import { assertHistory, makeContract } from "../shared/verify.ts";
@@ -57,6 +57,7 @@ function project(input: unknown) {
 
 const mime: Record<string, string> = {
   ".png": "image/png",
+  ".srt": "application/x-subrip; charset=utf-8",
   ".vtt": "text/vtt; charset=utf-8",
   ".html": "text/html",
   ".js": "text/javascript",
@@ -128,10 +129,10 @@ export function createApp(store: Store, engine: Workspace["engine"]) {
         if (path === "/api/study") return send(study());
         if (path === "/api/workspace") return send(await state());
         if (path === "/demo.mp4") {
-          const movie = new URL(
-            "../docs/v4/film/decision-firewall.mp4",
-            import.meta.url,
-          );
+          const built = new URL("../dist/demo.mp4", import.meta.url);
+          const movie = existsSync(built)
+            ? built
+            : new URL("../docs/v4/film/decision-firewall.mp4", import.meta.url);
           const { size } = await stat(movie);
           const range = req.headers.range;
           const part = range?.match(/^bytes=(\d+)-(\d*)$/);
@@ -163,6 +164,7 @@ export function createApp(store: Store, engine: Workspace["engine"]) {
           file !== "/mark.svg" &&
           file !== "/preview.png" &&
           file !== "/demo.vtt" &&
+          file !== "/demo.srt" &&
           !/^\/assets\/[\w.-]+$/.test(file)
         )
           throw new RequestError("Page not found.", 404);

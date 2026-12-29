@@ -69,6 +69,8 @@ This is a saved observation. The separate [read-only lookup](sentry-event.md) re
 
 Two synthetic accounts completed the WorkOS hosted test SSO flow. A dedicated Convex Free development deployment accepted the sessions and stored the approved order review, three candidate observations and one comment. We observed the comment appear in a second tab, reloaded the review and signed out. Signing in from a deep link restored the same review. The second identity joined via a one-use viewer link and saw the same three results without write controls for the review. No invitation email was sent. This test used test SSO in Chrome. Production login, email delivery and physical devices were not tested.
 
+For the [team film](v5/film/README.md), the owner posted a second synthetic comment. It appeared in a second owner tab without refresh. After owner sign-out the viewer signed in separately, opened the same review and still saw both comments after reload. Both test identities signed out. These hosted checks used the roles in sequence.
+
 ## Verify the boundary
 
 Visit [the preview](http://127.0.0.1:4408/decision-firewall/). A fresh local page does not initialize the remote session. Enter Teams to opt in. AuthKit handles the hosted sign-in, PKCE exchange, session refresh and logout. Once activated the session remains available until sign-out or the end of that page session. On a later reload of Teams the SDK can restore a saved login. Sign-out does not erase independent local Reviews.

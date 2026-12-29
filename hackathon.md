@@ -8,16 +8,17 @@
 - **Frontend:** GitHub Pages
 - **Convex deployment:** local guided ledger and a separate Convex Free development deployment for authenticated teams
 - **Components:** none
-- **Partner stack:** convex, entire, sentry
+- **Partner stack:** convex, workos, entire, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, reactive subscriptions
 - **Auth:** WorkOS AuthKit in private staging. Public Pages works without an account.
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T20:00:07Z
+- **Last updated:** 2026-12-29T21:33:51Z
 
 ## Partner evidence
 
 - **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs. The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
+- **WorkOS:** AuthKit signs synthetic owners and viewers into the private workspace. Convex verifies their identity and enforces team roles (`src/cloud-auth.tsx`, `teams/convex/auth.config.ts`, `teams/convex/team.ts`).
 - **Entire:** Links four local CLI checkpoints to later handlers in synthetic histories. The separate summary importer keeps sample and unverified labels (`scripts/check-provenance.mjs`, `server/history.ts`, `server/entire.ts`, `code-study/history.ts`).
 - **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching approval. A dedicated synthetic replay was verified in the Sentry dashboard (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
 
@@ -78,4 +79,10 @@ The [offline CLI](docs/check-review.md) can append a comparison to an exported r
 
 ### 2026-12-29 · Team review
 
-Added [WorkOS Staging sign-in](docs/cloud-auth.md), authenticated [Convex team functions](teams/README.md), role-based collaboration and explicit review sharing. A second test identity joined as a viewer via a one-use link. Confirmed one indexed Sentry error and three distinct traces against a [synthetic replay](docs/sentry.md#verified-hosted-replay). A separate four-check team contract rejected the duplicate shipment despite a successful response. Pages supports file handoff and keeps hosted services disabled. These changes follow the recorded walkthrough.
+Added [WorkOS Staging sign-in](docs/cloud-auth.md), authenticated [Convex team functions](teams/README.md), role-based collaboration and explicit review sharing. A second test identity joined as a viewer via a one-use link. Confirmed one indexed Sentry error and three distinct traces against a [synthetic replay](docs/sentry.md#verified-hosted-replay). A separate four-check team contract rejected the duplicate shipment despite a successful response. Pages supports file handoff and keeps hosted services disabled. The original 100-second walkthrough predates this work.
+
+### 2026-12-29 · Shared navigation and team walkthrough
+
+Moved Guided review and Memory study into the same workspace in [961efae](https://github.com/Xuefeng-Zhu/decision-firewall/commit/961efae). Public browser tests covered history, reload, the guide and study at five widths. The homepage, workspace, order study and navigation suites passed 59 automated accessibility scans. All 45 deployed files matched the local build.
+
+The [updated walkthrough](https://youtu.be/JkhZpWntfMk) shows the landing page, Sentry issue and three trace views, approval, both patches and the [private team preview](docs/cloud-auth.md). A comment appeared live in the second owner tab. A viewer then signed in separately and could still see it after reload. The study uses the same 22 recorded attempts. [Chapters and verification](docs/v5/film/README.md)

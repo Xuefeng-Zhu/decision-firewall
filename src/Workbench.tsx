@@ -129,7 +129,7 @@ function Sidebar({ page, count }: { page: string; count: number }) {
         </a>
         <div className="df-links">
           <a
-            href="https://youtu.be/A-WxZ7Lu1vY"
+            href={import.meta.env.DEMO_YOUTUBE}
             target="_blank"
             rel="noreferrer"
           >

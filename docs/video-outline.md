@@ -1,16 +1,14 @@
-# Decision Firewall · 100-second demo
+# Decision Firewall · One order, two shipments
 
-[Watch the film](https://youtu.be/A-WxZ7Lu1vY) · [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English transcript with timings](v4/film/decision-firewall.srt) · [Recording notes](v4/film/README.md)
+[Watch the film](https://youtu.be/JkhZpWntfMk) · [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v5/film/decision-firewall.srt) · [Recording notes](v5/film/README.md)
 
-| Chapter | What the viewer can check |
+| Chapter | What to look for |
 | --- | --- |
-| [00:00 · One order, two shipments](https://youtu.be/A-WxZ7Lu1vY?t=0) | Both patches silence the error. The customer still needs the original order to ship exactly once. |
-| [00:10 · Lost confirmation](https://youtu.be/A-WxZ7Lu1vY?t=10) | The first shipment exists. The retry returns 500 and the Sentry SDK captures a duplicate order error. |
-| [00:20 · Decision and approval](https://youtu.be/A-WxZ7Lu1vY?t=20) | Follow the Entire checkpoint to the earlier policy. A reviewer approves the checks. Local Convex stores version 1. |
-| [00:40 · Quiet patch](https://youtu.be/A-WxZ7Lu1vY?t=40) | HTTP 200 and zero errors hide a second receipt and shipment. The patch fails two of three checks. |
-| [00:50 · Correct fix](https://youtu.be/A-WxZ7Lu1vY?t=50) | The handler reuses the original receipt and keeps one shipment. The trace confirms reuse. |
-| [01:00 · Paired study](https://youtu.be/A-WxZ7Lu1vY?t=60) | A separate experiment asks whether supplying the rule changes the repairs Mistral 5 Flash proposes on 11 synthetic tasks. |
-| [01:10 · Bike usage](https://youtu.be/A-WxZ7Lu1vY?t=70) | Both edits agree on 22 minutes. Only one follows the nearest-block rounding decision. |
-| [01:20 · Results and limits](https://youtu.be/A-WxZ7Lu1vY?t=80) | Compare the two groups separately. Recheck all 22 attempts, including one that produced no patch. The final frame invites viewers to try Guided review. |
-
-Run `npm run verify -- docs/v4/film/evidence.json` to inspect the [order comparison](v4/film/evidence.json). Run `npm run audit:flash` to reproduce the [study results](../study/flash/README.md) offline. The study tested direct access to the decision on a small selected sample. The two checkout repairs in the first minute were authored examples.
+| [00:00 · One order, two shipments](https://youtu.be/JkhZpWntfMk?t=0) | The landing page compares two repairs. A lost confirmation leads to a failed retry. |
+| [00:20 · Recorded Sentry intake](https://youtu.be/JkhZpWntfMk?t=20) | See the hosted issue and three trace waterfalls. Four HTTP responses confirm delivery of one error and three transactions. |
+| [00:30 · Entire decision](https://youtu.be/JkhZpWntfMk?t=30) | Inspect the earlier instruction in a different file. Approve three checks in Guided review. |
+| [00:45 · Compare patches](https://youtu.be/JkhZpWntfMk?t=45) | Both patches return HTTP 200. The second receipt and shipment expose a failed repair. The correct trace records receipt reuse. |
+| [01:05 · Team workspace](https://youtu.be/JkhZpWntfMk?t=65) | WorkOS Test SSO and Convex shared review in private staging. A fourth check requires zero errors. The results are 2/4 and 4/4. |
+| [01:35 · Owner and viewer](https://youtu.be/JkhZpWntfMk?t=95) | The owner posts a comment. The viewer sees the same note after reload. |
+| [01:45 · Memory study](https://youtu.be/JkhZpWntfMk?t=105) | Recheck all 22 Mistral 5 Flash attempts on 11 selected tasks. The experiment supplied the decision directly. One blocked read counts as a failure. |
+| [02:05 · Try the replay](https://youtu.be/JkhZpWntfMk?t=125) | Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) without an account. |

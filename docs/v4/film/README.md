@@ -1,36 +1,36 @@
 # The alert stopped. Did the order ship twice?
 
-[Watch on YouTube](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [MP4 in this checkout](decision-firewall.mp4) · [English captions](decision-firewall.srt) · [Order evidence](evidence.json) · [All 22 study attempts](../../../study/flash/run/report.json)
+[Watch on YouTube](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://raw.githubusercontent.com/Xuefeng-Zhu/decision-firewall/562c210a3a47cddf3db4c0f2c688094164afae52/docs/v4/film/decision-firewall.mp4) · [MP4 in this checkout](decision-firewall.mp4) · [English captions](decision-firewall.srt) · [Order evidence](evidence.json) · [All 22 study attempts](../../../study/flash/run/report.json)
 
-[![One order, two shipments. Play the 100-second walkthrough.](poster.png)](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+[![One order, two shipments. Play the 100-second walkthrough.](poster.png)](https://raw.githubusercontent.com/Xuefeng-Zhu/decision-firewall/562c210a3a47cddf3db4c0f2c688094164afae52/docs/v4/film/decision-firewall.mp4)
 
 **1 minute 40 seconds** · 1920 × 1080 · 30 fps · 3,000 frames · H.264 with stereo AAC · 16,203,929 bytes
 
 The film uses the original Chrome recording of a synthetic order in the local Node and Convex app. The Remotion edit follows the recorded clicks, crops the screen for readability and shortens waits. The cartons and receipts illustrate the order. The charts use the archived Mistral results. The final mobile screen shows the [public browser version](../../pages.md).
 
-Sound generated the English narration, score and effects. A second voice introduces the study at 01:00. The picture includes 20 caption cues. The [SRT file](https://xuefeng-zhu.github.io/decision-firewall/demo.srt) provides the same text separately.
+Sound generated the English narration, score and effects. A second voice introduces the study at 01:00. The picture includes 20 caption cues. The [SRT file](decision-firewall.srt) provides the same text separately.
 
 ## Follow the evidence
 
 | Time | What to check |
 | --- | --- |
-| [00:00](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=0) | Both patches stop the alert. One creates a duplicate shipment. |
-| [00:10](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=10) | A lost confirmation triggers a retry. The original handler returns 500 and the Sentry SDK captures the exception. |
-| [00:20](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=20) | The earlier Entire checkpoint records the receipt and shipment rule before the handler was written. |
-| [00:30](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=30) | The demo reviewer approves the checks. Local Convex stores version 1 before replay. |
-| [00:40](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=40) | A retry returns HTTP 200 with no exception, yet creates a new receipt and a second shipment. Only one check passes. |
-| [00:50](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=50) | The other repair returns the original receipt. Three checks pass and the trace confirms reuse. |
-| [01:00](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=60) | A separate study compares 11 pairs of saved Mistral 5 Flash attempts with and without a supplied decision. |
-| [01:10](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=70) | Both edits measure 22 minutes. Rounding to the nearest 15-minute block gives one block. Rounding up gives two. |
-| [01:20](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=80) | Route tasks passed 2/8 without the rule and 8/8 with it. Two-file tasks passed 0/3 and 3/3 respectively. |
-| [01:30](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=90) | Recheck all 22 attempts. A blocked read that yielded no patch counts as a failure. |
-| [01:35](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4#t=95) | Try Guided review in the browser. |
+| [00:00](https://youtu.be/A-WxZ7Lu1vY?t=0) | Both patches stop the alert. One creates a duplicate shipment. |
+| [00:10](https://youtu.be/A-WxZ7Lu1vY?t=10) | A lost confirmation triggers a retry. The original handler returns 500 and the Sentry SDK captures the exception. |
+| [00:20](https://youtu.be/A-WxZ7Lu1vY?t=20) | The earlier Entire checkpoint records the receipt and shipment rule before the handler was written. |
+| [00:30](https://youtu.be/A-WxZ7Lu1vY?t=30) | The demo reviewer approves the checks. Local Convex stores version 1 before replay. |
+| [00:40](https://youtu.be/A-WxZ7Lu1vY?t=40) | A retry returns HTTP 200 with no exception, yet creates a new receipt and a second shipment. Only one check passes. |
+| [00:50](https://youtu.be/A-WxZ7Lu1vY?t=50) | The other repair returns the original receipt. Three checks pass and the trace confirms reuse. |
+| [01:00](https://youtu.be/A-WxZ7Lu1vY?t=60) | A separate study compares 11 pairs of saved Mistral 5 Flash attempts with and without a supplied decision. |
+| [01:10](https://youtu.be/A-WxZ7Lu1vY?t=70) | Both edits measure 22 minutes. Rounding to the nearest 15-minute block gives one block. Rounding up gives two. |
+| [01:20](https://youtu.be/A-WxZ7Lu1vY?t=80) | Route tasks passed 2/8 without the rule and 8/8 with it. Two-file tasks passed 0/3 and 3/3 respectively. |
+| [01:30](https://youtu.be/A-WxZ7Lu1vY?t=90) | Recheck all 22 attempts. A blocked read that yielded no patch counts as a failure. |
+| [01:35](https://youtu.be/A-WxZ7Lu1vY?t=95) | Try Guided review in the browser. |
 
 The order retry passed in both study conditions. The small synthetic comparison tested use of a rule supplied directly in the prompt. It does not measure retrieval quality or establish a general repair rate.
 
 ## Verify the media
 
-The release build [checks the MP4 and SRT together](../../../scripts/pages-assets.mjs). To check the files from this directory, run
+The release build [checks the MP4 and SRT together](../../../vite.config.ts). To check the files from this directory, run
 
 ```sh
 shasum -a 256 decision-firewall.mp4 decision-firewall.srt poster.png
