@@ -52,12 +52,15 @@ export async function request<T>(endpoint: string, body?: object): Promise<T> {
   return value;
 }
 
-export function download(workspace: History, run: Run) {
+export function replayHistory(workspace: History, run: Run): History {
   const pos = workspace.contracts.findIndex((c) => c.hash === run.contractHash);
-  const value = {
+  return {
     contracts: workspace.contracts.slice(0, pos + 1),
     runs: [run],
   };
+}
+export function download(workspace: History, run: Run) {
+  const value = replayHistory(workspace, run);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),

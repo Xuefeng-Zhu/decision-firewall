@@ -90,9 +90,9 @@ try {
     }
     console.log("Checked", name);
   };
-  await page.goto(base + "/");
-  assert.equal(await page.title(), "Decision Firewall · Incident review");
+  await page.goto(base + "/#incident");
   await see("Order confirmation fails on retry");
+  assert.equal(await page.title(), "Decision Firewall · Incident review");
   await see(engine + " local");
   if (process.argv.includes("--guide")) {
     const { testGuide } = await import("./guide-test.ts");

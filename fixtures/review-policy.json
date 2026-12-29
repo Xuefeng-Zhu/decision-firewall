@@ -1,0 +1,17 @@
+{
+  "name": "Reserve credits once",
+  "service": "credits-api",
+  "source": "ADR-017",
+  "rationale": "A retried request must reuse the original reservation and hold credits only once.",
+  "reviewer": "Example reviewer",
+  "rules": [
+    { "path": "retry.status", "op": "eq", "value": "200" },
+    {
+      "path": "retry.reservationId",
+      "op": "same",
+      "value": "original.reservationId"
+    },
+    { "path": "holds", "op": "count", "value": "1" },
+    { "path": "credits.held", "op": "eq", "value": "30" }
+  ]
+}

@@ -1,8 +1,27 @@
 # Decision Firewall
 
-**Two patches stop the same Sentry error. One ships the order twice.**
+**Check what a repair actually changed.** Define the outcome a service must preserve, approve the checks and compare evidence from different builds.
 
-[**Try the browser demo**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
+[**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 1:40**](https://youtu.be/A-WxZ7Lu1vY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v4/film/decision-firewall.srt)
+
+## Review your own service
+
+1. Open [Reviews](https://xuefeng-zhu.github.io/decision-firewall/). Drop a sanitized test result onto the page, paste JSON or choose **New review**. Each observation is a single JSON object. Three editable templates include synthetic examples.
+2. Record the decision, its source and a reviewer alias. Define 1–24 checks on fields such as `retry.receipt`, `shipments` or `ack.latencyMs`. Approve the contract before running it.
+3. Load observations from up to six builds. Inspect each expected and actual value. A missing field prevents a pass. Select **New version** to change a rule without rewriting earlier results.
+4. **Export review** saves a portable history. Reopening a file verifies its hashes and recomputes every result. **Export contract** saves just the policy for a [CI check](docs/check-review.md). With [`--review`](docs/check-review.md#bring-a-ci-run-back-to-the-browser), you can bring a new run back into the original review.
+
+[![Reviews workspace with JSON import and editable contract templates](docs/workspace/reviews.png)](https://xuefeng-zhu.github.io/decision-firewall/)
+
+For example, run this after installing dependencies. The [quiet patch](fixtures/review-quiet.json) returns 200 but holds 60 credits instead of 30. It passes 1 of 4 checks. The [correct patch](fixtures/review-fixed.json) passes all 4. The command exits 1 because the comparison includes a failure. [See the browser comparison](docs/workspace/comparison.png).
+
+```sh
+node --import tsx scripts/check-review.ts fixtures/review-policy.json fixtures/review-quiet.json fixtures/review-fixed.json
+```
+
+**Storage and trust.** The workspace stores approvals and runs in unencrypted IndexedDB on this browser. Use sanitized data only. Other pages on the same origin can access this storage. Keep exports private and back up before clearing site data. Reviewer names are self-declared. An observation must come from a trusted test harness. The workspace evaluates supplied data without running uploaded code or contacting your service.
+
+## Guided incident · Two patches stop the same Sentry error. One ships twice.
 
 [![Play Decision Firewall. One order, two shipments.](docs/v4/film/poster.png)](https://youtu.be/A-WxZ7Lu1vY)
 
@@ -10,13 +29,13 @@ A customer retries a confirmation after the first response gets lost. An earlier
 
 [00:20 · Inspect the decision](https://youtu.be/A-WxZ7Lu1vY?t=20) · [00:45 · Find the second shipment](https://youtu.be/A-WxZ7Lu1vY?t=45) · [01:00 · Compare Mistral repairs](https://youtu.be/A-WxZ7Lu1vY?t=60) · [01:20 · See the results](https://youtu.be/A-WxZ7Lu1vY?t=80)
 
-## Try the review in a minute
+### Try the order review in a minute
 
-1. Open **Guided review**, inspect the Entire checkpoint and approve the three checks with a synthetic alias.
+1. Open [**Guided review**](https://xuefeng-zhu.github.io/decision-firewall/#guided), inspect the Entire checkpoint and approve the three checks with a synthetic alias.
 2. Replay both patches. They both return HTTP 200 with zero Sentry exceptions. Compare the receipt IDs and count the shipments.
 3. Inspect **Correct fix**. The original receipt, one shipment and the `receipt.reuse` span explain why this patch passes. The reviewer decides what to ship.
 
-The video shows the local Node app with a real local Convex ledger. The public demo runs the handlers in your tab, captures fresh Sentry SDK traces in memory and compares results with a verified Convex export. Your reviews stay in that tab. [Where each step runs](docs/pages.md) · [Recording and checksums](docs/v4/film/README.md) · [Replay evidence](docs/v4/film/evidence.json) · [Live verification](docs/pages.md#live-verification-on-december-29-2026)
+The video shows the local Node app with a real local Convex ledger. The guided example on GitHub Pages runs the handlers in your tab, captures fresh Sentry SDK traces in memory and compares results with a verified Convex export. The example’s approval stays in the tab. Choose **Open in Reviews** after a replay to bring its three observations into a new, separately approved workspace contract. [Where each step runs](docs/pages.md) · [Recording and checksums](docs/v4/film/README.md) · [Replay evidence](docs/v4/film/evidence.json) · [Live verification](docs/pages.md#live-verification-on-december-29-2026)
 
 ## Does the recorded decision help?
 
@@ -42,7 +61,7 @@ npm ci --no-audit --no-fund --ignore-scripts
 npm run dev
 ```
 
-Open [http://127.0.0.1:4318](http://127.0.0.1:4318). Look for **Convex local**. The command builds the UI, starts the isolated backend on loopback, loads its functions, then starts the local Node server. Ctrl+C stops the stack. Restart after source edits. The Convex CLI's temporary environment file belongs to a disposable setup directory.
+Open [Reviews](http://127.0.0.1:4318/) to work with JSON or [Incident review](http://127.0.0.1:4318/#incident) for the order example. The example displays **Convex local**. The command builds the UI, starts the isolated backend on loopback, loads its functions, then starts the local Node server. Ctrl+C stops the stack. Restart after source edits. The Convex CLI's temporary environment file belongs to a disposable setup directory.
 
 **For an offline demo**, run `npm run demo` after installing dependencies. It builds the same UI and service with a separate persistent SQLite ledger and a **SQLite local** label. This mode needs no Convex executable. To install from a fully populated npm cache, use `npm ci --offline --no-audit --no-fund --ignore-scripts`. Fonts and icons are bundled. Both modes work offline after setup.
 
@@ -52,7 +71,7 @@ Click **Guided review**. Inspect the original exception, then open the Entire de
 
 ## Explore the local incident independently
 
-1. Open **Sentry incident** and choose **Open decision**. Follow the [Entire checkpoint](docs/provenance/README.md) from the shipping policy to the later order handler. Inspect the original instruction and the model commentary. Only the supplied policy is used.
+1. In [Incident review](http://127.0.0.1:4318/#incident), open **Sentry incident** and choose **Open decision**. Follow the [Entire checkpoint](docs/provenance/README.md) from the shipping policy to the later order handler. Inspect the original instruction and the model commentary. Only the supplied policy is used.
 2. Review the criteria, enter a synthetic reviewer alias, check the confirmation box and choose **Approve v1**. Approval creates a version in the selected store. Cancel leaves it unchanged.
 3. Open **Preview 2 patches**. Compare the [authored Git proposals](docs/proposals.md), inspect the resulting file or save a diff. Choose **Run replay**. Each implementation gets the same confirmation twice in a new SQLite database. Only pinned code runs in this demo.
 4. Compare **Checks**, **Sentry trace** and **Ledger**. Open each trace detail to see the common comparison ID and the distinct transactions. **Quiet patch** shows a second shipment. Select **Correct fix** to see one shipment and the original receipt.
@@ -92,7 +111,7 @@ npm run audit:study
 
 The two example JavaScript patches apply only in disposable Git indexes. The app never merges changes, deploys a fix or closes an incident. The model study grades constrained JSON configuration changes and pairs of allowed source edits on separate workloads.
 
-## What the evidence proves
+## What the order and study evidence proves
 
 - **Entire.** [Decision lookup](server/history.ts) uses the handler path and exact source digest to link a real local Entire session from a synthetic shop. The [offline verifier](scripts/check-provenance.mjs) checks the Git bundle, ancestry, checkpoint trailer, transcript and edited file. [Manual imports](server/entire.ts) are explicitly unverified. The main incident review supports the supplied order policy. The separate repair lab verifies three additional policies. The reviewer decides whether it applies.
 - **Decision memory.** The order rule and three two-file rules have Entire histories. Seven route rules are authored synthetic records. The prompts supplied each rule directly in one condition. Only permitted edits reached the graders. The [Mistral report](study/flash/run/report.json) records each task, valid diff and expected versus observed outcome. The app never runs a model.
@@ -113,10 +132,11 @@ npm run test:e2e:convex
 npm run test:e2e
 npm run test:guide:convex
 npm run test:guide
+node --import tsx tests/case-store.browser.ts
 npm run verify -- docs/evidence.json
 ```
 
-The Convex suites use disposable databases. Browser suites use an installed macOS Google Chrome, a local executable specified by `DF_CHROMIUM`, or Playwright's installed Chromium. They write to ignored `test-results/` and never approve a contract in the default demo store. Node 24 may report its experimental SQLite warning.
+See [browser verification](docs/pages.md#rebuild-and-test) for the public build, including workspace and CLI round trips. The Convex suites use disposable databases. Browser suites use an installed macOS Google Chrome, a local executable specified by `DF_CHROMIUM`, or Playwright's installed Chromium. They write to ignored `test-results/` and never approve a contract in the default demo store. Node 24 may report its experimental SQLite warning.
 
 See [public demo verification](docs/pages.md#live-verification-on-december-29-2026), [v4 local verification](docs/v4/verification.md), [v3 evidence and screenshots](docs/v3/verification.md), [v2 verification and screenshots](docs/v2/verification.md), [preserved v1 evidence](docs/verification.md), [video outline](docs/video-outline.md), [release preparation](docs/release.md), [Build Break log](hackathon.md), [submission checklist](docs/submission.md) and [local setup details](docs/convex.md).
 

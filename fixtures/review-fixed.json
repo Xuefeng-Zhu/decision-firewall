@@ -1,0 +1,6 @@
+{
+  "original": { "reservationId": "hold-01" },
+  "retry": { "status": 200, "reservationId": "hold-01" },
+  "holds": [{ "id": "hold-01", "amount": 30 }],
+  "credits": { "held": 30 }
+}

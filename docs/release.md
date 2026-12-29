@@ -18,12 +18,14 @@ The [narrated walkthrough](https://youtu.be/A-WxZ7Lu1vY) runs 1 minute 40 second
 
 ## Judge walkthrough
 
-1. **Reproduce the incident.** Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/). The first confirmation created a shipment, but the customer never got the response. A retry now throws a duplicate order error.
+1. **Reproduce the incident.** Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided). The first confirmation created a shipment, but the customer never got the response. A retry now throws a duplicate order error.
 2. **Review the earlier decision.** Verify the [Entire checkpoint](provenance/README.md). A reviewer approves three tests for a retry with the same key. Return HTTP 200, reuse the original receipt and store exactly one shipment.
 3. **Compare the two authored repairs.** Both silence the exception. The [quiet patch](https://youtu.be/A-WxZ7Lu1vY?t=40) passes one check and creates a second shipment. The [correct fix](https://youtu.be/A-WxZ7Lu1vY?t=50) passes all three, and the trace records receipt reuse. The reviewer chooses what to ship.
 4. **Inspect a separate experiment.** In [Memory study](https://xuefeng-zhu.github.io/decision-firewall/#study), select **Bike usage report**. Read the two diffs under **Patches**. Compare how each one rounds a 22-minute ride under **Checks**. Choose **Recheck 22 attempts** to replay the saved results.
 
-The recorded Node app writes approvals and replay evidence to a local [Convex ledger](../convex/ledger.ts). The public site executes the handlers in the browser and checks fresh [Sentry SDK traces](../hosted/observe.ts) against a reference verified by Convex at build time. It keeps new approvals in the tab. Both SDK transports use memory. [Execution and storage details](pages.md)
+The recorded Node app writes approvals and replay evidence to a local [Convex ledger](../convex/ledger.ts). The guided example executes the handlers in the browser and checks fresh [Sentry SDK traces](../hosted/observe.ts) against a reference verified by Convex at build time. It keeps new approvals in the tab. Both SDK transports use memory. [Execution and storage details](pages.md)
+
+The [workspace](https://xuefeng-zhu.github.io/decision-firewall/) also accepts independent test results. After a guided replay, choose **Open in Reviews**, review its suggested rules, and compare the same three observations. This creates a separate record in browser storage. [Run the checks in CI](check-review.md).
 
 ## What the study measured
 

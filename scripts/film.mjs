@@ -157,7 +157,7 @@ async function capture(dir, mode, helper) {
     page.setDefaultTimeout(12000);
     const button = (name) =>
       page.getByRole("button", { name, exact: typeof name === "string" });
-    await page.goto(base);
+    await page.goto(base + "#incident");
     await page.getByText("Convex local").waitFor();
     await page.evaluate(() => document.fonts.ready);
     const recorder = await startCapture(page, join(dir, "source"));

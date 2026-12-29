@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T18:11:21Z
+- **Last updated:** 2026-12-29T19:03:21Z
 
 ## Partner evidence
 
@@ -69,3 +69,9 @@ GitHub Pages serves a read-only Convex reference. New approvals stay in the tab.
 Published a narrated 100-second walkthrough of the approved rule, two repairs and the separate Mistral study. The build verifies the video and subtitle hashes before publishing them together (`scripts/pages-assets.mjs`, `docs/v4/film/`).
 The build checked all 27 repair combinations and read the same approved replay back from a fresh local Convex instance. All 26 public assets matched the build (`scripts/pages-data.ts`, `docs/pages.md`).
 Repeated the public desktop and mobile-width review. Four runs produced 12 distinct Sentry SDK traces. The study rechecked 22 attempts and the 11 automated accessibility scans passed (`scripts/pages-browser.ts`).
+
+### 2026-12-29 · Reviews workspace
+
+Added independent JSON reviews alongside the [guided order replay](https://xuefeng-zhu.github.io/decision-firewall/#guided). A reviewer can approve a contract, compare one to six builds, version the checks and re-open earlier results. The browser rechecks exported histories and stores completed work in IndexedDB. The guided example keeps its original Sentry SDK capture and Convex reference.
+
+The [offline CLI](docs/check-review.md) can append a comparison to an exported review. The browser checks its history and outcomes before accepting the new run. The synthetic credit retry with two holds passes one check out of four. The repaired version passes all four.

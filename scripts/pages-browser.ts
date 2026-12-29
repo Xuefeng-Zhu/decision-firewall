@@ -106,9 +106,9 @@ async function review(alias: string, mobile: boolean) {
   const dialog = page.getByRole("dialog", { name: "Guided review" });
   const next = (name: string) =>
     dialog.getByRole("button", { name, exact: true }).click();
-  await page.goto(base.href);
+  await page.goto(base.href + "#incident");
   await page
-    .getByText("Browser demo", { exact: true })
+    .getByText("Example workspace", { exact: true })
     .first()
     .waitFor({
       state: mobile ? "attached" : "visible",
@@ -192,6 +192,37 @@ try {
       await exportRun(page, "reload-" + page.viewportSize()?.width),
       history,
     );
+    await page.getByRole("button", { name: "Open in Reviews" }).click();
+    assert.equal(
+      await page.getByLabel("Reviewer", { exact: true }).inputValue(),
+      "",
+    );
+    assert.equal(
+      await page
+        .getByLabel("Decision source (optional)", { exact: true })
+        .inputValue(),
+      history.contracts[0].decision.checkpoint,
+    );
+    await page
+      .getByLabel("Reviewer", { exact: true })
+      .fill("Synthetic replay reviewer");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Approve contract" }).click();
+    for (const [index, result] of history.runs[0].results.entries()) {
+      const editor = page.getByRole("textbox", {
+        name: "Evidence " + (index + 1),
+        exact: true,
+      });
+      assert.deepEqual(
+        JSON.parse(await editor.inputValue()),
+        result.observation,
+      );
+    }
+    await page.getByRole("button", { name: "Run checks", exact: true }).click();
+    await page.getByText("Passed", { exact: true }).waitFor();
+    assert.equal(await page.getByText("Failed", { exact: true }).count(), 2);
+    if (page.viewportSize()!.width <= 920)
+      await page.getByRole("button", { name: "Navigation" }).click();
     await page.getByRole("link", { name: "Memory study" }).click();
     const rows = page.locator(".flash-study button.flash-row");
     await rows.first().waitFor();
@@ -224,7 +255,7 @@ try {
   const manual = await page.context().newPage();
   manual.on("pageerror", (e) => issues.push(e.message));
   manual.setDefaultTimeout(15000);
-  await manual.goto(base.href);
+  await manual.goto(base.href + "#incident");
   const pick = (name: string) =>
     manual.getByRole("button", { name, exact: true }).click();
   await pick("Review contract");
