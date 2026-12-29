@@ -1,0 +1,43 @@
+name: Decision Firewall
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: ["df-acceptance"]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: github.event.repository.private == false && github.repository == 'Xuefeng-Zhu/decision-firewall'
+    name: "Awaiting rule approval · order evidence"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test the pull request against the approved base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          DF_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          TARGET: 'workload/src/orders/confirm.mjs'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --quiet --no-tags --filter=blob:none --depth=1 origin "$BASE:refs/df/base" "refs/pull/$PR_NUMBER/head:refs/df/head"
+          test "$(git rev-parse refs/df/base)" = "$BASE"
+          test "$(git rev-parse refs/df/head)" = "$DF_HEAD_SHA"
+          mkdir -p engine shared
+          for file in engine/run.mjs shared/assessment.ts; do
+            git show "$BASE:.decision-firewall/$file" > "$file"
+          done
+          echo "Decision Firewall · PR #$PR_NUMBER · $DF_HEAD_SHA"
+          if ! [[ "$(git ls-tree "$DF_HEAD_SHA" -- "$TARGET" | cut -d' ' -f1)" =~ ^100(644|755)$ ]] || ! git cat-file -s "$DF_HEAD_SHA:$TARGET" | awk '$1 <= 65536 { ok=1 } END { exit !ok }'; then
+            echo '## Incomplete — target missing or oversized' >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          fi
+          git cat-file blob "$DF_HEAD_SHA:$TARGET" > candidate
+          node engine/run.mjs --observe-order candidate
