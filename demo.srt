@@ -1,0 +1,79 @@
+1
+00:00:00,033 --> 00:00:03,910
+Two patches stop the error. Which one fixes the order?
+
+2
+00:00:04,760 --> 00:00:10,102
+A retry fails. The local Sentry SDK captures the exception.
+
+3
+00:00:10,952 --> 00:00:15,506
+Entire preserved the rule. Reuse the receipt and ship once.
+
+4
+00:00:16,356 --> 00:00:20,915
+The decision predates the handler in a separate file.
+
+5
+00:00:21,765 --> 00:00:27,331
+The reviewer checks the rule and approves it under an alias.
+
+6
+00:00:28,181 --> 00:00:30,774
+Local Convex now holds version 1 of the contract.
+
+7
+00:00:30,894 --> 00:00:35,434
+Replay both Git patches on fresh ledgers. Nothing merges.
+
+8
+00:00:35,554 --> 00:00:39,201
+The quiet patch returns HTTP 200. Sentry records zero errors.
+
+9
+00:00:39,321 --> 00:00:43,669
+The receipt changed. Two shipments violate the contract.
+
+10
+00:00:44,519 --> 00:00:51,158
+The fix reuses the receipt and keeps a single shipment.
+
+11
+00:00:52,008 --> 00:00:56,823
+The patch returns early, before a second shipment can be created.
+
+12
+00:00:57,673 --> 00:01:01,448
+Both traces are quiet. Only one patch passes all three checks.
+
+13
+00:01:02,298 --> 00:01:06,490
+We also gave Mistral 5 Flash 11 incidents, with and without the rule.
+
+14
+00:01:06,610 --> 00:01:11,784
+Route repairs passed 2 of 8 times without the rule and 8 of 8 with it.
+
+15
+00:01:12,634 --> 00:01:18,387
+One blocked file read left no patch. We counted it as a failure.
+
+16
+00:01:19,237 --> 00:01:25,736
+Both measured 22 minutes. The policy rounds to one block.
+
+17
+00:01:26,586 --> 00:01:32,175
+Compare the saved edits. Rounding up adds an extra block.
+
+18
+00:01:33,025 --> 00:01:37,945
+Two-file repairs went from zero passes to three out of three.
+
+19
+00:01:38,125 --> 00:01:43,022
+The verifier reruns the checks against saved replies.
+
+20
+00:01:43,872 --> 00:01:49,099
+Recheck all 22 attempts offline. These results cover this sample only.
