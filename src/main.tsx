@@ -7,6 +7,11 @@ import { CloudProvider } from "./cloud-auth";
 import "./workspace.css";
 import { Landing } from "./landing/Landing";
 
+const Repository =
+  import.meta.env.MODE !== "pages"
+    ? lazy(() => import("./firewall/App"))
+    : null;
+
 const Workbench = lazy(() =>
   import("./Workbench").then((m) => ({ default: m.Workbench })),
 );
@@ -60,6 +65,21 @@ function Root() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  if (
+    Repository &&
+    (!route || route === "#github" || route.startsWith("#github/"))
+  )
+    return (
+      <Suspense
+        fallback={
+          <main className="loading" role="status">
+            Opening workspace…
+          </main>
+        }
+      >
+        <Repository route={route} />
+      </Suspense>
+    );
   if (!route || route === "#home") return <Landing />;
   return <Workspace route={route.slice(1)} />;
 }

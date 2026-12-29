@@ -9,6 +9,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "start": "node --import tsx server/index.ts",
+    "firewall": "npm run build && npm start",
     "demo": "npm run build && npm start",
     "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
     "test:e2e": "node --import tsx scripts/browser.ts",
@@ -36,7 +37,8 @@
     "test:workspace": "node --import tsx scripts/workspace-browser.ts",
     "test:pages": "node --import tsx --test hosted/study.test.ts",
     "test:pages:browser": "node --import tsx scripts/pages-browser.ts",
-    "build:pages": "npm run typecheck && npm run verify:matrix && node scripts/convex.mjs --pages && vite build --mode pages && node scripts/pages-assets.mjs"
+    "build:pages": "npm run typecheck && npm run verify:matrix && node scripts/convex.mjs --pages && vite build --mode pages && node scripts/pages-assets.mjs",
+    "test:firewall": "node --import tsx tests/pr.browser.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "6.0.1",

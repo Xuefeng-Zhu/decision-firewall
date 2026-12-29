@@ -1,5 +1,24 @@
 # Decision Firewall
 
+**Decide whether a pull request preserves a business rule.** Connect a public GitHub repository, review the original decision and approve the checks. Compare actual values at each PR commit before merging.
+
+## Start a GitHub review
+
+Use Node 24.14 or newer in the Node 24 line and Git.
+
+```sh
+npm ci --no-audit --no-fund --ignore-scripts
+npm run firewall
+```
+
+Open [Decision Firewall on this computer](http://127.0.0.1:4318/). Select **Try the order repository** for [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1), or enter another public repository. **Rules** shows the original text and executable expectations. **Pull requests** compares revisions. Local approval never publishes a workflow automatically.
+
+[Setup, evidence and limits](docs/pull-requests.md) · [Original order decision](docs/provenance/decision.json) · [CLI for existing evidence](docs/check-review.md)
+
+The order replay runs three reviewed versions of a synthetic handler. Other repositories can check actual JSON configuration fields in a PR. Arbitrary uploaded code is never executed. The static site and WorkOS preview retain the earlier experience.
+
+## Earlier demo and evidence workspace
+
 **Check what a repair actually changed.** Define the outcome a service must preserve, approve the checks and compare evidence from different builds.
 
 [**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](docs/check-review.md) · [**Watch on YouTube · 2:10**](https://youtu.be/JkhZpWntfMk) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](docs/v5/film/decision-firewall.srt)

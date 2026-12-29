@@ -1,0 +1,364 @@
+import { useState } from "react";
+import {
+  GitCommitHorizontal,
+  GitPullRequest,
+  ArrowRight,
+  ArrowUpRight,
+  RefreshCw,
+  Check,
+  CircleHelp,
+  X,
+} from "lucide-react";
+import type { Report, Decision } from "../../shared/pr";
+import { Source, date, short, External, type Operations } from "./App";
+import { Install } from "./Rules";
+
+const labels: Record<string, string> = {
+  "retry.status": "Retry status",
+  "retry.receipt": "Receipt matches",
+  shipments: "Shipments",
+};
+const title = {
+  passed: "Checks passed",
+  failed: "Changes needed",
+  incomplete: "Evidence incomplete",
+};
+const stateText = { pass: "Passed", fail: "Failed", missing: "Missing" };
+const strip = (s: string) =>
+  s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s;
+const resultCount = (r: Report) =>
+  r.assessment.results.filter((c) => c.status === "pass").length;
+function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
+  const { assessment: a } = r;
+  const count = resultCount(r);
+  const Icon =
+    a.verdict === "failed" ? X : a.verdict === "passed" ? Check : CircleHelp;
+  const order = d.target.mode === "order";
+  const reason =
+    r.reason ??
+    (order && r.observation?.shipmentCount === 2
+      ? "One order produced two shipments."
+      : order && a.verdict === "passed"
+        ? "The retry reused the receipt and created no extra shipment."
+        : a.verdict === "incomplete"
+          ? "A required field is missing."
+          : a.verdict === "passed"
+            ? "The selected configuration meets the approved rule."
+            : order
+              ? "The retry did not preserve the original response."
+              : "The configuration violates the approved rule.");
+  const check = r.check;
+  const remote = check?.conclusion ?? check?.status.replaceAll("_", " ");
+  return (
+    <div className="fw-card fw-report">
+      {older && (
+        <div className="fw-older">Earlier revision · {short(r.pull.head)}</div>
+      )}
+      <div className={"fw-verdict " + a.verdict}>
+        <div>
+          <Icon />
+        </div>
+        <div>
+          <h2>{title[a.verdict]}</h2>
+          {reason}
+        </div>
+      </div>
+      <div className="fw-between fw-pad">
+        <h2>{d.policy.name}</h2>
+        <small>
+          {count} of {d.policy.rules.length} passed
+        </small>
+      </div>
+      {a.results.length > 0 && (
+        <table aria-label="Business check results">
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>Expected</th>
+              <th>Actual</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {a.results.map(({ rule, expected, actual, status }, i) => (
+              <tr key={i}>
+                <td>
+                  {order
+                    ? labels[rule.path]
+                    : rule.path + (rule.op === "count" ? " · count" : "")}
+                </td>
+                <td data-label="Expected">
+                  {order ? strip(expected) : expected}
+                </td>
+                <td data-label="Actual">{order ? strip(actual) : actual}</td>
+                <td className={"fw-" + status}>
+                  <span className="fw-inline">
+                    {status === "pass" ? (
+                      <Check />
+                    ) : status === "fail" ? (
+                      <X />
+                    ) : (
+                      <CircleHelp />
+                    )}
+                    {stateText[status]}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className="fw-evidence">
+        <div className="fw-between">
+          <small>
+            Local {order ? "replay" : "config check"} · {date(r.checkedAt)}
+          </small>
+          {check ? (
+            <External url={check.url}>GitHub Actions · {remote}</External>
+          ) : (
+            <small>
+              {r.checkError
+                ? "GitHub status unavailable"
+                : "No matching GitHub check yet"}
+            </small>
+          )}
+        </div>
+        {check &&
+          remote &&
+          ["success", "failure"].includes(remote) &&
+          (remote === "success") !== (a.verdict === "passed") && (
+            <p role="alert">
+              The GitHub result differs. Review the run before merging.
+            </p>
+          )}
+        <details>
+          <summary>Inspect evidence</summary>
+          <p>Source at the tested commit</p>
+          <External
+            url={
+              "https://github.com/" +
+              d.repo +
+              "/blob/" +
+              r.pull.head +
+              "/" +
+              d.target.file
+            }
+          >
+            {d.target.file}
+          </External>
+          <p>PR head</p>
+          <code>{r.pull.head}</code>
+          <p>PR base</p>
+          <code>{r.pull.base}</code>
+          {r.digest && (
+            <>
+              <p>File SHA-256</p>
+              <code>{r.digest}</code>
+            </>
+          )}
+          {r.observation && <pre>{JSON.stringify(r.observation, null, 2)}</pre>}
+        </details>
+      </div>
+    </div>
+  );
+}
+export function Pulls(props: Operations & { auth: boolean }) {
+  const { p, busy, act, auth } = props;
+  const [selected, pick] = useState<number>();
+  const [revision, choose] = useState<string>();
+  const active = p.decisions[0];
+  const now = p.pulls.find((pr) => pr.number === selected) ?? p.pulls[0];
+  const runs = p.reports.filter(
+    (r) => r.approval === active?.id && (!now || r.pull.number === now.number),
+  );
+  const current = runs.find(
+    (r) => r.pull.head === now?.head && r.pull.base === now?.base,
+  );
+  const r =
+    runs.find((item) => item.pull.head + item.pull.base === revision) ??
+    current ??
+    (!now ? runs[0] : undefined);
+  const pull = now ?? r?.pull;
+  const refresh = (
+    <button
+      disabled={busy}
+      onClick={() => {
+        choose(undefined);
+        void act("sync");
+      }}
+    >
+      <RefreshCw />
+      Refresh
+    </button>
+  );
+  const empty = !active || !pull || p.needsReview;
+  return (
+    <>
+      <div className="fw-heading">
+        <div>
+          {p.pulls.length > 1 && (
+            <select
+              aria-label="Pull request"
+              value={now?.number}
+              onChange={(e) => {
+                pick(Number(e.target.value));
+                choose(undefined);
+              }}
+            >
+              {p.pulls.map((pr) => (
+                <option value={pr.number} key={pr.number}>
+                  #{pr.number} {pr.title}
+                </option>
+              ))}
+            </select>
+          )}
+          <h1>
+            {empty ? (
+              "Pull requests"
+            ) : (
+              <>
+                {pull.title}{" "}
+                <a href={pull.url} target="_blank" rel="noreferrer">
+                  #{pull.number}
+                  <ArrowUpRight />
+                </a>
+              </>
+            )}
+          </h1>
+          {empty ? (
+            <p>
+              {p.repo} · {p.branch}
+            </p>
+          ) : (
+            <p className="fw-line">
+              <GitPullRequest />
+              {pull.branch}
+              <ArrowRight />
+              {p.branch} ·{" "}
+              <External
+                url={
+                  "https://github.com/" +
+                  p.repo +
+                  "/commit/" +
+                  (r?.pull.head ?? pull.head)
+                }
+              >
+                {short(r?.pull.head ?? pull.head)}
+              </External>
+            </p>
+          )}
+        </div>
+        {refresh}
+      </div>
+      {p.truncated && (
+        <p className="fw-warning">
+          Showing the five most recently updated open pull requests.
+        </p>
+      )}
+      {!active || p.needsReview ? (
+        <section className="fw-empty fw-card fw-pad">
+          <h2>
+            {p.needsReview
+              ? "Decision changed. Review it again."
+              : "Approve a rule first"}
+          </h2>
+          <p>
+            Review the original decision before running checks on a pull
+            request.
+          </p>
+          {p.pulls.map((pr) => (
+            <div key={pr.number} className="fw-queue">
+              <External url={pr.url}>
+                #{pr.number} {pr.title}
+              </External>
+              <code>{short(pr.head)}</code>
+              <small>
+                {p.preview ? (
+                  <External url={pr.url + "/checks"}>
+                    GitHub · Awaiting approval
+                  </External>
+                ) : (
+                  "Awaiting approval"
+                )}
+              </small>
+            </div>
+          ))}
+          {p.preview && (
+            <small>
+              GitHub collects order evidence only. The check stays incomplete
+              until a reviewed policy is installed.
+            </small>
+          )}
+          <a href="#github/rules">
+            Review rules <ArrowRight />
+          </a>
+        </section>
+      ) : (
+        <div className="fw-grid">
+          <div>
+            {!now && (
+              <section className="fw-card fw-pad">
+                <h2>No open pull requests</h2>
+                <p>
+                  Waiting for a pull request into <b>{p.branch}</b>.{" "}
+                  {runs.length > 0 ? "Earlier results appear below." : ""}
+                </p>
+              </section>
+            )}
+            {r ? (
+              <Detail r={r} d={active} older={current !== r} />
+            ) : now ? (
+              <section className="fw-card fw-pad">
+                <h2>No result for this revision</h2>
+                <p>Check the source and refresh to try again.</p>
+              </section>
+            ) : null}
+            {runs.length > 0 && (
+              <section className="fw-card fw-revisions">
+                <h2>Revisions</h2>
+                {runs.map((item) => (
+                  <button
+                    key={item.pull.head + item.pull.base}
+                    aria-pressed={r === item}
+                    onClick={() => choose(item.pull.head + item.pull.base)}
+                  >
+                    <GitCommitHorizontal />
+                    <code>{short(item.pull.head)}</code>
+                    <span>
+                      {item === current ? "Latest" : date(item.checkedAt)}
+                    </span>
+                    <strong className={"fw-" + item.assessment.verdict}>
+                      {resultCount(item)}/{active.policy.rules.length} passed
+                    </strong>
+                  </button>
+                ))}
+              </section>
+            )}
+            <small className="fw-fresh">
+              {p.error
+                ? "Refresh paused"
+                : "Last synced " +
+                  (p.lastSync ? date(p.lastSync) : "—") +
+                  " · Refreshes every " +
+                  (auth ? "minute" : "10 minutes") +
+                  " while open"}
+            </small>
+          </div>
+          <aside className="fw-card fw-pad">
+            <h2>Why this rule exists</h2>
+            <Source repo={p.repo} item={active.source} />
+            <hr />
+            <small>Approved by</small>
+            <p>
+              {active.policy.reviewer} · v{active.version}
+            </p>
+            <a href="#github/rules" className="fw-inline">
+              View rule <ArrowRight />
+            </a>
+            <Install {...props} />
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

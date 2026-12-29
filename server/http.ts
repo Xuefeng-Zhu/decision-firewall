@@ -9,6 +9,7 @@ import { listProposals } from "./proposals.ts";
 import { decisionFor, readCommentary } from "./history.ts";
 import { study } from "./study.ts";
 import { replay } from "./replay.ts";
+import type { ReviewHub } from "./pr.ts";
 import { observe } from "./service.ts";
 
 class RequestError extends Error {
@@ -66,7 +67,11 @@ const mime: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
-export function createApp(store: Store, engine: Workspace["engine"]) {
+export function createApp(
+  store: Store,
+  engine: Workspace["engine"],
+  hub?: ReviewHub,
+) {
   let incident: ReturnType<typeof observe> | undefined;
   let historyLink: Promise<Decision> | undefined;
   function linked() {
@@ -121,6 +126,39 @@ export function createApp(store: Store, engine: Workspace["engine"]) {
         (req.headers.origin && req.headers.origin !== "http://" + host)
       )
         throw new RequestError("Local workspace only.", 403);
+      if (path === "/api/firewall" && hub) {
+        if (req.method === "GET") return send(hub.state());
+        if (req.method !== "POST") throw new RequestError("Use POST.", 405);
+        if (
+          req.headers.origin !== "http://" + host ||
+          (req.headers["sec-fetch-site"] &&
+            req.headers["sec-fetch-site"] !== "same-origin")
+        )
+          throw new RequestError("Open the local workspace.", 403);
+        const body = await parse(req, [
+          "action",
+          "repo",
+          "branch",
+          "scope",
+          "sha",
+          "version",
+          "id",
+          "approval",
+        ]);
+        try {
+          return send(await hub.dispatch(body));
+        } catch (e) {
+          return send(
+            {
+              error:
+                e instanceof Error
+                  ? e.message
+                  : "Could not update the repository.",
+            },
+            400,
+          );
+        }
+      }
       if (req.method === "GET") {
         if (path === "/api/repairs")
           return send((await import("./repair.ts")).repairCases());
