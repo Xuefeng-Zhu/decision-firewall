@@ -17,7 +17,7 @@ Open [the local workspace](http://127.0.0.1:4318/). The app binds to loopback. F
 
 Choose **Review order example**. The comparison opens without a login, model or GitHub call. It verifies a pinned synthetic replay recorded with local Convex, checks the versioned rule and recomputes the verdicts. **Trace and code** reveals the SDK events, shipment IDs and patch diffs. **View rule** opens the Entire decision and the demo reviewer’s approval. This does not approve anything in your workspace. The public PR below ran the same two handler files independently.
 
-The local Pages preview has the same example. A static site cannot run the local GitHub review service. **Set up locally** explains how to start it. Earlier imports, studies, and team settings remain under **Evidence & tools**.
+The [public site](https://xuefeng-zhu.github.io/decision-firewall/#example) has the same example. A static site cannot run the local GitHub review service. **Set up locally** explains how to start it. Earlier imports, studies, and team settings remain under **Evidence & tools**.
 
 ## Try a real pull request
 

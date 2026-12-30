@@ -27,7 +27,7 @@ The order replay runs three reviewed versions of a synthetic handler. Other repo
 
 **Check what a repair actually changed.** Define the outcome a service must preserve, approve the checks and compare evidence from different builds.
 
-[**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](check-review.md) · [**Watch on YouTube · 2:10**](https://youtu.be/JkhZpWntfMk) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](v5/film/decision-firewall.srt)
+[**Homepage**](https://xuefeng-zhu.github.io/decision-firewall/) · [**Open Reviews**](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [**Guided order review**](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [CI integration](check-review.md) · [**Watch on YouTube · 2:10**](https://youtu.be/JkhZpWntfMk) · [Direct MP4](https://raw.githubusercontent.com/Xuefeng-Zhu/decision-firewall/d2068cc10d0262fc76ac106e5397f126ff443aaa/demo.mp4) · [Explore the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [English captions](v5/film/decision-firewall.srt)
 
 [![Decision Firewall checks whether one order ships twice](../public/preview.png)](https://xuefeng-zhu.github.io/decision-firewall/)
 

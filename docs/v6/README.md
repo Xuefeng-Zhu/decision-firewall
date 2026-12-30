@@ -41,7 +41,7 @@ npm run test:firewall
 
 The recording tests check the two log excerpts against the stored policy, replay both allowlisted handlers in fresh SQLite databases and compare every result. These offline tests prove consistency. Follow the job links to inspect the independent GitHub record.
 
-## Demo and review
+## Earlier screen recording and review
 
 The English walkthrough follows one continuous Chrome session. It shows the recorded incident and decision, then the active demo rule and the synchronized PR results. The two Actions jobs finished before capture. The historical review and the PR approval are visible as records. No new approval is made on camera.
 
@@ -55,7 +55,7 @@ The English walkthrough follows one continuous Chrome session. It shows the reco
 | 01:05 | Reject the duplicate shipment even though HTTP succeeded. |
 | 01:15 | Keep the version that reuses the receipt. Leave the PR open. |
 
-The new media is a **local release candidate**. The MP4, English subtitles and checksums are in `.local/film6/delivery/` on the capture machine. Source frames, event timestamps and Cirro screenplay remain under `.local/film6/take2/`. These generated files are excluded from Git. The [previous film](../v4/film/README.md) remains intact.
+The [current public film](../video-outline.md) uses this earlier local recording as source footage. The MP4, English subtitles and checksums are in `.local/film6/delivery/` on the capture machine. Source frames, event timestamps and Cirro screenplay remain under `.local/film6/take2/`. These generated files are excluded from Git. The [previous film](../v4/film/README.md) remains intact.
 
 To reproduce the edit on the capture machine with Cirro and FFmpeg installed, run `sh .local/film6/render.sh .local/film6/review-copy` from the repository root with a fresh destination. This reuses the original capture, recorded events, zooms and captions. To check the delivered files, run `(cd .local/film6/delivery && shasum -a 256 -c SHA256SUMS)`.
 
@@ -77,5 +77,5 @@ The accessibility results are automated axe checks. They do not establish full a
 - [x] Check the exact GitHub head, base, handler, policy and result for both jobs.
 - [x] Keep the early observations, setup failure and missing or stale evidence distinct.
 - [x] Check the desktop and mobile example, keyboard navigation, reload and PR links.
-- [ ] Complete independent review of the candidate, screenshots, video and checksum.
-- [ ] Obtain separate release instructions before updating main, Pages, YouTube or the competition entry. Keep PR #1 unmerged.
+- [x] Review both jobs, the candidate screens and the [new film](../video-outline.md).
+- [x] Scope the public release to the product, film and existing entry. Keep PR #1 unmerged.

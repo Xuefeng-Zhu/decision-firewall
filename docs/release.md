@@ -7,26 +7,23 @@
 | Form field | Value |
 | --- | --- |
 | App name | Decision Firewall |
-| One-line summary | Two patches stop the same Sentry error. One ships twice. Decision Firewall checks each fix against a rule from Entire. Try the replay without an account. In private staging, reviewers sign in with WorkOS and share evidence through Convex. |
+| One-line summary | Two fixes stop the same Sentry error. Both return HTTP 200. One ships the order twice. Decision Firewall turns an Entire decision into three checks. Compare the Convex replay with two real GitHub Actions runs on a synthetic order. No login needed. |
 | Live URL | https://xuefeng-zhu.github.io/decision-firewall/ |
 | Public GitHub repo | https://github.com/Xuefeng-Zhu/decision-firewall |
-| App image | [One order, two shipments](v4/film/poster.png) · 1920 × 1080 PNG · 686,969 bytes |
-| Demo video link | https://youtu.be/JkhZpWntfMk |
+| App image | [One order, two shipments](../public/demo-cover.png) · 1920 × 1080 PNG · 1,013,922 bytes |
+| Demo video link | https://youtu.be/HwnNiOMcHgY |
 | Built with | Convex, WorkOS, Entire, Sentry |
 
-The [narrated walkthrough](https://youtu.be/JkhZpWntfMk) runs 2 minutes 10 seconds. [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v5/film/decision-firewall.srt) · [Chapters and verification](v5/film/README.md)
+[Watch the 85-second demo](https://youtu.be/HwnNiOMcHgY) · [Direct MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v7/demo.srt) · [Chapters and checksums](video-outline.md)
 
 ## Judge walkthrough
 
-1. **Reproduce the incident.** Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided). The first confirmation created a shipment, but the customer never got the response. A retry now throws a duplicate order error.
-2. **Review the earlier decision.** Verify the [Entire checkpoint](provenance/README.md). A reviewer approves three tests for a retry with the same key. Return HTTP 200, reuse the original receipt and store exactly one shipment.
-3. **Compare the two authored repairs.** Both silence the exception. The [quiet patch](https://youtu.be/JkhZpWntfMk?t=45) passes one check and creates a second shipment. The [correct fix](https://youtu.be/JkhZpWntfMk?t=55) passes all three, and the trace records receipt reuse. The reviewer chooses what to ship.
-4. **See the team review.** The [private staging segment](https://youtu.be/JkhZpWntfMk?t=65) shows WorkOS Test SSO, a Convex-backed review and a comment visible to a second reviewer. An explicit zero-error check makes the team results 2/4 and 4/4. The [recorded Sentry issue and traces](https://youtu.be/JkhZpWntfMk?t=20) came from synthetic traffic in a development project.
-5. **Inspect a separate experiment.** In [Memory study](https://xuefeng-zhu.github.io/decision-firewall/#study), select **Bike usage report**. Read the two diffs under **Patches**. Compare how each one rounds a 22-minute ride under **Checks**. Choose **Recheck 22 attempts** to replay the saved results.
+1. Open the [order comparison](https://xuefeng-zhu.github.io/decision-firewall/#example). A customer retries after losing a confirmation. Both patches return HTTP 200. The first creates a second shipment.
+2. Expand **Trace and code**. Compare the saved Sentry SDK spans and the two handler diffs. The [hosted Sentry test](sentry.md#verified-hosted-replay) used a separate synthetic replay in a development project.
+3. Open [View rule](https://xuefeng-zhu.github.io/decision-firewall/#example/rules). Check the [Entire decision](provenance/README.md) and the [local Convex approval](v4/film/evidence.json). The rule requires HTTP 200, the original receipt and one shipment.
+4. Follow the GitHub Actions links on [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1). The [quiet patch](https://youtu.be/HwnNiOMcHgY?t=55) passed 1/3. The [correct fix](https://youtu.be/HwnNiOMcHgY?t=65) passed 3/3. The CI policy uses a separate synthetic reviewer approval. The [runner](v6/README.md) checks SQLite rows independently.
 
-The public walkthrough runs the handlers in the browser, checks [in-memory Sentry SDK traces](../hosted/observe.ts) and compares the result with a reference verified by Convex at build time. Approvals stay in the tab. Live team access requires a [separate private setup](cloud-auth.md). [Execution and storage details](pages.md)
-
-The [workspace](https://xuefeng-zhu.github.io/decision-firewall/) also accepts independent test results. After a guided replay, choose **Open in Reviews**, review its suggested rules, and compare the same three observations. This creates a separate record in browser storage. [Run the checks in CI](check-review.md).
+The public site rechecks saved evidence without a login. [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) runs an additional in-browser replay. [Review another repository locally](pull-requests.md) using JSON checks or the reviewed order handlers. WorkOS sign-in and team sync run only in [private staging](cloud-auth.md). The [previous walkthrough](v5/film/README.md) shows that flow.
 
 ## What the study measured
 

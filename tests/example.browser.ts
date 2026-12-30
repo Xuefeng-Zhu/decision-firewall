@@ -1,5 +1,5 @@
 // End-to-end, no keys. Run after npm run build, or point DF_EXAMPLE_URL
-// at the root of the locally served static candidate (including its base path).
+// at a local static candidate or the exact public Pages URL.
 import { strict as assert } from "node:assert";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
@@ -58,6 +58,53 @@ async function openExample(page: Page, link: Locator) {
     }
   }
   assert.fail("The example link was unreachable by keyboard.");
+}
+
+async function watchDemo(page: Page, root: URL) {
+  const watch = page.getByRole("button", { name: /^Watch demo/ });
+  await watch.waitFor();
+  assert.equal(await page.locator("video").count(), 0);
+  await watch.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "One order, two fixes" });
+  await dialog.waitFor();
+  assert(
+    await dialog.evaluate(
+      (d) => d.matches(":modal") && d.scrollWidth <= d.clientWidth,
+    ),
+  );
+  const video = dialog.locator("video");
+  await page.waitForFunction(() => {
+    const v = document.querySelector("video");
+    return v && v.currentTime > 0 && v.videoWidth > 0;
+  });
+  const movie = await video.evaluate((v: HTMLVideoElement) => {
+    v.pause();
+    return {
+      src: v.currentSrc,
+      poster: v.poster,
+      seconds: Math.round(v.duration),
+      captions: v.querySelector("track")?.src,
+    };
+  });
+  assert.equal(movie.src, new URL("demo.mp4", root).href);
+  assert.equal(movie.poster, new URL("demo-cover.png", root).href);
+  assert.equal(movie.captions, new URL("demo.vtt", root).href);
+  assert.equal(movie.seconds, 85);
+  assert.equal(await watch.locator("span").textContent(), "1:25");
+  assert.equal(
+    await dialog
+      .locator("a[download]")
+      .evaluate((a: HTMLAnchorElement) => a.href),
+    new URL("demo.srt", root).href,
+  );
+  assert.equal(
+    await dialog.getByRole("link", { name: "YouTube" }).getAttribute("href"),
+    "https://youtu.be/HwnNiOMcHgY",
+  );
+  await inspect(page, "demo");
+  await page.keyboard.press("Escape");
+  await video.waitFor({ state: "detached" });
+  assert(await watch.evaluate((el) => document.activeElement === el));
 }
 
 async function journey(page: Page, root: URL) {
@@ -158,6 +205,7 @@ async function journey(page: Page, root: URL) {
   const tools = page.locator("footer summary");
   await tools.press("Enter");
   assert(await link("Memory study").isVisible());
+  assert.equal(await link("Earlier homepage").getAttribute("href"), "#archive");
   await page.keyboard.press("Escape");
   assert(!(await link("Memory study").isVisible()));
   if (await link("Set up locally").count()) {
@@ -170,6 +218,8 @@ async function journey(page: Page, root: URL) {
     await link("Back to the example").click();
     await checkComparison();
   }
+  await link("Decision Firewall").click();
+  await watchDemo(page, root);
 }
 
 const store = sqliteStore(":memory:");
@@ -191,14 +241,15 @@ try {
   }
   const root = new URL(target);
   assert(
-    ["localhost", "127.0.0.1", "[::1]"].includes(root.hostname) &&
-      /^https?:$/.test(root.protocol) &&
-      !root.username &&
-      !root.password &&
-      !root.search &&
-      !root.hash &&
-      root.pathname.endsWith("/"),
-    "Use a loopback preview URL ending in /.",
+    root.href === "https://xuefeng-zhu.github.io/decision-firewall/" ||
+      (["localhost", "127.0.0.1", "[::1]"].includes(root.hostname) &&
+        /^https?:$/.test(root.protocol) &&
+        !root.username &&
+        !root.password &&
+        !root.search &&
+        !root.hash &&
+        root.pathname.endsWith("/")),
+    "Use the published site or a loopback preview URL ending in /.",
   );
   for (const width of widths) {
     const ctx = await browser.newContext({

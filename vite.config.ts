@@ -1,23 +1,16 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Select one complete pair per build. A clean checkout keeps the pinned offline film.
-const delivery = ".local/film5/delivery/Decision-Firewall";
-const current = existsSync(delivery + ".mp4") && existsSync(delivery + ".srt");
-const film = current ? delivery : "docs/v4/film/decision-firewall";
-const youtubeId = current ? "JkhZpWntfMk" : "A-WxZ7Lu1vY";
-const hashes = current
-  ? {
-      mp4: "f290121a555f4646576305a8acf4366c8d78ce69fad6bc0dacc6ba697275751d",
-      srt: "0f9ffeb269fd6c663fdc71b24b08993a55404300ee3c1ae55058fb52fa444385",
-    }
-  : {
-      mp4: "13caaff6606ef8b2ebb94d127a9f0d40f3176914696c21f530199050c4ce71e8",
-      srt: "4069487ebb1cca51b1646ef284c3efc04aafca8c7c023d19270c5b1a4a2fa57f",
-    };
+// Public and local builds use the same reviewed media, even in a clean checkout.
+const film = "docs/v7/demo";
+const youtubeId = "HwnNiOMcHgY";
+const hashes = {
+  mp4: "f7ae3266e28519289d2d4634171635e2c20dd69d6e24d8eb1f5ba4408c6f5de0",
+  srt: "e097c87edca8b6608ce11ca637664148ee6aaac53c275428eb0a71a1e84ca022",
+};
 
 function media(ext: "mp4" | "srt") {
   const data = readFileSync(film + "." + ext);
@@ -41,11 +34,11 @@ function captions(srt: Buffer) {
 
 export default defineConfig(({ mode }) => ({
   define: {
-    "import.meta.env.DEMO_DURATION": JSON.stringify(current ? "2:10" : "1:40"),
+    "import.meta.env.DEMO_DURATION": JSON.stringify("1:25"),
     "import.meta.env.DEMO_YOUTUBE": JSON.stringify(
       "https://youtu.be/" + youtubeId,
     ),
-    "import.meta.env.DEMO_BURNED_CAPTIONS": current,
+    "import.meta.env.DEMO_BURNED_CAPTIONS": true,
   },
   plugins: [
     react(),

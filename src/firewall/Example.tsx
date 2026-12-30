@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -12,6 +12,8 @@ import {
   MonitorCheck,
   AlertCircle,
   BookOpenCheck,
+  CirclePlay,
+  X,
 } from "lucide-react";
 import routing from "../landing/route.svg";
 import { label } from "../ui";
@@ -38,6 +40,80 @@ import { orderChecks } from "./Rules";
 
 const origin = "https://github.com/" + sampleRepo;
 const doc = origin + "/blob/" + publication + "/docs/";
+
+function Walkthrough() {
+  const base = import.meta.env.BASE_URL;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [playing, play] = useState(false);
+  return (
+    <div className="fw-illustration">
+      <img
+        className="fw-routing"
+        src={routing}
+        alt="One order can produce a single shipment or an unwanted duplicate."
+        width="720"
+        height="528"
+      />
+      <button
+        className="fw-watch"
+        aria-haspopup="dialog"
+        onClick={() => {
+          dialog.current?.showModal();
+          play(true);
+        }}
+      >
+        <CirclePlay aria-hidden />
+        Watch demo <span>{import.meta.env.DEMO_DURATION}</span>
+      </button>
+      <dialog
+        className="fw-film"
+        ref={dialog}
+        aria-labelledby="fw-film-title"
+        onClose={() => play(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="modal-head">
+          <h2 id="fw-film-title">One order, two fixes</h2>
+          <button
+            className="icon"
+            aria-label="Close demo"
+            onClick={() => dialog.current?.close()}
+          >
+            <X aria-hidden />
+          </button>
+        </div>
+        {playing && (
+          <video
+            controls
+            autoPlay
+            playsInline
+            aria-label="Decision Firewall demo with English captions"
+            src={base + "demo.mp4"}
+            poster={base + "demo-cover.png"}
+          >
+            <track
+              kind="captions"
+              label="English"
+              srcLang="en"
+              src={base + "demo.vtt"}
+              default={!import.meta.env.DEMO_BURNED_CAPTIONS}
+            />
+          </video>
+        )}
+        <div className="fw-film-links">
+          <a href={base + "demo.srt"} download>
+            English subtitles (.srt)
+          </a>
+          {import.meta.env.DEMO_YOUTUBE && (
+            <External url={import.meta.env.DEMO_YOUTUBE}>YouTube</External>
+          )}
+        </div>
+      </dialog>
+    </div>
+  );
+}
 
 export function Start({ hosted }: { hosted: boolean }) {
   return (
@@ -68,13 +144,7 @@ export function Start({ hosted }: { hosted: boolean }) {
           </div>
           <small>Recorded example · No sign-in or API keys</small>
         </div>
-        <img
-          className="fw-routing"
-          src={routing}
-          alt="One order can produce a single shipment or an unwanted duplicate."
-          width="720"
-          height="528"
-        />
+        <Walkthrough />
       </section>
       <section className="fw-flow" aria-label="Review workflow">
         <div>
@@ -112,11 +182,11 @@ export function Setup() {
         computer.
       </p>
       <p>
-        Use a checkout that includes the GitHub review preview, Node 24.14 or
-        later in the 24.x series and Git. Run these commands from the project
-        directory.
+        With Git, npm and Node 24.14 or later in the 24.x series installed, run
+        these commands in a terminal.
       </p>
       <pre>
+        git clone {origin}.git{"\n"}cd decision-firewall{"\n"}
         npm ci --no-audit --no-fund --ignore-scripts{"\n"}npm run firewall
       </pre>
       <p>

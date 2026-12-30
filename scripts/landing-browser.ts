@@ -151,13 +151,10 @@ async function review(width: number, height: number) {
       };
     });
     assert.equal(movie.source, new URL("demo.mp4", base).href);
-    assert([100, 130].includes(movie.seconds));
-    assert.equal(movie.defaultTrack, movie.seconds === 100);
-    assert.equal(
-      await watch.locator("span").textContent(),
-      movie.seconds === 130 ? "2:10" : "1:40",
-    );
-    assert.equal(movie.cues, movie.seconds === 130 ? 26 : 20);
+    assert.equal(movie.seconds, 85);
+    assert.equal(movie.defaultTrack, false);
+    assert.equal(await watch.locator("span").textContent(), "1:25");
+    assert.equal(movie.cues, 22);
     await page.waitForFunction(
       (expected) =>
         document.querySelector("video")?.textTracks[0]?.cues?.length ===
@@ -165,12 +162,7 @@ async function review(width: number, height: number) {
       movie.cues,
     );
     const watchUrl = await dialog.getByRole("link").getAttribute("href");
-    assert.equal(
-      watchUrl,
-      movie.seconds === 130
-        ? "https://youtu.be/JkhZpWntfMk"
-        : "https://youtu.be/A-WxZ7Lu1vY",
-    );
+    assert.equal(watchUrl, "https://youtu.be/HwnNiOMcHgY");
     await inspect(page, "demo");
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });

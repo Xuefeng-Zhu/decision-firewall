@@ -1,10 +1,16 @@
 # Browser workspace and guided review
 
-[Homepage](https://xuefeng-zhu.github.io/decision-firewall/) · [Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 2:10 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
+[Homepage](https://xuefeng-zhu.github.io/decision-firewall/) · [Open Reviews](https://xuefeng-zhu.github.io/decision-firewall/#reviews) · [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) · [Open the 22 attempts](https://xuefeng-zhu.github.io/decision-firewall/#study) · [Play the narrated 1:25 demo](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4)
 
-## Try the recorded example
+## Review the pull request
 
-On the homepage, choose **How it works** and switch between **Quiet patch** and **Correct fix**. Both return HTTP 200 with zero Sentry errors. Only the second preserves the receipt and ships once. The page runs the [verifier](../shared/verify.ts) on [recorded synthetic observations](v4/film/evidence.json). **Run guided review** lets you approve the rule and replay the service yourself. **Open workspace** takes you directly to your own reviews.
+On the homepage, choose **Review order example**. The [comparison](https://xuefeng-zhu.github.io/decision-firewall/#example) shows the synthetic replay alongside two GitHub Actions jobs on [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1). Open **Trace and code** for SDK evidence or **View rule** for the Entire decision and local Convex approval. The [PR policy](pull-requests.md#approved-fixture-runs) has a separate demo approval. The example works from recorded evidence without a GitHub request. **Watch demo** plays the [85-second film](video-outline.md) on demand.
+
+**Set up locally** explains how to run the GitHub review backend. **Evidence & tools** links to the earlier workflows.
+
+## Earlier workspace and guided example
+
+On the [earlier homepage](https://xuefeng-zhu.github.io/decision-firewall/#archive), choose **How it works** and switch between **Quiet patch** and **Correct fix**. Both return HTTP 200 with zero Sentry errors. Only the second preserves the receipt and ships once. The page runs the [verifier](../shared/verify.ts) on [recorded synthetic observations](v4/film/evidence.json). **Run guided review** lets you approve the rule and replay the service yourself. **Open workspace** takes you directly to your own reviews.
 
 **Watch demo** loads the video on demand with English captions. The research chart links to the 22 individual attempts. The integration links explain where each service runs, including the separate private team preview. Brand assets come from [Sentry](https://sentry.io/branding/), [Entire](https://entire.io/brand/), [Convex](https://www.convex.dev/brand) and [WorkOS](https://workos.com/brand-guidelines).
 
@@ -49,7 +55,7 @@ Use synthetic data only. The guided example survives refresh within the tab. Clo
 
 ## Rebuild and test
 
-A clean checkout includes the earlier 1:40 offline walkthrough. For the current [2:10 film](v5/film/README.md), fetch its verified media pair before building. The application works offline with either version.
+A clean checkout includes the [85-second walkthrough](video-outline.md), English captions and cover. Vite pins the video and subtitle hashes and emits the MP4, SRT and WebVTT for both local and public builds.
 
 Install the [local prerequisites](convex.md) and Chrome. From the repository root run
 
@@ -63,6 +69,7 @@ npx --no-install vite preview --mode pages --host 127.0.0.1 --port 4470 --strict
 With the preview running, open another terminal in this repository.
 
 ```sh
+DF_EXAMPLE_URL=http://127.0.0.1:4470/decision-firewall/ npm run test:example
 npm run test:resources -- http://127.0.0.1:4470/decision-firewall/
 npm run test:landing -- http://127.0.0.1:4470/decision-firewall/
 npm run test:pages:browser -- http://127.0.0.1:4470/decision-firewall/
@@ -99,6 +106,6 @@ The public workspace test now checks both Teams layouts at 1440 and 320 pixels. 
 
 ## Homepage release checks
 
-The [homepage test](../scripts/landing-browser.ts) checks both patches against the recorded order, the research counts against the saved study, video playback with all caption cues (26 for the current version, 20 for the archive), navigation and keyboard dismissal. It includes 14 automated accessibility scans across 1440, 375 and 320 CSS pixels.
+The [homepage test](../scripts/landing-browser.ts) checks both patches against the recorded order, the research counts against the saved study, video playback with all caption cues (22 for the PR demo), navigation and keyboard dismissal. It includes 14 automated accessibility scans across 1440, 375 and 320 CSS pixels.
 
 During release testing, 2 of 300 local browser replays gave an inconclusive verdict for the correct fix. The end of the lookup span appeared about 0.24 microseconds after the start of receipt reuse. The [browser adapter](../hosted/observe.ts) now timestamps every boundary using the [same monotonic clock](../shared/span-time.ts) as the Node adapter. The verifier still rejects any overlap. In 10 new local Chrome contexts, all 500 subsequent comparisons produced the expected three verdicts and ordered spans. The [guided browser test](../scripts/pages-browser.ts) checks the span order in each exported replay.

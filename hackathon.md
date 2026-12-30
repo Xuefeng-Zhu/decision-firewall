@@ -2,25 +2,25 @@
 
 - **Project:** Decision Firewall
 - **Event:** Build Break
-- **What it does:** Replays a synthetic order incident against an approved business contract and identifies a patch that silences the error while creating a second shipment.
+- **What it does:** Turns approved business decisions into pull request checks that catch regressions such as shipping an order twice after a successful retry.
 - **Live app:** https://xuefeng-zhu.github.io/decision-firewall/
 - **Repo:** https://github.com/Xuefeng-Zhu/decision-firewall
-- **Frontend:** GitHub Pages
-- **Convex deployment:** local guided ledger and a separate Convex Free development deployment for authenticated teams
+- **Frontend:** Other
+- **Convex deployment:** unknown
 - **Components:** none
 - **Partner stack:** convex, workos, entire, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, reactive subscriptions
-- **Auth:** WorkOS AuthKit in private staging. Public Pages works without an account.
+- **Auth:** none
 - **AI models:** mistral-5-0-flash (v4 study), qwen2.5-0.5b-instruct (v2 study). The app replays saved results offline.
 - **Started:** 2026-12-29T06:59:21Z
-- **Last updated:** 2026-12-29T21:33:51Z
+- **Last updated:** 2026-12-30T04:17:23Z
 
 ## Partner evidence
 
-- **Convex:** Local database stores versioned approvals and replay evidence. Mutations check the latest approval and recompute verdicts before appending runs. The browser build reads back one verified comparison from an isolated database (`scripts/pages-data.ts`, `convex/schema.ts`, `convex/ledger.ts`, `server/convex.ts`, `scripts/convex.mjs`).
-- **WorkOS:** AuthKit signs synthetic owners and viewers into the private workspace. Convex verifies their identity and enforces team roles (`src/cloud-auth.tsx`, `teams/convex/auth.config.ts`, `teams/convex/team.ts`).
-- **Entire:** Links four local CLI checkpoints to later handlers in synthetic histories. The separate summary importer keeps sample and unverified labels (`scripts/check-provenance.mjs`, `server/history.ts`, `server/entire.ts`, `code-study/history.ts`).
-- **Sentry:** Node and browser SDKs capture the retry exception and transaction spans in memory with comparison IDs and proposal hashes. Optional hosted delivery requires a matching approval. A dedicated synthetic replay was verified in the Sentry dashboard (`hosted/observe.ts`, `server/orders.ts`, `server/service.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`).
+- **Convex:** Local Convex stores each approval version and recomputes replay verdicts. The GitHub Pages example compares that saved replay with separate GitHub Actions results. A private Convex Free development deployment serves team reviews (`convex/ledger.ts`, `src/firewall/recording.ts`, `src/Teams.tsx`, `teams/convex/team.ts`).
+- **WorkOS:** Optional AuthKit sign-in for private staging only. Convex checks team roles. The public example needs no login (`src/cloud-auth.tsx`, `teams/convex/auth.config.ts`, `teams/convex/team.ts`).
+- **Entire:** Verifies four synthetic decision histories against CLI checkpoints. The local scanner reads the exported retry decision and links it to the source revision for review (`scripts/check-provenance.mjs`, `code-study/history.ts`, `shared/discover-rules.ts`, `src/firewall/Example.tsx`).
+- **Sentry:** Node and browser SDKs capture synthetic retry errors and spans. The example shows saved traces alongside independent shipment counts. A separate hosted test used a dedicated development project (`hosted/observe.ts`, `server/telemetry.ts`, `server/sentry-dev.ts`, `src/firewall/Example.tsx`).
 
 ## Log
 
@@ -86,3 +86,10 @@ Added [WorkOS Staging sign-in](docs/cloud-auth.md), authenticated [Convex team f
 Moved Guided review and Memory study into the same workspace in [961efae](https://github.com/Xuefeng-Zhu/decision-firewall/commit/961efae). Public browser tests covered history, reload, the guide and study at five widths. The homepage, workspace, order study and navigation suites passed 59 automated accessibility scans. All 45 deployed files matched the local build.
 
 The [updated walkthrough](https://youtu.be/JkhZpWntfMk) shows the landing page, Sentry issue and three trace views, approval, both patches and the [private team preview](docs/cloud-auth.md). A comment appeared live in the second owner tab. A viewer then signed in separately and could still see it after reload. The study uses the same 22 recorded attempts. [Chapters and verification](docs/v5/film/README.md)
+
+### 2026-12-30 - 7e3b432
+
+The local app finds decisions in public GitHub history. Reviewers approve the checks before applying them to pull requests. Any public repository can check JSON fields. Runtime replay supports only the three reviewed order handlers ([setup](docs/pull-requests.md)).
+The [order example](https://xuefeng-zhu.github.io/decision-firewall/#example) connects the Sentry error, Entire decision and local Convex replay to the separately approved demo policy on [PR #1](https://github.com/Xuefeng-Zhu/decision-firewall/pull/1).
+Both revisions returned HTTP 200. GitHub Actions [rejected the quiet patch](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52648942011/job/162929130780) because it created a second shipment and changed the receipt (1/3 checks passed). The [correct fix](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52649116972/job/162929732642) reused the original receipt, shipped once and passed 3/3 ([recorded results](docs/v6/ci.json)).
+Prepared an [85-second English walkthrough](https://youtu.be/HwnNiOMcHgY) of the two revisions and verified the full video, captions and cover locally.

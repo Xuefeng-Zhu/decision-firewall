@@ -201,6 +201,7 @@ export function createApp(
           file !== "/index.html" &&
           file !== "/mark.svg" &&
           file !== "/preview.png" &&
+          file !== "/demo-cover.png" &&
           file !== "/demo.vtt" &&
           file !== "/demo.srt" &&
           !/^\/assets\/[\w.-]+$/.test(file)

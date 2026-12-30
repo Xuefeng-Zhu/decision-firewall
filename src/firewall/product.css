@@ -188,6 +188,52 @@
   height: auto;
   display: block;
 }
+.fw-illustration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.fw-watch {
+  position: relative;
+  margin-top: -5%;
+  border-radius: 999px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 14px #2e258911;
+  border-color: #d9d6f6;
+  font-size: 14px;
+}
+.fw-watch svg {
+  color: var(--brand);
+  width: 20px;
+  height: 20px;
+}
+.fw-watch span {
+  color: var(--fw-sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fw-film {
+  width: min(1100px, calc(100% - 24px));
+}
+.fw-film::backdrop {
+  background: #11162ace;
+}
+.fw-film video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: max(150px, calc(94dvh - 124px));
+  background: #101325;
+}
+.fw-film-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  padding: 14px clamp(12px, 3vw, 24px);
+}
 .fw-flow {
   border-block: 1px solid var(--fw-line);
   display: grid;
@@ -505,6 +551,9 @@
     width: 100%;
     max-width: 390px;
     margin: 0 auto;
+  }
+  .fw-illustration {
+    padding-bottom: 26px;
   }
   .fw-flow {
     grid-template-columns: 1fr;

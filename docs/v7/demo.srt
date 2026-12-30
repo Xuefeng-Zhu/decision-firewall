@@ -1,0 +1,92 @@
+1
+00:00:00,133 --> 00:00:02,133
+Both patches stopped the alert.
+
+2
+00:00:02,433 --> 00:00:04,733
+One shipped the order twice.
+
+3
+00:00:05,133 --> 00:00:09,767
+Decision Firewall checks a repair
+against the original business rule.
+
+4
+00:00:10,133 --> 00:00:14,767
+The warehouse shipped this order,
+but the customer never got the confirmation.
+
+5
+00:00:15,133 --> 00:00:16,333
+They tried again.
+
+6
+00:00:16,600 --> 00:00:19,800
+Sentry captured a duplicate order error.
+
+7
+00:00:20,067 --> 00:00:24,800
+For this test, we sent one synthetic incident to Sentry.
+
+8
+00:00:25,067 --> 00:00:29,800
+Sentry accepted one error and three transactions,
+one per version.
+
+9
+00:00:30,133 --> 00:00:34,833
+An earlier decision in Entire
+tells us what a retry should do.
+
+10
+00:00:35,133 --> 00:00:39,733
+Return the original receipt, and keep exactly one shipment.
+
+11
+00:00:40,133 --> 00:00:44,767
+A reviewer checks the rule and approves three tests.
+
+12
+00:00:45,133 --> 00:00:49,833
+Local Convex saves that version
+before we replay either patch.
+
+13
+00:00:55,133 --> 00:00:57,733
+The first patch returns 200.
+
+14
+00:00:58,000 --> 00:00:59,800
+The error disappears.
+
+15
+00:01:00,133 --> 00:01:01,500
+But look at the ledger.
+
+16
+00:01:01,800 --> 00:01:03,200
+A second receipt.
+
+17
+00:01:03,400 --> 00:01:04,700
+A second shipment.
+
+18
+00:01:05,133 --> 00:01:09,767
+The correct patch finds the original receipt and returns it.
+
+19
+00:01:10,133 --> 00:01:11,800
+All three checks pass.
+
+20
+00:01:11,933 --> 00:01:14,833
+The trace confirms the receipt was reused.
+
+21
+00:01:20,133 --> 00:01:21,767
+Try the replay yourself.
+
+22
+00:01:22,067 --> 00:01:24,267
+Which patch would you ship?

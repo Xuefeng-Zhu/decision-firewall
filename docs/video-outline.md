@@ -1,14 +1,25 @@
 # Decision Firewall · One order, two shipments
 
-[Watch the film](https://youtu.be/JkhZpWntfMk) · [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v5/film/decision-firewall.srt) · [Recording notes](v5/film/README.md)
+[Watch on YouTube](https://youtu.be/HwnNiOMcHgY) · [MP4](https://xuefeng-zhu.github.io/decision-firewall/demo.mp4) · [English captions](v7/demo.srt) · [Cover](../public/demo-cover.png) · [Previous edition](v5/film/README.md)
 
-| Chapter | What to look for |
+The 85-second film follows one synthetic order. The recorded product views and illustrated shipping receipts show what happened to that order at two revisions of a real public pull request.
+
+| Chapter | Evidence |
 | --- | --- |
-| [00:00 · One order, two shipments](https://youtu.be/JkhZpWntfMk?t=0) | The landing page compares two repairs. A lost confirmation leads to a failed retry. |
-| [00:20 · Recorded Sentry intake](https://youtu.be/JkhZpWntfMk?t=20) | See the hosted issue and three trace waterfalls. Four HTTP responses confirm delivery of one error and three transactions. |
-| [00:30 · Entire decision](https://youtu.be/JkhZpWntfMk?t=30) | Inspect the earlier instruction in a different file. Approve three checks in Guided review. |
-| [00:45 · Compare patches](https://youtu.be/JkhZpWntfMk?t=45) | Both patches return HTTP 200. The second receipt and shipment expose a failed repair. The correct trace records receipt reuse. |
-| [01:05 · Team workspace](https://youtu.be/JkhZpWntfMk?t=65) | WorkOS Test SSO and Convex shared review in private staging. A fourth check requires zero errors. The results are 2/4 and 4/4. |
-| [01:35 · Owner and viewer](https://youtu.be/JkhZpWntfMk?t=95) | The owner posts a comment. The viewer sees the same note after reload. |
-| [01:45 · Memory study](https://youtu.be/JkhZpWntfMk?t=105) | Recheck all 22 Mistral 5 Flash attempts on 11 selected tasks. The experiment supplied the decision directly. One blocked read counts as a failure. |
-| [02:05 · Try the replay](https://youtu.be/JkhZpWntfMk?t=125) | Open [Guided review](https://xuefeng-zhu.github.io/decision-firewall/#guided) without an account. |
+| [00:00 · One order, two shipments](https://youtu.be/HwnNiOMcHgY?t=0) | Start at [the order comparison](https://xuefeng-zhu.github.io/decision-firewall/#example). A customer retries a confirmed order after the response is lost. |
+| [00:15 · Sentry](https://youtu.be/HwnNiOMcHgY?t=15) | The original retry returns HTTP 500. The [separate recorded ingestion](sentry.md#verified-hosted-replay) includes one synthetic error and three transactions from a development project. |
+| [00:30 · Entire and Convex](https://youtu.be/HwnNiOMcHgY?t=30) | The [decision](provenance/README.md) requires one shipment and the original receipt. Local Convex preserved the [reviewed version and replay](v4/film/evidence.json). |
+| [00:50 · The quiet patch](https://youtu.be/HwnNiOMcHgY?t=50) | The [fixture policy](pull-requests.md#approved-fixture-runs) has its own demo approval. The [first job](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52648942011/job/162929130780) sees HTTP 200 and two shipments. Only one check passes. |
+| [01:05 · The correct fix](https://youtu.be/HwnNiOMcHgY?t=65) | The [next job](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52649116972/job/162929732642) finds the original receipt and one shipment. All three checks pass. The reviewer decides what to merge. |
+
+## Verify the film
+
+The master has 2,550 frames at 1920 × 1080 and 30 fps with stereo AAC. Its 22 English captions are visible in the picture. The web player also provides an optional subtitles track. The repository includes the exact MP4 and SRT used in both builds.
+
+| File | SHA-256 |
+| --- | --- |
+| [MP4](v7/demo.mp4) | `f7ae3266e28519289d2d4634171635e2c20dd69d6e24d8eb1f5ba4408c6f5de0` |
+| [SRT](v7/demo.srt) | `e097c87edca8b6608ce11ca637664148ee6aaac53c275428eb0a71a1e84ca022` |
+| [Cover](../public/demo-cover.png) | `392f8ff862f61d91789363f1ac5a5d1ba538e1008190299f9785131293120a89` |
+
+Run `npm run build` and `npm run test:example` after [setup](../README.md#run-locally). The [recording tests](../tests/recording.test.ts) compare both GitHub logs with fresh local handler executions. The [saved results](v6/README.md) distinguish the approval used by the CI runner from the earlier Convex record.

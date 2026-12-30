@@ -555,7 +555,7 @@ function Shell({ route }: { route: string }) {
               <a href="#reviews">Saved reviews &amp; imports</a>
               <a href="#teams">Team settings</a>
               <a href="#study">Memory study</a>
-              <a href="#archive">Original demo</a>
+              <a href="#archive">Earlier homepage</a>
               <External url={"https://github.com/" + sampleRepo}>
                 GitHub repository
               </External>
