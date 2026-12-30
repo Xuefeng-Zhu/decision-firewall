@@ -8,7 +8,7 @@ permissions:
 jobs:
   acceptance:
     if: github.event.repository.private == false && github.repository == 'Xuefeng-Zhu/decision-firewall'
-    name: "Awaiting rule approval · order evidence"
+    name: "Business rules · 14b96cdbd8ab"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,13 +31,22 @@ jobs:
           test "$(git rev-parse refs/df/base)" = "$BASE"
           test "$(git rev-parse refs/df/head)" = "$DF_HEAD_SHA"
           mkdir -p engine shared
-          for file in engine/run.mjs shared/assessment.ts; do
+          for file in engine/run.mjs shared/assessment.ts policy.json; do
             git show "$BASE:.decision-firewall/$file" > "$file"
           done
           echo "Decision Firewall · PR #$PR_NUMBER · $DF_HEAD_SHA"
+          echo "Rule v1 · 14b96cdbd8ab597fb742187aa80b9749bc763a18c37e5fda9923d08830344b44 · base $BASE · target $TARGET" | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! echo 'b9bb98f831634d6143dd81ac608d89cae50dc5ea1875723f237f905b27b929d1  policy.json' | shasum -a 256 -c -; then
+            echo '## Incomplete — approved policy changed' >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          fi
+          if [ "$(git rev-parse "$BASE:docs/provenance/decision.json")" != "d89f8b0a62afdb05f486ccbc2e5fc4406c2aa691" ]; then
+            echo '## Incomplete — review the changed Entire decision' >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          fi
           if ! [[ "$(git ls-tree "$DF_HEAD_SHA" -- "$TARGET" | cut -d' ' -f1)" =~ ^100(644|755)$ ]] || ! git cat-file -s "$DF_HEAD_SHA:$TARGET" | awk '$1 <= 65536 { ok=1 } END { exit !ok }'; then
             echo '## Incomplete — target missing or oversized' >> "$GITHUB_STEP_SUMMARY"
             exit 2
           fi
           git cat-file blob "$DF_HEAD_SHA:$TARGET" > candidate
-          node engine/run.mjs --observe-order candidate
+          node engine/run.mjs policy.json candidate

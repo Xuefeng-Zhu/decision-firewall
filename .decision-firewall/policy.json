@@ -1,0 +1,24 @@
+{
+  "name": "One shipment per order",
+  "service": "Xuefeng-Zhu/decision-firewall",
+  "source": "https://github.com/Xuefeng-Zhu/decision-firewall/blob/4727a4281cde24a0b78feed25bdd01a3dddb41dc/docs/provenance/decision.json#L4",
+  "rationale": "When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice.",
+  "reviewer": "Synthetic demo reviewer",
+  "rules": [
+    {
+      "path": "retry.status",
+      "op": "eq",
+      "value": "200"
+    },
+    {
+      "path": "retry.receipt",
+      "op": "same",
+      "value": "first.receipt"
+    },
+    {
+      "path": "shipments",
+      "op": "count",
+      "value": "1"
+    }
+  ]
+}
