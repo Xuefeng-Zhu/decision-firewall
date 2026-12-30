@@ -10,12 +10,20 @@ import {
   X,
 } from "lucide-react";
 import {
+  checkName,
   sampleRepo,
   sampleBranch,
   type Report,
   type Decision,
 } from "../../shared/pr";
-import { revisions } from "./recording";
+import {
+  ci,
+  jobUrl,
+  observations,
+  policyUrl,
+  recordedJob,
+  revisions,
+} from "./recording";
 import { Source, date, short, External, type Operations } from "./App";
 import { Install } from "./Rules";
 
@@ -34,6 +42,74 @@ const strip = (s: string) =>
   s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s;
 const resultCount = (r: Report) =>
   r.assessment.results.filter((c) => c.status === "pass").length;
+function observationFor(report: Report, d: Decision) {
+  if (
+    d.repo !== sampleRepo ||
+    d.branch !== sampleBranch ||
+    report.pull.number !== 1 ||
+    report.pull.base !== "155f36cb77886d9a469ce7b333c864e2b72e5144"
+  )
+    return;
+  return Object.values(observations).find(
+    (job) => job.head === report.pull.head && job.digest === report.digest,
+  );
+}
+function GitHubEvidence({ r, d }: { r: Report; d: Decision }) {
+  const check = r.check;
+  const sameJob =
+    check && check.name === checkName(d.id) && check.sha === r.pull.head;
+  const matched = recordedJob(r, d);
+  const observation = observationFor(r, d);
+  const status = matched
+    ? matched.passed + "/3 passed"
+    : check?.conclusion === "failure"
+      ? "Job failed · inspect log"
+      : check?.conclusion === "success"
+        ? "Job succeeded · inspect log"
+        : (check?.conclusion ?? check?.status ?? "").replaceAll("_", " ");
+  return (
+    <div className="fw-remote">
+      <strong>GitHub Actions{matched && " · Run " + matched.run}</strong>
+      {r.checkError ? (
+        <small>GitHub status unavailable</small>
+      ) : observation ? (
+        <span className="fw-badge incomplete">
+          <CircleHelp />
+          <External url={jobUrl(observation)}>
+            Evidence only · before approval
+          </External>
+        </span>
+      ) : !sameJob ? (
+        <small>No matching GitHub check yet</small>
+      ) : (
+        <>
+          {matched && <External url={policyUrl}>Policy v{ci.version}</External>}
+          <span
+            className={
+              "fw-badge " +
+              (matched
+                ? matched.conclusion === "success"
+                  ? "passed"
+                  : "failed"
+                : "incomplete")
+            }
+          >
+            {matched ? (
+              matched.conclusion === "success" ? (
+                <Check />
+              ) : (
+                <X />
+              )
+            ) : (
+              <CircleHelp />
+            )}
+            <External url={check.url}>{status}</External>
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
 function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
   const { assessment: a } = r;
   const count = resultCount(r);
@@ -53,8 +129,6 @@ function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
             : order
               ? "The retry did not preserve the original response."
               : "The configuration violates the approved rule.");
-  const check = r.check;
-  const remote = check?.conclusion ?? check?.status.replaceAll("_", " ");
   return (
     <div className="fw-card fw-report">
       {older && (
@@ -65,10 +139,14 @@ function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
           <Icon />
         </div>
         <div>
+          <span className="fw-local-label">
+            Local {order ? "replay" : "config check"}
+          </span>
           <h2>{title[a.verdict]}</h2>
           {reason}
         </div>
       </div>
+      <GitHubEvidence r={r} d={d} />
       <div className="fw-between fw-pad">
         <h2>{d.policy.name}</h2>
         <small>
@@ -117,28 +195,7 @@ function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
         </table>
       )}
       <div className="fw-evidence">
-        <div className="fw-between">
-          <small>
-            Local {order ? "replay" : "config check"} · {date(r.checkedAt)}
-          </small>
-          {check ? (
-            <External url={check.url}>GitHub Actions · {remote}</External>
-          ) : (
-            <small>
-              {r.checkError
-                ? "GitHub status unavailable"
-                : "No matching GitHub check yet"}
-            </small>
-          )}
-        </div>
-        {check &&
-          remote &&
-          ["success", "failure"].includes(remote) &&
-          (remote === "success") !== (a.verdict === "passed") && (
-            <p role="alert">
-              The GitHub result differs. Review the run before merging.
-            </p>
-          )}
+        <small>Checked locally · {date(r.checkedAt)}</small>
         <details>
           <summary>Inspect evidence</summary>
           <p>Source at the tested commit</p>
@@ -154,6 +211,10 @@ function Detail({ r, d, older }: { r: Report; d: Decision; older: boolean }) {
           >
             {d.target.file}
           </External>
+          <p>
+            Rule version {d.version} · {checkName(d.id)}
+          </p>
+          <code>{d.id}</code>
           <p>PR head</p>
           <code>{r.pull.head}</code>
           <p>PR base</p>
@@ -202,13 +263,17 @@ export function Pulls(props: Operations & { auth: boolean }) {
   const empty = !active || !pull || p.needsReview;
   const candidate = p.candidates[0];
   const sameCase =
-    p.preview &&
     p.repo === sampleRepo &&
     p.branch === sampleBranch &&
     p.pulls.some(
       (pr) =>
         pr.number === 1 &&
-        (pr.head === revisions.quiet.head || pr.head === revisions.fixed.head),
+        ((pr.base === ci.base &&
+          (pr.head === revisions.quiet.head ||
+            pr.head === revisions.fixed.head)) ||
+          (p.preview &&
+            (pr.head === observations.quiet.head ||
+              pr.head === observations.fixed.head))),
     );
   return (
     <>
@@ -350,8 +415,8 @@ export function Pulls(props: Operations & { auth: boolean }) {
               <>
                 <h2>History scan</h2>
                 <p>
-                  Checked {p.sources} sources on {p.branch}. You can review the
-                  scan and switch branches in Rules.
+                  Checked {p.sources} sources on {p.branch}. Open Rules for an
+                  example of a supported decision.
                 </p>
               </>
             )}
@@ -389,9 +454,14 @@ export function Pulls(props: Operations & { auth: boolean }) {
                     <GitCommitHorizontal />
                     <code>{short(item.pull.head)}</code>
                     <span>
-                      {item === current ? "Latest" : date(item.checkedAt)}
+                      {item === current
+                        ? "Latest"
+                        : observationFor(item, active)
+                          ? "Before approval"
+                          : date(item.checkedAt)}
                     </span>
                     <strong className={"fw-" + item.assessment.verdict}>
+                      {recordedJob(item, active) ? "CI · " : "Local · "}
                       {item.assessment.verdict === "incomplete"
                         ? "Incomplete"
                         : resultCount(item) +
@@ -421,6 +491,9 @@ export function Pulls(props: Operations & { auth: boolean }) {
             <p>
               {active.policy.reviewer} · v{active.version}
             </p>
+            {sameCase && active.id === ci.policyId && (
+              <small>Synthetic order fixture only</small>
+            )}
             <a href="#github/rules" className="fw-inline">
               View rule <ArrowRight />
             </a>

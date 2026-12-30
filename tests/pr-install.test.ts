@@ -76,7 +76,11 @@ test("only confirmed and resolved decisions with a supported target produce an i
 
 // Replay the generated bash step verbatim. Git only accepts file transports,
 // and a local URL rewrite maps the mock GitHub repository to the test folder.
-function install(t: TestContext, target: Binding) {
+function install(
+  t: TestContext,
+  target: Binding,
+  stale?: "policy" | "decision",
+) {
   const root = mkdtempSync(join(tmpdir(), "df-installer-"));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   const cwd = join(root, "repo");
@@ -119,7 +123,13 @@ function install(t: TestContext, target: Binding) {
     target.mode === "order" ? sourceText : "credits.limit must not exceed 30.";
   write(path, text);
   const sha = commit("Record business decision");
-  const [candidate] = discoverRules([{ path, text, sha }]);
+  const [candidate] = discoverRules([
+    {
+      path,
+      text,
+      sha: stale ? "4727a4281cde24a0b78feed25bdd01a3dddb41dc" : sha,
+    },
+  ]);
   const decision = decide(repo, branch, candidate, 1, {
     reviewer: "Sam",
     rules: candidate.rules,
@@ -146,6 +156,8 @@ function install(t: TestContext, target: Binding) {
   const script = workflow
     .split("        run: |\n")[1]
     .replace(/^          /gm, "");
+  if (stale === "decision") write(sourcePath, "{}");
+  if (stale === "policy") write(".decision-firewall/policy.json", "{}");
   const base = commit("Install approved checks");
   git(["switch", "-qc", "candidate"]);
   const change = (data: string | null | undefined) => {
@@ -154,9 +166,23 @@ function install(t: TestContext, target: Binding) {
     else symlinkSync("../" + path, join(cwd, target.file));
     const head = commit("Change candidate");
     git(["update-ref", "refs/pull/17/head", head]);
+    const event = git([
+      "commit-tree",
+      git(["rev-parse", "HEAD^{tree}"]),
+      "-p",
+      base,
+      "-p",
+      head,
+      "-m",
+      "Synthetic pull request event",
+    ]);
+    git(["update-ref", "refs/pull/17/merge", event]);
     return head;
   };
-  const run = (head: string) => {
+  const run = (
+    head: string,
+    event = git(["rev-parse", "refs/pull/17/merge"]),
+  ) => {
     const dir = mkdtempSync(join(root, "job-"));
     const summary = join(dir, "summary.md");
     const job = spawnSync("bash", ["-c", script], {
@@ -171,7 +197,7 @@ function install(t: TestContext, target: Binding) {
         GITHUB_REPOSITORY: repo,
         GITHUB_STEP_SUMMARY: summary,
         PR_NUMBER: "17",
-        BASE: base,
+        GITHUB_SHA: event,
         DF_HEAD_SHA: head,
         TARGET: target.file,
       },
@@ -202,11 +228,14 @@ test("order workflow uses trusted base checks on each new PR head, never the can
   const failed = run(first);
   assert.equal(failed.code, 1, failed.output);
   assert.ok(failed.summary.includes(quiet.resultHash));
+  assert.match(failed.summary, /Rule v1 · [a-f0-9]{64}/);
   assert.match(failed.summary, /shipments \(count\) \| 1 \| 2 \| fail/);
   const second = change(materialize("fixed").after);
   const stale = run(first);
   assert.notEqual(stale.code, 0);
-  assert.equal(stale.summary, "");
+  assert.equal(stale.code, 2);
+  assert.match(stale.summary, /Incomplete.*changed after the event/);
+  assert.equal(run(second, "0".repeat(40)).code, 2);
   const passed = run(second);
   assert.equal(passed.code, 0, passed.output);
   assert.ok(passed.summary.includes(second));
@@ -276,4 +305,19 @@ test("a generated update patch replaces only matching workflow files and adds th
   assert.equal(Object.keys(installedManifest(files)).length, 4);
   for (const [path, content] of Object.entries(files))
     assert.equal(readFileSync(join(dir, path), "utf8"), content);
+});
+
+test("fixture review fails closed when its base approval or Entire decision changes", (t) => {
+  for (const stale of ["decision", "policy"] as const) {
+    const { run, change } = install(t, order, stale);
+    const result = run(change(materialize("fixed").after));
+    assert.equal(result.code, 2, result.output);
+    assert.match(
+      result.summary,
+      stale === "decision"
+        ? /Incomplete.*changed Entire decision/
+        : /Incomplete.*approved policy changed/,
+    );
+    assert.doesNotMatch(result.output, /"verdict":"passed"/);
+  }
 });

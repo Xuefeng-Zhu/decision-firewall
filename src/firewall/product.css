@@ -686,3 +686,77 @@
     gap: 16px;
   }
 }
+
+/* The hosted job is a separate record from the local replay. */
+.fw .fw-ci-row a.fw-out,
+.fw .fw-remote .fw-badge a.fw-out {
+  font-weight: 620;
+  color: inherit;
+  gap: 4px;
+}
+.fw .fw-ci-row .fw-out svg,
+.fw .fw-remote .fw-out svg {
+  width: 14px;
+  height: 14px;
+}
+.fw .fw-pair tbody th,
+.fw .fw-pair tbody td {
+  padding-block: 12px;
+}
+.fw-story .fw-early {
+  margin-top: 9px;
+}
+.fw .fw-story .fw-pr-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 5px;
+}
+.fw .fw-story p a.fw-out {
+  margin-top: 0;
+  font-size: inherit;
+}
+.fw-remote {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  align-items: center;
+  padding: 14px 27px;
+  border-bottom: 1px solid var(--fw-line);
+}
+.fw-remote strong {
+  font-weight: 610;
+}
+.fw-remote .fw-out {
+  font-size: 13px;
+}
+.fw-remote .fw-badge,
+.fw-remote small {
+  margin-left: auto;
+}
+.fw-local-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 540;
+  margin-bottom: 3px;
+}
+@media (max-width: 610px) {
+  .fw .fw-ci-row a.fw-out {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .fw-remote {
+    padding: 12px 19px;
+    gap: 7px 13px;
+  }
+  .fw-remote .fw-badge,
+  .fw-remote small {
+    margin-left: 0;
+  }
+}
+@media (max-width: 365px) {
+  .fw .fw-ci-row a.fw-out {
+    font-size: 11px;
+  }
+}

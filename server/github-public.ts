@@ -430,6 +430,18 @@ export async function listPulls(repo: string, branch: string): Promise<Pull[]> {
       "&sort=updated&direction=desc&per_page=30",
   );
   check(Array.isArray(data));
+  if (!data.length) return [];
+  // The PR payload can retain the original branch point after a review
+  // policy lands on the target. Use the current target for local replays.
+  const ref = await get("repos/" + target + "/git/ref/heads/" + branch);
+  check(
+    object(ref) &&
+      ref.ref === "refs/heads/" + branch &&
+      object(ref.object) &&
+      ref.object.type === "commit" &&
+      validSha(ref.object.sha),
+  );
+  const policyBase = ref.object.sha;
   return data.map((entry) => {
     check(
       object(entry) &&
@@ -454,7 +466,7 @@ export async function listPulls(repo: string, branch: string): Promise<Pull[]> {
       title: entry.title,
       url: "https://github.com/" + target + "/pull/" + entry.number,
       head: entry.head.sha,
-      base: entry.base.sha,
+      base: policyBase,
       branch: entry.head.ref,
       updated: entry.updated_at,
     };

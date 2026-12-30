@@ -87,6 +87,18 @@ async function journey(page: Page, root: URL) {
       shipmentRows.some((row) => /\b1\b/.test(row) && /\b2\b/.test(row)),
       "One row should show the single shipment and the duplicate.",
     );
+    const jobs = table.getByRole("row").filter({ hasText: "GitHub Actions" });
+    const actions =
+      "https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/";
+    for (const [name, path] of [
+      ["1/3 passed", "52648942011/job/162929130780"],
+      ["3/3 passed", "52649116972/job/162929732642"],
+    ]) {
+      assert.equal(
+        await jobs.getByRole("link", { name }).getAttribute("href"),
+        actions + path,
+      );
+    }
     const main = await page.locator("main").innerText();
     for (const label of [
       "Quiet patch",

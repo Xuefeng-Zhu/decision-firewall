@@ -187,6 +187,11 @@ test("returns open PRs for the selected base and GitHub Actions runs only on the
   };
   const calls = mock(t, (url) => {
     if (url.pathname.endsWith("/pulls")) return [pull];
+    if (url.pathname.endsWith("/git/ref/heads/main"))
+      return {
+        ref: "refs/heads/main",
+        object: { type: "commit", sha: treeId },
+      };
     if (url.pathname.endsWith("/check-runs"))
       return {
         check_runs: [
@@ -200,7 +205,11 @@ test("returns open PRs for the selected base and GitHub Actions runs only on the
   });
   const [entry] = await listPulls(repo, "main");
   assert.equal(entry.head, main);
-  assert.equal(entry.base, history);
+  assert.equal(
+    entry.base,
+    treeId,
+    "the current policy branch may have advanced past the PR payload",
+  );
   assert.equal(entry.url, "https://github.com/" + repo + "/pull/7");
   assert.equal(calls[1].searchParams.get("state"), "open");
   assert.equal(calls[1].searchParams.get("base"), "main");

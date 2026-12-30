@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "policyId": "14b96cdbd8ab597fb742187aa80b9749bc763a18c37e5fda9923d08830344b44",
+  "base": "b90790ee8feff15b94ae2584cdec70f10d6fdae7",
+  "reviewer": "Synthetic demo reviewer",
+  "approvedAt": "2026-12-30T00:45:05.073Z",
+  "branch": "df-acceptance",
+  "target": "workload/src/orders/confirm.mjs",
+  "policy": {
+    "name": "One shipment per order",
+    "service": "Xuefeng-Zhu/decision-firewall",
+    "source": "https://github.com/Xuefeng-Zhu/decision-firewall/blob/4727a4281cde24a0b78feed25bdd01a3dddb41dc/docs/provenance/decision.json#L4",
+    "rationale": "When a response is lost after confirmation, a retry of POST /orders/:id/confirm with the same key must return HTTP 200 and the original receipt ID. Keep exactly one shipment because a second shipment would deliver twice.",
+    "reviewer": "Synthetic demo reviewer",
+    "rules": [
+      {
+        "path": "retry.status",
+        "op": "eq",
+        "value": "200"
+      },
+      {
+        "path": "retry.receipt",
+        "op": "same",
+        "value": "first.receipt"
+      },
+      {
+        "path": "shipments",
+        "op": "count",
+        "value": "1"
+      }
+    ]
+  },
+  "policySha256": "b9bb98f831634d6143dd81ac608d89cae50dc5ea1875723f237f905b27b929d1",
+  "quiet": {
+    "head": "36b2794154912752b83d1e6a51ce20e3584e4d04",
+    "run": "52648942011",
+    "job": "162929130780",
+    "digest": "b2e9eac3a5f4e8f4274df5ec2af759eb8e126ac4967fb8d95ff22f4e3c15fa9a",
+    "conclusion": "failure",
+    "passed": 1,
+    "startedAt": "2026-12-30T00:48:15Z",
+    "completedAt": "2026-12-30T00:48:26Z",
+    "observation": {
+      "first": {
+        "status": 200,
+        "receipt": "RCPT-1042"
+      },
+      "retry": {
+        "status": 200,
+        "receipt": "RCPT-1042-2"
+      },
+      "shipments": [
+        {
+          "id": 1,
+          "orderId": "ORD-1042",
+          "receipt": "RCPT-1042"
+        },
+        {
+          "id": 2,
+          "orderId": "ORD-1042",
+          "receipt": "RCPT-1042-2"
+        }
+      ],
+      "shipmentCount": 2
+    },
+    "assessment": {
+      "verdict": "failed",
+      "results": [
+        {
+          "rule": {
+            "path": "retry.status",
+            "op": "eq",
+            "value": "200"
+          },
+          "status": "pass",
+          "expected": "200",
+          "actual": "200"
+        },
+        {
+          "rule": {
+            "path": "retry.receipt",
+            "op": "same",
+            "value": "first.receipt"
+          },
+          "status": "fail",
+          "expected": "\"RCPT-1042\"",
+          "actual": "\"RCPT-1042-2\""
+        },
+        {
+          "rule": {
+            "path": "shipments",
+            "op": "count",
+            "value": "1"
+          },
+          "status": "fail",
+          "expected": "1",
+          "actual": "2"
+        }
+      ]
+    }
+  },
+  "fixed": {
+    "head": "e6bd5283c0af0e5a6bf97705ada0cc53453afda6",
+    "run": "52649116972",
+    "job": "162929732642",
+    "digest": "6b242a5db998d4d63f0b7f3fbc37f8cdcb881a5c6b3ba147f80e44089177e38d",
+    "conclusion": "success",
+    "passed": 3,
+    "startedAt": "2026-12-30T00:49:25Z",
+    "completedAt": "2026-12-30T00:49:32Z",
+    "observation": {
+      "first": {
+        "status": 200,
+        "receipt": "RCPT-1042"
+      },
+      "retry": {
+        "status": 200,
+        "receipt": "RCPT-1042"
+      },
+      "shipments": [
+        {
+          "id": 1,
+          "orderId": "ORD-1042",
+          "receipt": "RCPT-1042"
+        }
+      ],
+      "shipmentCount": 1
+    },
+    "assessment": {
+      "verdict": "passed",
+      "results": [
+        {
+          "rule": {
+            "path": "retry.status",
+            "op": "eq",
+            "value": "200"
+          },
+          "status": "pass",
+          "expected": "200",
+          "actual": "200"
+        },
+        {
+          "rule": {
+            "path": "retry.receipt",
+            "op": "same",
+            "value": "first.receipt"
+          },
+          "status": "pass",
+          "expected": "\"RCPT-1042\"",
+          "actual": "\"RCPT-1042\""
+        },
+        {
+          "rule": {
+            "path": "shipments",
+            "op": "count",
+            "value": "1"
+          },
+          "status": "pass",
+          "expected": "1",
+          "actual": "1"
+        }
+      ]
+    }
+  }
+}

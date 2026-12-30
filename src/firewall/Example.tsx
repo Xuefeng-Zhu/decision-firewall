@@ -25,7 +25,12 @@ import { sampleRepo } from "../../shared/pr";
 import {
   verifyExample,
   publication,
+  source,
+  policyUrl,
+  ci,
+  jobUrl,
   revisions,
+  observations,
   type RecordedCase,
 } from "./recording";
 import { date, short, External } from "./App";
@@ -33,7 +38,6 @@ import { orderChecks } from "./Rules";
 
 const origin = "https://github.com/" + sampleRepo;
 const doc = origin + "/blob/" + publication + "/docs/";
-const source = doc + "provenance/decision.json#L4";
 
 export function Start({ hosted }: { hosted: boolean }) {
   return (
@@ -191,10 +195,7 @@ function RuleView({ contract: c, run }: RecordedCase) {
           <p>
             {c.reviewer} · {date(c.approvedAt)}
           </p>
-          <p>
-            Approval applies only to this synthetic replay. The public PR still
-            needs a maintainer’s decision.
-          </p>
+          <p>This approval covers the recorded synthetic replay.</p>
           <details>
             <summary>Version and run IDs</summary>
             <p>Rule SHA-256</p>
@@ -204,6 +205,16 @@ function RuleView({ contract: c, run }: RecordedCase) {
           </details>
           <External url={doc + "v4/film/evidence.json"}>
             Recorded evidence
+          </External>
+          <hr />
+          <h3>GitHub policy · v{ci.version}</h3>
+          <p>{ci.reviewer} · PR #1</p>
+          <p>
+            This separate approval covers three checks on the synthetic order
+            handler.
+          </p>
+          <External url={policyUrl}>
+            Policy · {ci.policyId.slice(0, 12)}
           </External>
         </aside>
       </div>
@@ -362,12 +373,34 @@ function Compare(data: RecordedCase) {
                   </tr>
                 ))}
                 <tr>
-                  <th scope="row">Review</th>
+                  <th scope="row">
+                    Local replay<small>Convex record</small>
+                  </th>
                   {[quiet, fixed].map((r) => (
                     <td key={r.observation.variant}>
                       <Outcome result={r} />
                     </td>
                   ))}
+                </tr>
+                <tr className="fw-ci-row">
+                  <th scope="row">
+                    GitHub Actions<small>PR #1 · Policy v{ci.version}</small>
+                  </th>
+                  {(["quiet", "fixed"] as const).map((k) => {
+                    const job = revisions[k];
+                    return (
+                      <td
+                        key={k}
+                        className={
+                          job.conclusion === "success" ? "fw-pass" : "fw-fail"
+                        }
+                      >
+                        <External url={jobUrl(job)}>
+                          {job.passed}/3 passed
+                        </External>
+                      </td>
+                    );
+                  })}
                 </tr>
               </tbody>
             </table>
@@ -446,19 +479,35 @@ function Compare(data: RecordedCase) {
             <External url={origin + "/pull/1"}>GitHub PR #1</External>
           </h3>
           <p>
-            Same handler code, separate runs. Both jobs collected evidence only.
-            Maintainer approval is pending.
+            Recorded Actions jobs tested the same code under a separate{" "}
+            <External url={policyUrl}>fixture policy v{ci.version}</External>.
           </p>
-          <div className="fw-jobs">
-            {(["quiet", "fixed"] as const).map((k) => (
-              <External
-                key={k}
-                url={origin + "/actions/runs/" + revisions[k].run}
-              >
-                {label[k]}
-              </External>
-            ))}
-          </div>
+          {import.meta.env.MODE !== "pages" && (
+            <a href="#github/pulls" className="fw-pr-link">
+              Open PR review <ArrowRight />
+            </a>
+          )}
+          <details className="fw-early">
+            <summary>Earlier runs</summary>
+            <p>
+              The first two jobs ran before approval. Both collected evidence
+              only.
+            </p>
+            <div className="fw-jobs">
+              {(["quiet", "fixed"] as const).map((k) => (
+                <External key={k} url={jobUrl(observations[k])}>
+                  {label[k]}
+                </External>
+              ))}
+            </div>
+            <p>
+              A later job could not load the policy from its base commit. It
+              exited before checking the order.
+            </p>
+            <External url={origin + "/actions/runs/52648582682"}>
+              Setup error · exit 128
+            </External>
+          </details>
         </aside>
       </div>
     </>

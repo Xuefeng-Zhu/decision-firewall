@@ -27,6 +27,19 @@ The local Pages preview has the same example. A static site cannot run the local
 4. Choose a revision to compare the expected and actual values. **Inspect evidence** shows the exact commit, content digest and observed database rows. When there is one open PR, the first assessment also attempts to recover its immediately preceding revision from the first 30 commits if the list ends at the current head. Each revision gets its own clean SQLite database.
 5. Read the GitHub job separately. The workspace never treats a successful unrelated CI job as evidence that the business rule passed. A local approval does not publish anything. See the installation step below to apply it on the hosted runner.
 
+### Approved fixture runs
+
+The task owner authorized a single demo rule. The local reviewer alias **Synthetic demo reviewer** is self-declared. It applies only to `workload/src/orders/confirm.mjs` on `df-acceptance`. The [v1 policy](https://github.com/Xuefeng-Zhu/decision-firewall/blob/b90790ee8feff15b94ae2584cdec70f10d6fdae7/.decision-firewall/policy.json) requires HTTP 200, the original receipt and one shipment. The [snapshot](v6/ci.json) binds these two GitHub jobs to the same policy, target and base commit. The recorded Convex review is a separate earlier run.
+
+| PR head | HTTP | Retry receipt | Shipments | Checks passed | Actions |
+| --- | --- | --- | ---: | ---: | --- |
+| `36b27941` | 200 | RCPT-1042-2 | 2 | 1/3 | [Failed · 52648942011](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52648942011/job/162929130780) |
+| `e6bd5283` | 200 | RCPT-1042 | 1 | 3/3 | [Passed · 52649116972](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52649116972/job/162929732642) |
+
+[An earlier installation attempt](https://github.com/Xuefeng-Zhu/decision-firewall/actions/runs/52648582682) stopped before evaluation with exit 128. The event referenced an older base without the policy. The corrected workflow compares both parents of GitHub’s event commit with the target branch and PR head before reading files. A mismatch makes the evidence incomplete. The workflow never checks out the combined tree or merges the PR.
+
+The offline example shows saved GitHub results. The local PR workspace attaches those check counts only when the job, decision, target, commits, handler bytes and measured results match. A new review creates its own local approval. Its ID can differ from the demo policy.
+
 ### Public observations before approval
 
 The first two runs used an evidence-only workflow. It returned code 2 and GitHub displayed failure for both runs. No business verdict was issued. The checkout and branch remain isolated from main and Pages.
@@ -71,7 +84,7 @@ The [pull_request trigger](https://docs.github.com/en/actions/reference/workflow
 
 ## Local state and verification
 
-Approval versions, check results and GitHub job status are stored separately in `.local/pull-requests.sqlite`. Only one connection is active at once. Disconnecting leaves local records intact. The local polling view shows the latest five open PRs and 50 reports, refreshing while visible every minute in CLI mode or every ten minutes for anonymous reads. The GitHub workflow operates independently of the browser. If a base change removes the source or changes a conflict, the local app asks for a new review. The installed workflow continues to use the policy committed to its base until a maintainer changes it.
+Approval versions, check results and GitHub job status are stored separately in `.local/pull-requests.sqlite`. Only one connection is active at once. Disconnecting leaves local records intact. The local polling view shows the latest five open PRs and 50 reports, refreshing while visible every minute in CLI mode or every ten minutes for anonymous reads. The GitHub workflow operates independently of the browser. If a base change removes the source or changes a conflict, the local app asks for a new review. The installed workflow checks the exact policy bytes. For this fixture it also checks the exported Entire decision. A changed export requires review. For other repositories the workflow uses the installed policy until a maintainer updates it.
 
 ```sh
 npm run build
