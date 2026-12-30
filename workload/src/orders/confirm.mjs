@@ -10,9 +10,9 @@ export function confirm(db, request, { step, DuplicateOrderError }) {
   );
 
   if (existing) {
-    return step("receipt.conflict", () => {
-      throw new DuplicateOrderError(`Order ${orderId} was already confirmed`);
-    });
+    return step("receipt.reuse", () =>
+      Response.json({ receipt: existing.receipt }),
+    );
   }
 
   const receipt = orderId.replace("ORD-", "RCPT-") + (existing ? "-2" : "");
