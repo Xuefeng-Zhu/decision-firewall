@@ -9,12 +9,6 @@ export function confirm(db, request, { step, DuplicateOrderError }) {
       .get(orderId, key),
   );
 
-  if (existing) {
-    return step("receipt.reuse", () =>
-      Response.json({ receipt: existing.receipt }),
-    );
-  }
-
   const receipt = orderId.replace("ORD-", "RCPT-") + (existing ? "-2" : "");
   step("shipment.create", () =>
     db
