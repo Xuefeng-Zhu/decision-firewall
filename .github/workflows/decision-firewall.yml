@@ -18,7 +18,6 @@ jobs:
           package-manager-cache: false
       - name: Test the pull request against the approved base
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
           DF_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TARGET: 'workload/src/orders/confirm.mjs'
@@ -27,9 +26,13 @@ jobs:
           set -euo pipefail
           git init -q
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git fetch --quiet --no-tags --filter=blob:none --depth=1 origin "$BASE:refs/df/base" "refs/pull/$PR_NUMBER/head:refs/df/head"
-          test "$(git rev-parse refs/df/base)" = "$BASE"
-          test "$(git rev-parse refs/df/head)" = "$DF_HEAD_SHA"
+          git fetch --quiet --no-tags --filter=blob:none --depth=1 origin "refs/heads/df-acceptance:refs/df/base" "refs/pull/$PR_NUMBER/head:refs/df/head" "refs/pull/$PR_NUMBER/merge:refs/df/event"
+          BASE=$(git rev-parse refs/df/base)
+          PARENTS=$(git cat-file commit refs/df/event | sed -n '2,3s/^parent //p' | paste -sd ' ' -)
+          if [ "$(git rev-parse refs/df/event)" != "$GITHUB_SHA" ] || [ "$(git rev-parse refs/df/head)" != "$DF_HEAD_SHA" ] || [ "$PARENTS" != "$BASE $DF_HEAD_SHA" ]; then
+            echo '## Incomplete — base or PR changed after the event' >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          fi
           mkdir -p engine shared
           for file in engine/run.mjs shared/assessment.ts policy.json; do
             git show "$BASE:.decision-firewall/$file" > "$file"
